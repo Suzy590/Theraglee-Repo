@@ -10,7 +10,8 @@ import {
   parseDiscountInput, planChangeError,
   priceKeysForAudience, deadlineEnd, foundingOffer, isActive, isInterval,
   FOUNDING_NOTICE_DAYS, FOUNDING_NOTICE_MIN_DAYS, FOUNDING_TRIAL_DAYS, foundingBillingStart,
-  foundingPromisedStart, foundingTrialAction, foundingTrialEnd, MATCH_MEANS,
+  foundingCheckoutNote, foundingPromisedStart, foundingSubscriptionDescription, foundingTrialAction,
+  foundingTrialEnd, isFoundingSetup, MATCH_MEANS, subscriptionExists,
   isFoundingPrice, leavesFreePeriod,
   isStaleSubscription, isValidSessionFee, planForPrice, platformFee, priceKeyFor,
   safeReturnOrigin, subscriptionPatch,
@@ -248,6 +249,55 @@ test("a match is a member with a pseudonymous profile on the dashboard, and neve
   assert.match(MATCH_MEANS, /appears on your dashboard/);
   assert.match(MATCH_MEANS, /does not guarantee/);
   assert.match(MATCH_MEANS, /schedule a session/);
+});
+
+test("the founding checkout note promises no number of free days and no date", () => {
+  const note = foundingCheckoutNote("20");
+  assert.match(note, /free until your first member match/);
+  assert.match(note, /Saving your card charges nothing today/);
+  assert.match(note, /pseudonymous profile fits your practice appears on your dashboard/);
+  assert.match(note, /email you a week before your first charge/);
+  assert.match(note, /\$20 a month/);
+  assert.match(note, /does not guarantee a scheduled session/);
+  assert.match(note, /If no match ever comes, you never pay/);
+  // Stripe's own lines said "730 days free" and named a date two years out; ours must not.
+  assert.doesNotMatch(note, /730|days free|two years|20\d\d|January|February|March|April|May |June|July|August|September|October|November|December/);
+  // Stripe's limit for custom text.
+  assert.ok(note.length <= 1200, `note is ${note.length} characters`);
+  // No amount in the admin screen yet: still a sentence, never "$ a month".
+  for (const blank of ["", "  ", null, undefined]) {
+    const plain = foundingCheckoutNote(blank);
+    assert.doesNotMatch(plain, /\$ a month|\$undefined|\$null/);
+    assert.match(plain, /your founding rate each month/);
+  }
+});
+
+test("what Stripe's own pages call a founding membership says when billing begins", () => {
+  const d = foundingSubscriptionDescription("20");
+  assert.equal(d, "Founding membership: free until your first member match, then $20 a month");
+  assert.ok(d.length <= 500);
+  assert.match(foundingSubscriptionDescription(""), /then your founding rate each month$/);
+});
+
+test("only a finished card-saving checkout for the founding offer starts a founding membership", () => {
+  const meta = { plan: "therapist", interval: "founding", supabase_user_id: "u1" };
+  assert.equal(isFoundingSetup({ mode: "setup", metadata: meta }), true);
+  // A regular membership checkout, a session payment, or a card saved for something else.
+  assert.equal(isFoundingSetup({ mode: "subscription", metadata: meta }), false);
+  assert.equal(isFoundingSetup({ mode: "payment", metadata: { kind: "session" } }), false);
+  assert.equal(isFoundingSetup({ mode: "setup", metadata: { plan: "therapist", interval: "monthly" } }), false);
+  assert.equal(isFoundingSetup({ mode: "setup", metadata: { plan: "premium", interval: "founding" } }), false);
+  assert.equal(isFoundingSetup({ mode: "setup", metadata: null }), false);
+  assert.equal(isFoundingSetup({ mode: "setup" }), false);
+});
+
+test("a membership that is not over counts as existing, so a sign-up is never started twice", () => {
+  for (const st of ["trialing", "active", "past_due", "unpaid", "paused", "incomplete"]) {
+    assert.equal(subscriptionExists(st), true, st);
+  }
+  for (const st of ["canceled", "incomplete_expired", "", null, undefined]) {
+    assert.equal(subscriptionExists(st), false, String(st));
+  }
 });
 
 test("a founding membership switched to a regular plan while still free starts paying now", () => {

@@ -209,6 +209,9 @@ const isPaid = (p) => ['active','trialing','comped'].includes(p?.subscription_st
 // Back from Stripe (membership checkout or payouts setup): bring what we know
 // up to date before drawing anything.
 const justPaid = qs('checkout') === 'success';
+// The founding checkout only saves a card; the membership is started a moment
+// later, when Stripe tells the webhook the card is saved.
+const justFounding = justPaid && qs('offer') === 'founding';
 if (qs('checkout') || qs('connect')) {
   if (qs('connect') === 'return') await callStripeFn('stripe-connect', { action: 'status' });
   if (qs('connect') === 'refresh') {
@@ -218,15 +221,16 @@ if (qs('checkout') || qs('connect')) {
   }
   clearAccess(); a = await access(true); T = a.therapist || T;
   // Stripe's webhook writes the new membership a moment after checkout. Give
-  // it up to twelve seconds, so the next step is drawn against it.
-  for (let i = 0; justPaid && !isPaid(a.profile) && i < 6; i++) {
+  // it up to twelve seconds (twenty for a founding sign-up, which has the
+  // membership to start as well), so the next step is drawn against it.
+  for (let i = 0; justPaid && !isPaid(a.profile) && i < (justFounding ? 10 : 6); i++) {
     await new Promise(r => setTimeout(r, 2000));
     clearAccess(); a = await access(true); T = a.therapist || T;
   }
   // A founding membership saved a card and charged nothing; say so, rather
   // than thanking them for a payment that did not happen.
   if (justPaid) {
-    toast(a.profile.founding_member && a.profile.subscription_status === 'trialing'
+    toast(justFounding || (a.profile.founding_member && a.profile.subscription_status === 'trialing')
       ? 'Card saved — welcome aboard. Nothing is charged until your first member match.'
       : 'Payment received — welcome aboard.', 'ok');
   }
