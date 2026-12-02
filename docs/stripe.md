@@ -68,10 +68,12 @@ Run the logic tests with:
 ```bash
 node tests/billing-logic/check.mjs
 node tests/founding-billing/check.mjs
+node tests/founding-signup/check.mjs
 ```
 
 The second runs the whole `founding-billing` function against fakes of
-Stripe, Supabase and the email service.
+Stripe, Supabase and the email service; the third does the same for the
+founding sign-up in `stripe-checkout` and `stripe-webhook`.
 
 ## How a membership flows
 
@@ -250,12 +252,33 @@ Complimentary members are regular members and count.
 
 How it works in Stripe:
 
-- **Checkout** (`stripe-checkout`, interval `founding`) saves the card and
-  starts the subscription on the founding price **trialing**, for as long as
-  Stripe allows (`FOUNDING_TRIAL_DAYS`, two years, in
-  `_shared/billing.ts`). Nothing is charged. The Checkout page carries a
-  line explaining the offer.
-- **The webhook** marks the profile `founding_member` while a live
+- **Checkout** (`stripe-checkout`, interval `founding`) only saves a card: a
+  Checkout Session in `setup` mode, card only, with the terms in the text
+  above the Save button (`foundingCheckoutNote` in `_shared/billing.ts`).
+  It shows no price, no number of free days and no date. A subscription
+  checkout with a trial would say "730 days free, then $20.00 per month
+  starting" a date two years out; Stripe writes those lines itself, they
+  cannot be changed, and added text may not contradict them, so the
+  founding checkout does not show the subscription at all. Nothing is
+  charged. The parameter that keeps it to cards is `payment_method_types`,
+  which is right for the API version the functions pin (`API_VERSION` in
+  `_shared/stripe.ts`); from Stripe's 2026-09-30 version on it is
+  `allowed_payment_method_types`, so change the two together.
+- **The webhook starts the membership.** On `checkout.session.completed` for
+  that session (`isFoundingSetup`), `startFoundingMembership` reads the saved
+  card from the session's SetupIntent, makes it the customer's default, and
+  creates the subscription on the founding price **trialing**, for as long
+  as Stripe allows (`FOUNDING_TRIAL_DAYS`, two years), with a description
+  Stripe's own pages show (`foundingSubscriptionDescription`). It is safe to
+  run twice: a membership the customer already has on the founding price is
+  synced, never doubled, and a failed step leaves the event unprocessed so
+  Stripe delivers it again. The practice dashboard, back from checkout with
+  `offer=founding`, waits up to twenty seconds for it.
+  `node tests/founding-signup/check.mjs` runs both functions against fakes
+  and guards the card-only checkout and the single start. Deploy
+  `stripe-webhook` before `stripe-checkout`: the webhook must know what to do
+  with a saved card before the checkout starts producing them.
+- **The webhook** also marks the profile `founding_member` while a live
   subscription sits on the founding price (`subscriptionPatch`), and on
   `customer.subscription.trial_will_end` pushes the trial out again if the
   therapist still has no match, so the free period never runs out on its
