@@ -38,7 +38,7 @@ supabase/
                        connect, session payments) — see docs/stripe.md
   migrations/          Schema changes that go with them
 documents/
-  index.html           Browsable library of all 1,198 documents
+  index.html           Browsable library of all 1,216 documents
   CONTENT-HEALTH.md    Source-data defects found while building
   challenges/ articles/ checklists/ journal-prompts/ quizzes/ worksheets/
 ```
@@ -107,17 +107,17 @@ chromium --headless --no-pdf-header-footer \
 
 | File | Source table | Rows |
 |---|---|---|
-| `articles.json` | `articles` | 397 (five more every day — see `docs/articles.md`) |
-| `checklists.json` | `checklists` | 146 (two more every day — see `docs/checklists.md`) |
-| `challenges.json` | `challenge_templates` + `challenge_days` | 146 themes (365 daily to-dos each, 53,290 in all; two more themes every day — see `docs/challenges.md`) |
+| `articles.json` | `articles` | 407 (five more every day — see `docs/articles.md`) |
+| `checklists.json` | `checklists` | 150 (two more every day — see `docs/checklists.md`) |
+| `challenges.json` | `challenge_templates` + `challenge_days` | 150 themes (365 daily to-dos each, 54,750 in all; two more themes every day — see `docs/challenges.md`) |
 | `worksheets.json` | `worksheets` | 186 |
 | `quizzes.txt` | `quizzes` + `quiz_questions` + `quiz_bands` | 312 (1,503 q, 1,247 bands) |
 | `journal-prompts.txt` | `daily_content` where `kind = 'journal_prompt'` | 372 |
-| `therapist-resources.json` | `therapist_resources` (the clinician library on the therapist dashboard; not rendered into `documents/`) | 9550 (five more of every kind and five on each of eighteen topics every day — see `docs/therapist-resources.md`) |
+| `therapist-resources.json` | `therapist_resources` (the clinician library on the therapist dashboard; not rendered into `documents/`) | 9800 (five more of every kind and five on each of eighteen topics every day — see `docs/therapist-resources.md`) |
 
 The 372 journal prompts are grouped into 11 themed collections at build time
-(keyword rules live in `THEMES` in the generator), which is why 1,198 documents come
-out of 1,559 source rows (the journal prompt rows collapse into 11 collections).
+(keyword rules live in `THEMES` in the generator), which is why 1,216 documents come
+out of 1,577 source rows (the journal prompt rows collapse into 11 collections).
 
 `quizzes.txt` is a compact pipe-delimited format rather than JSON — `Q|` a quiz,
 `P|` a question, `O|value|label` an option, `B|min|max|label|interpretation` a

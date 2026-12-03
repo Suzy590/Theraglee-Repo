@@ -11,15 +11,17 @@
 //     to change plan, instead of selling them a second subscription;
 //   - turns on Stripe Tax (with address collection) when the admin has enabled it;
 //   - sells the therapist founding-member rate only while that offer is open
-//     (switch on, price set, deadline not passed, spots left), as a trialing
-//     subscription with the card on file: free until the first matching
-//     member appears on the dashboard (see FOUNDING_TRIAL_DAYS in billing.ts);
+//     (switch on, price set, deadline not passed, spots left). That checkout
+//     only saves a card: it shows no price, no number of free days and no
+//     date, because the membership is free until the first match, whenever
+//     that is. The webhook starts the membership once the card is saved (see
+//     "Founding sign-up" in billing.ts);
 //   - only redirects back to origins we own.
 import { CORS, json, readBody } from "../_shared/http.ts";
 import { admin, allowedOrigins, callerFrom, loadConfig } from "../_shared/supabase.ts";
 import { stripeClient } from "../_shared/stripe.ts";
 import {
-  FOUNDING_TRIAL_DAYS, foundingOffer, hasLiveStripeSub, isInterval, isPlanKey, minuteBucket, PLANS, priceKeyFor,
+  foundingCheckoutNote, foundingOffer, hasLiveStripeSub, isInterval, isPlanKey, minuteBucket, PLANS, priceKeyFor,
   safeReturnOrigin,
 } from "../_shared/billing.ts";
 import type { Stripe } from "../_shared/stripe.ts";
@@ -148,17 +150,39 @@ Deno.serve(async (req) => {
     }
 
     const taxOn = cfg.stripe_tax_enabled === "true";
-    // The founding membership is free until the first match: the card is
-    // taken now, nothing is charged, and the subscription starts trialing for
-    // as long as Stripe allows. The founding-billing function ends the trial
-    // (with a week's notice) when the first matching member appears, and the
-    // webhook extends it while there is still none.
-    const foundingTrial = offer
-      ? {
-        trial_period_days: FOUNDING_TRIAL_DAYS,
-        trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } },
-      }
-      : {};
+    const returns = {
+      success_url: `${site}/${home}?checkout=success${offer ? "&offer=founding" : ""}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${site}/pricing.html?checkout=cancelled`,
+    };
+
+    // The founding membership is free until the first match, so its checkout
+    // only saves a card. Stripe would describe a trialing subscription as
+    // "730 days free, then $20.00 per month starting" a date two years out,
+    // which is not the offer, and those lines cannot be changed. A setup
+    // session shows none of that: the card form, and our terms above the
+    // button. The webhook starts the membership (the trialing subscription on
+    // the founding price) when Stripe reports the card saved; the
+    // founding-billing function ends the free period, with a week's notice,
+    // when the first match arrives.
+    // (`payment_method_types` is the card-only switch for the API version
+    // pinned in _shared/stripe.ts; Stripe's 2026-09-30 version renames it
+    // `allowed_payment_method_types`.)
+    if (offer) {
+      const session = await stripe.checkout.sessions.create({
+        mode: "setup",
+        customer: customerId,
+        client_reference_id: user.id,
+        payment_method_types: ["card"],
+        billing_address_collection: taxOn ? "required" : "auto",
+        ...(taxOn ? { customer_update: { address: "auto", name: "auto" } } : {}),
+        custom_text: { submit: { message: foundingCheckoutNote(offer.rate) } },
+        ...returns,
+        setup_intent_data: { metadata: { supabase_user_id: user.id, plan, interval } },
+        metadata: { supabase_user_id: user.id, plan, interval },
+      }, { idempotencyKey: `checkout-card-${user.id}-${plan}-${interval}-${minuteBucket()}` });
+      return json({ url: session.url });
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
@@ -170,18 +194,8 @@ Deno.serve(async (req) => {
         ? { automatic_tax: { enabled: true }, customer_update: { address: "auto", name: "auto" } }
         : {}),
       ...(taxOn && planCfg.audience === "therapist" ? { tax_id_collection: { enabled: true } } : {}),
-      ...(offer
-        ? {
-          payment_method_collection: "always" as const,
-          custom_text: { submit: { message:
-            `Founding offer: you pay nothing today, and nothing until the first member who matches your ` +
-            `practice appears on your dashboard. We email you before your first charge; billing then begins ` +
-            `at $${offer.rate} a month, locked in while your membership stays continuously active.` } },
-        }
-        : {}),
-      success_url: `${site}/${home}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${site}/pricing.html?checkout=cancelled`,
-      subscription_data: { ...foundingTrial, metadata: { supabase_user_id: user.id, plan, interval } },
+      ...returns,
+      subscription_data: { metadata: { supabase_user_id: user.id, plan, interval } },
       metadata: { supabase_user_id: user.id, plan, interval },
     }, { idempotencyKey: `checkout-${user.id}-${plan}-${interval}-${minuteBucket()}` });
 
