@@ -36,11 +36,11 @@ export const CATEGORIES = new Set([
   'Bedtime', 'Beginners', 'Body', 'Boundaries', 'Budgeting', 'Bullying', 'Burnout',
   'Cancellations', 'Caregiving', 'Chores', 'Cold Homes', 'College', 'Communication',
   'Commuting', 'Comparison', 'Complaints', 'Compliments', 'Confidence', 'Confidences',
-  'Connection', 'Cooking', 'Court', 'Dating', 'Debt', 'Decisions', 'Drinking', 'Driving',
-  'Emails', 'End of Life', 'Estrangement', 'Faith', 'Family', 'Feedback', 'First Dates',
-  'Focus', 'Food', 'Forgiveness', 'Friendship', 'Gardening', 'Gifts', 'Goodbyes',
-  'Grandparenting', 'Gratitude', 'Grief', 'Grounding', 'Group Chats', 'Habits', 'Hard News',
-  'Health', 'Hearing', 'Holidays', 'Home', 'Hospital Stay', 'Hosting', 'Housing',
+  'Connection', 'Cooking', 'Court', 'Dating', 'Debt', 'Decisions', 'Decluttering', 'Drinking',
+  'Driving', 'Emails', 'End of Life', 'Estrangement', 'Faith', 'Family', 'Feedback',
+  'First Dates', 'Focus', 'Food', 'Forgiveness', 'Friendship', 'Gardening', 'Gifts',
+  'Goodbyes', 'Grandparenting', 'Gratitude', 'Grief', 'Grounding', 'Group Chats', 'Habits',
+  'Hard News', 'Health', 'Hearing', 'Holidays', 'Home', 'Hospital Stay', 'Hosting', 'Housing',
   'Immigration', 'Jealousy', 'Jet Lag', 'Job Search', 'Journaling', 'Lateness', 'Lending',
   'Loneliness', 'Making Friends', 'Managing People', 'Medication', 'Memory Loss', 'Menopause',
   'Milestones', 'Mindfulness', 'Mistakes', 'Money', 'Mornings', 'Motivation', 'Moving',
@@ -51,8 +51,8 @@ export const CATEGORIES = new Set([
   'Self-Compassion', 'Self-Employment', 'Separation', 'Setbacks', 'Shift Work', 'Siblings',
   'Sick Child', 'Sleep', 'Smoking', 'Sober Socializing', 'Social Anxiety', 'Speaking',
   'Spending', 'Stepfamilies', 'Stress', 'Study', 'Teenagers', 'Therapy', 'Transitions',
-  'Travel', 'Visiting', 'Volunteering', 'Weddings', 'Wellbeing', 'Winter Driving', 'Work',
-  'Worry', 'Year End',
+  'Travel', 'Visiting', 'Volunteering', 'Waiting Rooms', 'Weddings', 'Wellbeing',
+  'Winter Driving', 'Work', 'Worry', 'Year End',
 ]);
 
 const CADENCE = new Set(['daily', 'weekly', 'as needed']);
