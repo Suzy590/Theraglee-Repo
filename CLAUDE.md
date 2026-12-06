@@ -103,7 +103,8 @@ publicly readable. Documentation belongs in `docs/`, never in `site/`.
 
 The Stripe Edge Functions live in `supabase/functions/` and their schema changes
 in `supabase/migrations/`. Change them here, run
-`node tests/billing-logic/check.mjs`, and deploy with the Supabase CLI — never
+`node tests/billing-logic/check.mjs`, `node tests/founding-billing/check.mjs` and
+`node tests/founding-signup/check.mjs`, and deploy with the Supabase CLI — never
 edit a function in the Supabase Dashboard, or the next deploy will overwrite it.
 `docs/stripe.md` is the guide.
 
@@ -154,7 +155,10 @@ pieces and check the database against the repo with
 Every article is `min_level = 0` (the database enforces it). The repo copy is
 `data/articles.json`; check it with `node tests/articles-fixture/check.mjs`,
 generate the SQL with `python3 tools/articles_sql.py`, and follow
-`docs/articles.md` for the daily routine and the writing rules.
+`docs/articles.md` for the daily routine and the writing rules. Every article
+carries a free public domain photo (`photo` in the JSON, a 1200x630 JPEG under
+`site/assets/articles/`), found with `python3 tools/article_photos.py`, CC0 or
+Public Domain Mark only, never used twice, and credited under the picture.
 
 ## Mandalas grow by two a day, and a shipped figure never changes
 
@@ -211,7 +215,7 @@ theme there (that is a database change) and never change a shipped key.
 `node tests/quest-paths/check.mjs` checks every goal matches its theme and set
 and that each week added at least twenty. `docs/goal-library.md` is the guide.
 
-## Google Analytics is off until the privacy policy says otherwise
+## Google Analytics stays within what the privacy policy says
 
 The admin screen's Google Analytics tab (`site/assets/admin-analytics.js`)
 keeps the GA4 ids in `app_config` and reads the property's reports through
@@ -219,8 +223,11 @@ the `google-analytics` Edge Function, whose decisions live in
 `supabase/functions/_shared/analytics.ts`. The tag itself
 (`site/assets/analytics-tag.js`) loads on a page only when the tab's switch
 is on, never for an administrator, and never for a browser that sends Global
-Privacy Control or Do Not Track. The switch starts off: `site/privacy.html`
-says the site runs no third-party analytics, and that wording (sections 2, 5
-and 6, per `docs/legal-pages.md`) has to change before it goes on. Never turn
-the switch on from code or a migration. `node tests/google-analytics/check.mjs`
-guards this; `docs/google-analytics.md` is the guide.
+Privacy Control or Do Not Track, and runs with every advertising feature
+off. `site/privacy.html` (the short version and sections 2, 5, 6 and 10)
+describes exactly that, effective December 12, 2026; the tag never does more
+than the policy says, and the switch stays off until the policy's effective
+date. Never turn the switch on from code or a migration, and never turn on
+Google signals or data sharing in Google Analytics.
+`node tests/google-analytics/check.mjs` guards this; `docs/google-analytics.md`
+is the guide.

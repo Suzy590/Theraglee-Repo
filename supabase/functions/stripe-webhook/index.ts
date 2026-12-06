@@ -16,8 +16,9 @@
 import { admin, deleteAccount, loadConfig } from "../_shared/supabase.ts";
 import { type Stripe, stripeClient } from "../_shared/stripe.ts";
 import {
-  connectStatus, deletionAfterSync, foundingTrialAction, foundingTrialEnd, isFoundingPrice, isPlanKey,
-  isStaleSubscription, keepsComp, leavesFreePeriod, planForPrice, subscriptionPatch,
+  connectStatus, deletionAfterSync, FOUNDING_TRIAL_DAYS, foundingSubscriptionDescription, foundingTrialAction,
+  foundingTrialEnd, isFoundingPrice, isFoundingSetup, isPlanKey, isStaleSubscription, keepsComp, leavesFreePeriod,
+  planForPrice, subscriptionExists, subscriptionPatch,
 } from "../_shared/billing.ts";
 
 const idOf = (x: unknown): string | null =>
@@ -112,9 +113,62 @@ async function trialWillEnd(stripe: Stripe, subscriptionId: string) {
   console.log("founding free period extended", sub.id);
 }
 
+/* ---------------------------------------------------- founding sign-up */
+
+/**
+ * The founding checkout only saves a card (billing.ts, "Founding sign-up",
+ * says why). When Stripe reports it saved, the membership starts here: a
+ * trialing subscription on the founding price with that card on file, the
+ * same thing the subscription checkout used to create. Nothing is charged.
+ *
+ * Safe to run more than once for the same checkout: a membership the
+ * customer already has on the founding price is synced, never doubled. If a
+ * step fails the event is left unprocessed and Stripe delivers it again.
+ */
+async function startFoundingMembership(stripe: Stripe, s: Stripe.Checkout.Session) {
+  const userId = s.metadata?.supabase_user_id || s.client_reference_id || null;
+  const customerId = idOf(s.customer);
+  if (!userId || !customerId) throw new Error(`founding sign-up ${s.id} has no member or customer`);
+
+  const cfg = await loadConfig();
+  const priceId = (cfg.price_therapist_founding ?? "").trim();
+  if (!priceId) throw new Error(`founding sign-up ${s.id}: no founding price is set`);
+
+  const had = await stripe.subscriptions.list({ customer: customerId, price: priceId, status: "all", limit: 20 });
+  const already = had.data.find((x) => subscriptionExists(x.status));
+  if (already) { await syncSubscription(stripe, already.id); return; }
+
+  const intentId = idOf(s.setup_intent);
+  if (!intentId) throw new Error(`founding sign-up ${s.id} has no setup intent`);
+  const intent = await stripe.setupIntents.retrieve(intentId);
+  const card = idOf(intent.payment_method);
+  if (!card) throw new Error(`founding sign-up ${s.id} saved no card`);
+
+  // The saved card is what pays once billing begins.
+  await stripe.customers.update(customerId, { invoice_settings: { default_payment_method: card } });
+
+  const sub = await stripe.subscriptions.create({
+    customer: customerId,
+    items: [{ price: priceId, quantity: 1 }],
+    trial_period_days: FOUNDING_TRIAL_DAYS,
+    trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
+    default_payment_method: card,
+    description: foundingSubscriptionDescription(cfg.display_therapist_founding),
+    ...(cfg.stripe_tax_enabled === "true" ? { automatic_tax: { enabled: true } } : {}),
+    metadata: { supabase_user_id: userId, plan: "therapist", interval: "founding" },
+  }, { idempotencyKey: `founding-membership-${s.id}` });
+
+  await syncSubscription(stripe, sub.id);
+}
+
 /* ----------------------------------------------------- session payments */
 
 async function checkoutCompleted(stripe: Stripe, s: Stripe.Checkout.Session) {
+  if (isFoundingSetup(s)) {
+    await startFoundingMembership(stripe, s);
+    return;
+  }
+
   if (s.mode === "subscription" && s.subscription) {
     const subId = idOf(s.subscription)!;
     // Make sure the subscription itself carries the member link for later events.

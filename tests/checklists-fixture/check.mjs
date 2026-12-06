@@ -32,17 +32,27 @@ export const TAGS = new Set([
 // The theme a checklist belongs to. It is the word after "Checklist" on the
 // library tile, so it is short and plain. Add one here before using it.
 export const CATEGORIES = new Set([
-  'Affairs', 'Aging Parents', 'Anger', 'Anxiety', 'Body', 'Boundaries', 'Burnout',
-  'Caregiving', 'Communication', 'Comparison', 'Confidence', 'Connection', 'Dating', 'Debt',
-  'Decisions', 'Drinking', 'Driving', 'Estrangement', 'Faith', 'Family', 'Focus', 'Food',
-  'Forgiveness', 'Friendship', 'Gratitude', 'Grief', 'Grounding', 'Habits', 'Health',
-  'Holidays', 'Home', 'Job Search', 'Loneliness', 'Medication', 'Milestones', 'Mindfulness',
-  'Money', 'Mornings', 'Motivation', 'Moving', 'Neighbors', 'Newborn', 'Outdoors',
-  'Overstimulation', 'Pacing', 'Parenting', 'Perfectionism', 'Pets', 'Play', 'Reading',
-  'Relationships', 'Rest', 'Retirement', 'Screens', 'Seasons', 'Self-Care', 'Self-Compassion',
-  'Separation', 'Setbacks', 'Shift Work', 'Sleep', 'Smoking', 'Social Anxiety', 'Stress',
-  'Study', 'Teenagers', 'Therapy', 'Transitions', 'Travel', 'Visiting', 'Volunteering',
-  'Wellbeing', 'Work', 'Worry',
+  'Affairs', 'Aging Parents', 'Anger', 'Anniversaries', 'Anxiety', 'Asking for Help',
+  'Bedtime', 'Beginners', 'Body', 'Boundaries', 'Budgeting', 'Bullying', 'Burnout',
+  'Cancellations', 'Caregiving', 'Chores', 'Cold Homes', 'College', 'Communication',
+  'Commuting', 'Comparison', 'Complaints', 'Compliments', 'Confidence', 'Confidences',
+  'Connection', 'Cooking', 'Court', 'Dating', 'Debt', 'Decisions', 'Decluttering', 'Drinking',
+  'Driving', 'Emails', 'End of Life', 'Estrangement', 'Faith', 'Family', 'Feedback',
+  'First Dates', 'Focus', 'Food', 'Forgiveness', 'Friendship', 'Gardening', 'Gifts',
+  'Goodbyes', 'Grandparenting', 'Gratitude', 'Grief', 'Grounding', 'Group Chats', 'Habits',
+  'Hard News', 'Health', 'Hearing', 'Holidays', 'Home', 'Hospital Stay', 'Hosting', 'Housing',
+  'Immigration', 'Jealousy', 'Jet Lag', 'Job Search', 'Journaling', 'Lateness', 'Lending',
+  'Loneliness', 'Making Friends', 'Managing People', 'Medication', 'Memory Loss', 'Menopause',
+  'Milestones', 'Mindfulness', 'Mistakes', 'Money', 'Mornings', 'Motivation', 'Moving',
+  'Moving Back Home', 'Music', 'Needles', 'Neighbors', 'Newborn', 'News', 'Nightmares',
+  'Outdoors', 'Overstimulation', 'Pacing', 'Parenting', 'Perfectionism', 'Pet Loss', 'Pets',
+  'Phone Calls', 'Photos', 'Play', 'Pregnancy', 'Reading', 'Recovery', 'Relationships',
+  'Resigning', 'Rest', 'Retirement', 'Roommates', 'Saving', 'Screens', 'Seasons', 'Self-Care',
+  'Self-Compassion', 'Self-Employment', 'Separation', 'Setbacks', 'Shift Work', 'Siblings',
+  'Sick Child', 'Sleep', 'Smoking', 'Sober Socializing', 'Social Anxiety', 'Speaking',
+  'Spending', 'Stepfamilies', 'Stress', 'Study', 'Teenagers', 'Therapy', 'Transitions',
+  'Travel', 'Visiting', 'Volunteering', 'Waiting Rooms', 'Weddings', 'Wellbeing',
+  'Winter Driving', 'Work', 'Worry', 'Year End',
 ]);
 
 const CADENCE = new Set(['daily', 'weekly', 'as needed']);

@@ -102,14 +102,28 @@ export interface FoundingOffer {
  * as Stripe allows (FOUNDING_TRIAL_DAYS, two years); while the therapist still
  * has no match, the webhook pushes it out again each time Stripe warns that
  * it is about to end (`customer.subscription.trial_will_end`). When the first
- * matching member appears, the `founding-billing` function moves the trial's
- * end to FOUNDING_NOTICE_DAYS from now and emails the therapist, so the
- * first charge is announced before it happens. Stripe then bills the
- * founding rate every month from that day, on the price the subscription
- * started with, which is what keeps the rate locked in.
+ * match arrives, the `founding-billing` function emails the therapist the
+ * date billing begins, FOUNDING_NOTICE_DAYS from now, and only then moves
+ * the trial's end to that date, so the first charge is always announced
+ * before it is scheduled. Stripe then bills the founding rate every month
+ * from that day, on the price the subscription started with, which is what
+ * keeps the rate locked in.
+ *
+ * What a match is: a regular (non-therapist) member whose pseudonymous Match
+ * Mode profile fits the therapist's listing and so appears on the
+ * therapist's dashboard. It is not a guarantee that the member will schedule
+ * a session. `founding_first_matches()` in SQL is the rule; MATCH_MEANS is
+ * the sentence a therapist reads.
  */
 export const FOUNDING_TRIAL_DAYS = 730;
 export const FOUNDING_NOTICE_DAYS = 7;
+/** The least warning a first charge may come with, in days (see `foundingPromisedStart`). */
+export const FOUNDING_NOTICE_MIN_DAYS = 2;
+
+/** What a match is, as a therapist reads it in the email before their first charge. */
+export const MATCH_MEANS =
+  "A match is a Theraglee member (not a therapist) whose pseudonymous profile fits your practice and so " +
+  "appears on your dashboard. It does not guarantee that the member will schedule a session.";
 
 const DAY = 24 * 60 * 60;
 
@@ -124,6 +138,29 @@ export const foundingBillingStart = (now: Date = new Date()): number =>
 /** Unix seconds for a fresh stretch of free time starting `now`. */
 export const foundingTrialEnd = (now: Date = new Date()): number =>
   Math.floor(now.getTime() / 1000) + FOUNDING_TRIAL_DAYS * DAY;
+
+/**
+ * The date an earlier first-match email promised, if that promise still
+ * stands.
+ *
+ * `founding-billing` sends the email, records when
+ * (`profiles.first_match_notice_at`), and only then moves the trial's end in
+ * Stripe. If that last step fails, the next hourly run must start billing on
+ * the date the therapist was already given, not send a second email with a
+ * second date.
+ *
+ * Returns the unix seconds billing begins when a notice went out at
+ * `noticeAt` and its date is still at least FOUNDING_NOTICE_MIN_DAYS away.
+ * Returns null when no notice has gone out, or the promised date is too
+ * close (or past) to be fair warning any more: a fresh email goes first.
+ */
+export function foundingPromisedStart(noticeAt: string | null | undefined, now: Date = new Date()): number | null {
+  if (!noticeAt) return null;
+  const sent = new Date(noticeAt);
+  if (Number.isNaN(sent.getTime())) return null;
+  const starts = foundingBillingStart(sent);
+  return starts - Math.floor(now.getTime() / 1000) >= FOUNDING_NOTICE_MIN_DAYS * DAY ? starts : null;
+}
 
 /**
  * Whether a subscription that just left the founding price is still carrying
@@ -154,6 +191,59 @@ export function foundingTrialAction(
   if (p.first_match_at) return "none";
   return sub.status === "trialing" ? "extend" : "none";
 }
+
+/* ---------------------------------------------------- Founding sign-up */
+
+/*
+ * The founding checkout saves a card and shows nothing else.
+ *
+ * Stripe Checkout describes a trialing subscription in its own words: "730
+ * days free", then "$20.00 per month starting" a date two years out. That
+ * date is only how the open-ended free period is stored; billing really
+ * begins a week after the first match, whenever that is. Stripe does not let
+ * a seller change those lines, and does not allow added text that
+ * contradicts them. So the founding checkout does not show the subscription
+ * at all: it is a `setup` Checkout Session that saves a card, with the terms
+ * in the text above the button (`foundingCheckoutNote`). When Stripe reports
+ * the card saved, the webhook starts the membership with it: the same
+ * trialing subscription on the founding price as before.
+ */
+
+/** The founding rate as a therapist reads it, whether or not the admin screen has the amount. */
+const foundingRateWords = (rate: string | null | undefined): string => {
+  const r = (rate ?? "").trim();
+  return r ? `$${r} a month` : "your founding rate each month";
+};
+
+/**
+ * The terms a therapist reads above the Save button on the founding
+ * checkout. Markdown (Stripe renders the bold). Stripe allows 1200
+ * characters, and nothing here may name a number of free days or a date.
+ */
+export const foundingCheckoutNote = (rate: string | null | undefined): string =>
+  `**Founding offer: free until your first member match.** Saving your card charges nothing today. ` +
+  `You pay nothing until a Theraglee member whose pseudonymous profile fits your practice appears on ` +
+  `your dashboard. We email you a week before your first charge; billing then begins at ` +
+  `${foundingRateWords(rate)}, locked in while your membership stays continuously active. ` +
+  `A match does not guarantee a scheduled session. If no match ever comes, you never pay.`;
+
+/** What Stripe's own pages (the billing portal, invoices) call a founding membership. */
+export const foundingSubscriptionDescription = (rate: string | null | undefined): string =>
+  `Founding membership: free until your first member match, then ${foundingRateWords(rate)}`;
+
+/** Whether a finished Checkout Session is a founding sign-up: a saved card, no subscription yet. */
+export const isFoundingSetup = (
+  s: { mode?: string | null; metadata?: Record<string, string> | null },
+): boolean => s.mode === "setup" && s.metadata?.plan === "therapist" && s.metadata?.interval === "founding";
+
+/**
+ * Whether a subscription is still a membership of some kind (trialing,
+ * active, past due, paused, waiting on a first payment), as opposed to one
+ * that is over. The webhook uses it so a founding sign-up delivered twice
+ * starts one membership, not two.
+ */
+export const subscriptionExists = (status: string | null | undefined): boolean =>
+  !!status && status !== "canceled" && status !== "incomplete_expired";
 
 /** Parses YYYY-MM-DD as the end of that day in UTC; null when unset or malformed. */
 export function deadlineEnd(deadline: string | null | undefined): Date | null {
