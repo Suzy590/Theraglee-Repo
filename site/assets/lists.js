@@ -105,10 +105,115 @@ export const LANGUAGES = [
   'Urdu','Vietnamese','Yiddish',
 ];
 
+// The license types a therapist picks from on the practice dashboard. A
+// psychiatrist picks from PSYCHIATRIST_LICENSES below instead.
 export const CREDENTIALS = [
-  'LPC','LPCC','LMHC','LCPC','LMFT','LCSW','LICSW','LCSW-C','PsyD','PhD','EdD','MD (Psychiatrist)',
-  'DO (Psychiatrist)','PMHNP','LPAT','LCAT','LADC','Other',
+  'LPC','LPCC','LMHC','LCPC','LMFT','LCSW','LICSW','LCSW-C','PsyD','PhD','EdD',
+  'PMHNP','LPAT','LCAT','LADC','Other',
 ];
+
+/* Who a listing belongs to (therapist_profiles.provider_type): a therapist
+   (talk therapy) or a psychiatrist (a medical doctor who can prescribe
+   medication). The database accepts only these keys, and a member's Match Mode
+   answer (profiles.match_provider in match.js) names one of them or both. */
+export const PROVIDER_TYPES = [
+  ['therapist',    'Therapist',    'Talk therapy: counselors, social workers, marriage and family therapists, psychologists.'],
+  ['psychiatrist', 'Psychiatrist', 'A medical doctor (MD or DO) who can prescribe medication.'],
+];
+export const providerLabel = (k) => PROVIDER_TYPES.find(([key]) => key === k)?.[1] || 'Therapist';
+
+/* The degrees a psychiatrist holds; the one chosen is shown after the name on
+   the listing, like "Maria Delgado, MD". */
+export const PSYCHIATRIST_DEGREES = ['MD', 'DO'];
+
+/* Each state's psychiatrist license. A psychiatrist is licensed to practice
+   medicine by the state medical board (MD), and in fourteen states a separate
+   osteopathic board licenses DOs; everywhere else one board licenses both. The
+   license type saved on a listing is built by psychiatristLicenseType() below,
+   "MD · Physician's and Surgeon's License · California", and the Edge Function
+   that verifies it (supabase/functions/_shared/license.ts) sends it to the
+   state's `medical` board row (20261208180000_psychiatrists.sql). Keep the
+   license names as the boards print them.
+     md     what the board calls the license an MD holds
+     do     what the board calls the license a DO holds (the same license when
+            one board licenses both)
+     board  the board that issues the MD license
+     doBoard the separate osteopathic board, when there is one */
+export const PSYCHIATRIST_LICENSES = {
+  AL: { md: 'License to Practice Medicine', do: 'License to Practice Osteopathy', board: 'Alabama Board of Medical Examiners' },
+  AK: { md: 'Physician License', do: 'Physician License', board: 'Alaska State Medical Board' },
+  AZ: { md: 'Allopathic Physician License', do: 'Osteopathic Physician License', board: 'Arizona Medical Board', doBoard: 'Arizona Board of Osteopathic Examiners in Medicine and Surgery' },
+  AR: { md: 'Physician License', do: 'Physician License', board: 'Arkansas State Medical Board' },
+  CA: { md: "Physician's and Surgeon's License", do: "Osteopathic Physician's and Surgeon's License", board: 'Medical Board of California', doBoard: 'Osteopathic Medical Board of California' },
+  CO: { md: 'Physician License', do: 'Physician License', board: 'Colorado Medical Board' },
+  CT: { md: 'Physician/Surgeon License', do: 'Physician/Surgeon License', board: 'Connecticut Medical Examining Board' },
+  DE: { md: 'Physician License', do: 'Physician License', board: 'Delaware Board of Medical Licensure and Discipline' },
+  DC: { md: 'Medicine and Surgery License', do: 'Medicine and Surgery License', board: 'District of Columbia Board of Medicine' },
+  FL: { md: 'Medical Doctor License', do: 'Osteopathic Physician License', board: 'Florida Board of Medicine', doBoard: 'Florida Board of Osteopathic Medicine' },
+  GA: { md: 'Physician License', do: 'Physician License', board: 'Georgia Composite Medical Board' },
+  HI: { md: 'Physician and Surgeon License', do: 'Osteopathic Physician and Surgeon License', board: 'Hawaii Medical Board' },
+  ID: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'Idaho Board of Medicine' },
+  IL: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'Illinois Department of Financial and Professional Regulation' },
+  IN: { md: 'Physician License', do: 'Physician License', board: 'Indiana Medical Licensing Board' },
+  IA: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'Iowa Board of Medicine' },
+  KS: { md: 'Physician License', do: 'Physician License', board: 'Kansas State Board of Healing Arts' },
+  KY: { md: 'Physician License', do: 'Physician License', board: 'Kentucky Board of Medical Licensure' },
+  LA: { md: 'Physician License', do: 'Physician License', board: 'Louisiana State Board of Medical Examiners' },
+  ME: { md: 'Physician License', do: 'Osteopathic Physician License', board: 'Maine Board of Licensure in Medicine', doBoard: 'Maine Board of Osteopathic Licensure' },
+  MD: { md: 'Physician License', do: 'Physician License', board: 'Maryland Board of Physicians' },
+  MA: { md: 'Full License', do: 'Full License', board: 'Massachusetts Board of Registration in Medicine' },
+  MI: { md: 'Medical Doctor License', do: 'Osteopathic Physician License', board: 'Michigan Board of Medicine', doBoard: 'Michigan Board of Osteopathic Medicine and Surgery' },
+  MN: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'Minnesota Board of Medical Practice' },
+  MS: { md: 'Physician License', do: 'Physician License', board: 'Mississippi State Board of Medical Licensure' },
+  MO: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'Missouri State Board of Registration for the Healing Arts' },
+  MT: { md: 'Physician License', do: 'Physician License', board: 'Montana Board of Medical Examiners' },
+  NE: { md: 'Physician License', do: 'Physician License', board: 'Nebraska Board of Medicine and Surgery' },
+  NV: { md: 'Physician License', do: 'Osteopathic Physician License', board: 'Nevada State Board of Medical Examiners', doBoard: 'Nevada State Board of Osteopathic Medicine' },
+  NH: { md: 'Physician License', do: 'Physician License', board: 'New Hampshire Board of Medicine' },
+  NJ: { md: 'Physician and Surgeon License', do: 'Physician and Surgeon License', board: 'New Jersey State Board of Medical Examiners' },
+  NM: { md: 'Physician License', do: 'Osteopathic Physician License', board: 'New Mexico Medical Board', doBoard: 'New Mexico Board of Osteopathic Medicine' },
+  NY: { md: 'Physician License', do: 'Physician License', board: 'New York State Education Department, Office of the Professions' },
+  NC: { md: 'Physician License', do: 'Physician License', board: 'North Carolina Medical Board' },
+  ND: { md: 'Physician License', do: 'Physician License', board: 'North Dakota Board of Medicine' },
+  OH: { md: 'Physician License', do: 'Physician License', board: 'State Medical Board of Ohio' },
+  OK: { md: 'Medical Doctor License', do: 'Osteopathic Physician License', board: 'Oklahoma State Board of Medical Licensure and Supervision', doBoard: 'Oklahoma State Board of Osteopathic Examiners' },
+  OR: { md: 'Physician License', do: 'Physician License', board: 'Oregon Medical Board' },
+  PA: { md: 'Medical Physician and Surgeon License', do: 'Osteopathic Physician and Surgeon License', board: 'Pennsylvania State Board of Medicine', doBoard: 'Pennsylvania State Board of Osteopathic Medicine' },
+  RI: { md: 'Physician License', do: 'Physician License', board: 'Rhode Island Board of Medical Licensure and Discipline' },
+  SC: { md: 'Physician License', do: 'Physician License', board: 'South Carolina Board of Medical Examiners' },
+  SD: { md: 'Physician License', do: 'Physician License', board: 'South Dakota Board of Medical and Osteopathic Examiners' },
+  TN: { md: 'Medical Doctor License', do: 'Osteopathic Physician License', board: 'Tennessee Board of Medical Examiners', doBoard: 'Tennessee Board of Osteopathic Examination' },
+  TX: { md: 'Physician License', do: 'Physician License', board: 'Texas Medical Board' },
+  UT: { md: 'Physician and Surgeon License', do: 'Osteopathic Physician and Surgeon License', board: 'Utah Physicians Licensing Board', doBoard: "Utah Osteopathic Physician and Surgeon's Licensing Board" },
+  VT: { md: 'Physician License', do: 'Osteopathic Physician License', board: 'Vermont Board of Medical Practice', doBoard: 'Vermont Board of Osteopathic Physicians and Surgeons' },
+  VA: { md: 'Physician License', do: 'Physician License', board: 'Virginia Board of Medicine' },
+  WA: { md: 'Physician and Surgeon License', do: 'Osteopathic Physician and Surgeon License', board: 'Washington Medical Commission', doBoard: 'Washington Board of Osteopathic Medicine and Surgery' },
+  WV: { md: 'Physician License', do: 'Osteopathic Physician License', board: 'West Virginia Board of Medicine', doBoard: 'West Virginia Board of Osteopathic Medicine' },
+  WI: { md: 'Physician License', do: 'Physician License', board: 'Wisconsin Medical Examining Board' },
+  WY: { md: 'Physician License', do: 'Physician License', board: 'Wyoming Board of Medicine' },
+};
+
+/* The license type saved for a psychiatrist: the degree, the state's name for
+   the license, and the state, like "MD · Physician's and Surgeon's License ·
+   California". Null for a state not on the list. */
+export function psychiatristLicenseType(degree, state) {
+  const row = PSYCHIATRIST_LICENSES[state];
+  const name = STATES.find(([abbr]) => abbr === state)?.[1];
+  if (!row || !name || !PSYCHIATRIST_DEGREES.includes(degree)) return null;
+  return `${degree} · ${degree === 'DO' ? row.do : row.md} · ${name}`;
+}
+
+/* The board that issues it, for the help text under the drop-down. */
+export const psychiatristBoard = (degree, state) => {
+  const row = PSYCHIATRIST_LICENSES[state];
+  return row ? (degree === 'DO' && row.doBoard) || row.board : '';
+};
+
+/* True for a license type a psychiatrist saved: "MD · …" or "DO · …", or the
+   two entries the therapist list used to offer, "MD (Psychiatrist)" and
+   "DO (Psychiatrist)". The same test as isMedicalLicense() in
+   supabase/functions/_shared/license.ts. */
+export const isPsychiatristLicense = (t) => /^(MD|DO)(\s·\s|\s\(Psychiatrist\))/.test(t || '');
 
 export const STATES = [
   ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],

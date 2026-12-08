@@ -233,8 +233,8 @@ function profile(){
     <form id="pf" style="max-width:560px">
       <div class="field"><label for="name">What should we call you?</label>
         <input id="name" value="${esc(p.full_name||'')}" required placeholder="A first name or nickname is fine">
-        <div class="help">Only for greeting you on your dashboard. Therapists never see it. You give
-          a therapist your real name only when you reply to one from your inbox.</div></div>
+        <div class="help">Only for greeting you on your dashboard. Therapists and psychiatrists never
+          see it. You give one your real name only when you reply to them from your inbox.</div></div>
       <div class="field"><label for="zip">Zip code</label>
         <input id="zip" value="${esc(p.zip||'')}" inputmode="numeric">
         <div class="help">Used to find nearby therapists and resources. Never shown publicly. If you
@@ -282,7 +282,7 @@ function privacy(){
         <div><label for="vis" id="vis-label"><strong>Theraglee Match Mode</strong></label>
           <div class="muted" id="vis-desc" style="margin-top:6px;font-size:.92rem;line-height:1.5">${MATCH_BLURB}</div></div></div>
       ${p.visible_to_therapists ? `<div class="notice" style="margin-bottom:12px">
-          <strong>What therapists see:</strong> ${esc(matchSummary(p))}
+          <strong>What therapists and psychiatrists see:</strong> ${esc(matchSummary(p))}
           <div><button type="button" class="btn sm ghost" id="vis-edit" style="margin-top:10px">Change what they see</button></div></div>` : ''}
 
       <div class="notice" style="margin-top:20px">
@@ -294,27 +294,30 @@ function privacy(){
       <div class="stack">
         <div class="card"><h3>What is <strong>Theraglee Match Mode</strong>?</h3>
           <p class="muted" style="margin:0">The toggle switch above. It lets Theraglee therapists
-            know you are interested in them reaching out to you to set up an appointment for
-            therapy. You don't have to contact them — they contact you. When you turn the switch ON,
-            we ask you for a few details, and that is all Theraglee therapists in your area can see:
-            a pseudonymous profile with your pseudonym, your age range, your gender (you can prefer not
-            to answer), the broad topics you want to work on (like anxiety or stress), whether you prefer in-person, video, or either, your
-            insurance plan (or that you'll pay out of pocket), and the first three digits of your zip
-            code so they know you're nearby. Something like "Quiet Harbor 27 · 35–44 · seeks help with
+            and psychiatrists know you are interested in them reaching out to you to set up an
+            appointment. You don't have to contact them — they contact you. When you turn the switch
+            ON, we ask you for a few details, including whether you want to hear from a therapist
+            (talk therapy), a psychiatrist (a medical doctor who can prescribe medication) or both,
+            and that is all the Theraglee professionals in your area can see: a pseudonymous profile
+            with your pseudonym, who you want to hear from, your age range, your gender (you can
+            prefer not to answer), the broad topics you want to work on (like anxiety or stress),
+            whether you prefer in-person, video, or either, your insurance plan (or that you'll pay
+            out of pocket), and the first three digits of your zip code so they know you're nearby.
+            Something like "Quiet Harbor 27 · 35–44 · looking for a therapist · seeks help with
             anxiety · seeking video sessions · has Aetna insurance · in the 902xx area".
             Not your real name, and not your exact location. If you are open to video, therapists
-            anywhere in your state may reach out. Theraglee therapists contact you by sending a message to your Theraglee
-            inbox, and you decide whether to answer. If you do reply, you'll be prompted to share
-            your real name, and it goes to that one therapist only. They never see your email
-            address, your journal, your quiz results, your worksheet results, or anything else in
-            your private dashboard. The toggle switch is OFF by default, one tap hides your profile
-            again whenever you like, and you can block any therapist with one tap from your
-            Inbox.</p></div>
+            and psychiatrists anywhere in your state may reach out. They contact you by sending a
+            message to your Theraglee inbox, and you decide whether to answer. If you do reply,
+            you'll be prompted to share your real name, and it goes to that one professional only.
+            They never see your email address, your journal, your quiz results, your worksheet
+            results, or anything else in your private dashboard. The toggle switch is OFF by
+            default, one tap hides your profile again whenever you like, and you can block any
+            therapist or psychiatrist with one tap from your Inbox.</p></div>
         <div class="card"><h3>Why do I give my real name when I reply?</h3>
           <p class="muted" style="margin:0">Browsing and being found stays pseudonymous. Booking
-            therapy does not: a therapist needs to know who they are arranging an appointment
-            with. So the moment you choose to answer a therapist, your reply carries your real
-            name. It goes to that therapist only, and only because you chose to write back.</p></div>
+            an appointment does not: a therapist or psychiatrist needs to know who they are
+            arranging it with. So the moment you choose to answer one, your reply carries your real
+            name. It goes to that one professional only, and only because you chose to write back.</p></div>
       </div>
 
       <hr class="hr">
@@ -495,13 +498,13 @@ async function render(){
         const saved = await matchDetailsModal(a.profile, { editing: matchComplete(a.profile) });
         if (!saved) return;
         clearAccess(); a = await access(true); render();
-        return toast('Theraglee Match Mode is on. Therapists can now reach out.','ok');
+        return toast('Theraglee Match Mode is on. The professionals you asked for can now reach out.','ok');
       }
       const { error } = await sb.from('profiles')
         .update({ visible_to_therapists: false }).eq('id', a.profile.id);
       if (error) { e.target.checked = true; return toast(error.message,'err'); }
       clearAccess(); a = await access(true); render();
-      toast('Theraglee Match Mode is off. You are hidden from therapists.','ok');
+      toast('Theraglee Match Mode is off. You are hidden from therapists and psychiatrists.','ok');
     });
     document.getElementById('vis-edit')?.addEventListener('click', async () => {
       if (await matchDetailsModal(a.profile, { editing: true })) {

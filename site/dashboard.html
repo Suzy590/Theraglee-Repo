@@ -235,7 +235,7 @@
             <div class="mm-under">
               <div class="mm-see" id="mm-see" hidden>
                 <a href="#" class="mm-see-link" id="vis-link" aria-expanded="false"
-                  aria-controls="vis-summary">What therapists see</a>
+                  aria-controls="vis-summary">What they see</a>
                 <div class="mm-see-pop" id="vis-summary"></div>
               </div>
               <!-- Filled from MATCH_BLURB in assets/match.js. -->
@@ -434,7 +434,7 @@
             <section class="zone" aria-labelledby="messages-zone-title">
               <div class="zone-head">
                 <h2 id="messages-zone-title">Messages</h2>
-                <p class="muted">Replies from therapists you wrote to, and notes from therapists you let reach out to you because you toggled ON Theraglee Match Mode.</p>
+                <p class="muted">Replies from therapists and psychiatrists you wrote to, and notes from the ones you let reach out to you because you toggled ON Theraglee Match Mode.</p>
               </div>
               <div id="inbox-host"><div class="skeleton" style="height:120px"></div></div>
             </section>
@@ -641,7 +641,7 @@ function paintVis(){
   visSee.hidden = !p.visible_to_therapists;
   if (!p.visible_to_therapists) { visSee.classList.remove('open'); visLink.setAttribute('aria-expanded', 'false'); }
   visSummary.innerHTML = p.visible_to_therapists
-    ? `<strong>What therapists see</strong> ${esc(matchSummary(p))}
+    ? `<strong>What they see</strong> ${esc(matchSummary(p))}
        · <a href="#" id="vis-edit">Change</a>`
     : '';
   visSummary.querySelector('#vis-edit')?.addEventListener('click', async (e) => {
@@ -663,14 +663,14 @@ vis.addEventListener('click', async () => {
     const saved = await matchDetailsModal(p, { editing: matchComplete(p) });
     if (!saved) return;
     setVis(true); paintVis();
-    return toast('Theraglee Match Mode is on. Therapists can now reach out to you.', 'ok');
+    return toast('Theraglee Match Mode is on. The professionals you asked for can now reach out to you.', 'ok');
   }
   setVis(false);
   const { error } = await sb.from('profiles')
     .update({ visible_to_therapists: false }).eq('id', p.id);
   if (error) { setVis(true); return toast(error.message, 'err'); }
   p.visible_to_therapists = false; paintVis();
-  toast('Theraglee Match Mode is off. You are hidden from therapists.', 'ok');
+  toast('Theraglee Match Mode is off. You are hidden from therapists and psychiatrists.', 'ok');
 });
 
 /* ---- counts ---- */

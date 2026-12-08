@@ -11,7 +11,7 @@
      reply carries the member's real name to that one therapist
      (outreach_replies.member_name).
 
-   Either kind of thread has a Block this therapist button, one tap, and an
+   Either kind of thread has a Block this therapist (or psychiatrist) button, one tap, and an
    Unblock button once blocked (member_blocks). A blocked therapist can no
    longer see the member in Match Mode or write to them anywhere, and the
    thread keeps what was already said.
@@ -57,13 +57,13 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
   const me = a.profile.id;
   const [{ data: sent }, { data: replies }, { data: blocks }, { data: asked }, { data: turns }] = await Promise.all([
     sb.from('therapist_outreach')
-      .select('*, therapist_profiles(first_name,last_name,credentials,slug)')
+      .select('*, therapist_profiles(first_name,last_name,credentials,slug,provider_type)')
       .eq('member_id', me).order('created_at', { ascending:true }),
     sb.from('outreach_replies').select('*')
       .eq('member_id', me).order('created_at', { ascending:true }),
     sb.from('member_blocks').select('therapist_id').eq('member_id', me),
     sb.from('therapist_messages')
-      .select('id,therapist_id,sender_name,message,created_at, therapist_profiles(first_name,last_name,credentials,slug)')
+      .select('id,therapist_id,sender_name,message,created_at, therapist_profiles(first_name,last_name,credentials,slug,provider_type)')
       .eq('sender_user_id', me).order('created_at', { ascending:true }),
     sb.from('therapist_message_replies').select('*')
       .eq('member_id', me).order('created_at', { ascending:true }),
@@ -105,13 +105,17 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
   }).sort((x, y) => new Date(y[1].items.at(-1).at) - new Date(x[1].items.at(-1).at));
   const lastName = (replies || []).at(-1)?.member_name || '';
 
-  const turn = (i) => `
+  // A turn in a thread; `them` is "Therapist" or "Psychiatrist", as the listing says.
+  const turn = (i, them = 'Therapist') => `
     <div style="padding:12px 14px;border-radius:var(--r-sm);background:${i.from==='you'?'var(--soft)':'var(--sand)'}">
-      <div class="spread"><span class="faint">${i.from==='you' ? (i.name ? 'You, as ' + esc(i.name) : 'You') : 'Therapist'}${
+      <div class="spread"><span class="faint">${i.from==='you' ? (i.name ? 'You, as ' + esc(i.name) : 'You') : them}${
           i.fresh ? ' <span class="badge" style="margin-left:6px">New</span>' : ''}</span>
         <span class="faint">${fmtDate(i.at)}</span></div>
       <p class="muted" style="margin:6px 0 0;white-space:pre-wrap">${esc(i.text)}</p></div>`;
-  const whoIs = (th) => `${esc(th.first_name||'')} ${esc(th.last_name||'')}${th.credentials?', '+esc(th.credentials):''}`;
+  // The kind of professional, as the listing says: Therapist or Psychiatrist.
+  const kindOf = (th) => th.provider_type === 'psychiatrist' ? 'psychiatrist' : 'therapist';
+  const whoIs = (th) => `${esc(th.first_name||'')} ${esc(th.last_name||'')}${th.credentials?', '+esc(th.credentials):''}
+    <span class="badge provider">${kindOf(th) === 'psychiatrist' ? 'Psychiatrist' : 'Therapist'}</span>`;
 
   // The collapsed shell of a conversation: a <details> whose <summary> is
   // the closed view and whose body is `inner`. `pill` is the status pill.
@@ -139,20 +143,20 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
       isBlocked ? '<span class="badge lock">Blocked</span>'
         : theirTurn ? '<span class="badge gray">Waiting for their reply</span>' : '<span class="badge">They replied</span>', `
       <p class="faint">${isBlocked
-        ? 'You blocked this therapist. They cannot write to you until you unblock them.'
+        ? `You blocked this ${kindOf(th)}. They cannot write to you until you unblock them.`
         : 'You wrote to them from their profile. Their replies come here, not to your email.'}</p>
-      <div class="stack" style="margin-top:12px">${t.items.map(turn).join('')}</div>
+      <div class="stack" style="margin-top:12px">${t.items.map(i => turn(i, kindOf(th) === 'psychiatrist' ? 'Psychiatrist' : 'Therapist')).join('')}</div>
       <div class="row" style="margin-top:12px">
         ${th.slug?`<a class="btn sm ghost" href="therapist.html?slug=${esc(th.slug)}">View their profile</a>`:''}
         ${isBlocked
           ? `<button class="btn sm ghost" data-unblock="${esc(t.tid)}">Unblock</button>`
           : `<button class="btn sm" data-writeback="${esc(key)}">${answered ? 'Write back' : 'Add to your message'}</button>
-             <button class="btn sm ghost" data-block="${esc(t.tid)}">Block this therapist</button>`}
+             <button class="btn sm ghost" data-block="${esc(t.tid)}">Block this ${kindOf(th)}</button>`}
       </div>
       <form class="writeback" data-form="${esc(key)}" hidden style="margin-top:16px">
         <div class="field"><label for="wb-${esc(t.msg.id)}">Your message *</label>
           <textarea id="wb-${esc(t.msg.id)}" required placeholder="Hello — thank you for getting back to me…"></textarea>
-          <div class="help">Goes to ${esc(th.first_name||'the therapist')}'s Theraglee inbox.</div></div>
+          <div class="help">Goes to ${esc(th.first_name||'the ' + kindOf(th))}'s Theraglee inbox.</div></div>
         <div class="row" style="justify-content:flex-end">
           <button type="button" class="btn ghost" data-cancel="${esc(key)}">Cancel</button>
           <button type="submit" class="btn">Send</button></div>
@@ -168,18 +172,18 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
       isBlocked ? '<span class="badge lock">Blocked</span>'
         : replied ? '<span class="badge">You replied</span>' : '<span class="badge gray">Waiting for you</span>', `
       <p class="faint">They reached out through Theraglee Match Mode.</p>
-      <div class="stack" style="margin-top:12px">${t.items.map(turn).join('')}</div>
+      <div class="stack" style="margin-top:12px">${t.items.map(i => turn(i, kindOf(th) === 'psychiatrist' ? 'Psychiatrist' : 'Therapist')).join('')}</div>
       <div class="row" style="margin-top:12px">
         ${th.slug?`<a class="btn sm ghost" href="therapist.html?slug=${esc(th.slug)}">View their profile</a>`:''}
         ${isBlocked
           ? `<button class="btn sm ghost" data-unblock="${esc(tid)}">Unblock</button>`
           : `<button class="btn sm" data-reply="${esc(tid)}">${replied ? 'Reply again' : 'Reply with my name'}</button>
-             <button class="btn sm ghost" data-block="${esc(tid)}">Block this therapist</button>`}
+             <button class="btn sm ghost" data-block="${esc(tid)}">Block this ${kindOf(th)}</button>`}
       </div>
       <form class="reply" data-form="${esc(tid)}" hidden style="margin-top:16px">
         <div class="notice" style="margin-bottom:12px">${a.profile.match_pseudonym
-          ? `Until now this therapist has known you as <strong>${esc(a.profile.match_pseudonym)}</strong>. `
-          : ''}Your reply goes to this therapist with your
+          ? `Until now this ${kindOf(th)} has known you as <strong>${esc(a.profile.match_pseudonym)}</strong>. `
+          : ''}Your reply goes to this ${kindOf(th)} with your
           <strong>real name</strong>, so they know who they are arranging an appointment with. They
           get an email that you wrote back. Nothing else about you changes: they still cannot see
           your email address or anything you have written.</div>
@@ -196,12 +200,12 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
 
   host.innerHTML = `
     ${heading ? '<h2 style="margin-top:0">Messages</h2>' : ''}
-    <p class="muted">Every conversation with a therapist lives here, not in your email. When you write
-      to a therapist from their profile, their answer comes to this inbox. Therapists can also reach
-      you here, but only if you allowed it by turning on <strong>Theraglee Match
+    <p class="muted">Every conversation with a therapist or psychiatrist lives here, not in your
+      email. When you write to one from their profile, their answer comes to this inbox. They can
+      also reach you here, but only if you allowed it by turning on <strong>Theraglee Match
       Mode</strong> ${where}: they see your pseudonymous profile, not your name, and if you reply,
-      your reply carries your real name to that one therapist, so they know who they will be
-      booking with. Block any therapist with one tap, on any conversation, and they can no
+      your reply carries your real name to that one professional, so they know who they will be
+      booking with. Block any of them with one tap, on any conversation, and they can no
       longer see or message you; unblock from the same place.</p>
     ${list.length
       ? list.map(([key, t]) => t.kind === 'asked' ? askedCard(key, t) : matchCard(key, t)).join('')
@@ -302,6 +306,6 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
       message_id: t.msg.id, therapist_id: t.tid, member_id: me, sender: 'member', message: msg });
     busy(btn, false);
     if (error) return toast(error.message,'err');
-    toast(`Sent to ${t.therapist.first_name || 'the therapist'}'s Theraglee inbox.`,'ok'); again();
+    toast(`Sent to ${t.therapist.first_name || 'the ' + kindOf(t.therapist)}'s Theraglee inbox.`,'ok'); again();
   }));
 }

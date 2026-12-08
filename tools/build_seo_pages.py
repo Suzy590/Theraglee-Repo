@@ -837,7 +837,7 @@ CITY_SCRIPT = """\
 import { chrome, sb, esc } from '/assets/app.js';
 await chrome({ active: 'therapists.html' });
 
-// The listing is live: the therapists published in this area right now. The
+// The listing is live: the therapists and psychiatrists published in this area right now. The
 // directory search filters by license state; the area itself is matched here
 // against each practice location's city and zip.
 const AREA = %(area)s, STATE = %(state)s, STATE_NAME = %(state_name)s;
@@ -860,7 +860,8 @@ const card = (t) => {
     ${t.photo_url ? `<img class="avatar" src="${esc(t.photo_url)}" alt="">` : `<div class="avatar">${esc(initials)}</div>`}
     <div style="flex:1;min-width:0">
       <h3><a href="${href}">${esc(t.first_name)} ${esc(t.last_name)}${t.credentials ? `, ${esc(t.credentials)}` : ''}</a></h3>
-      <p class="faint" style="margin:0 0 6px">${loc ? esc([loc.city, loc.state].filter(Boolean).join(', ')) : esc(STATE_NAME)}${
+      <p class="faint" style="margin:0 0 6px"><span class="badge provider">${t.provider_type === 'psychiatrist' ? 'Psychiatrist' : 'Therapist'}</span>
+        ${loc ? esc([loc.city, loc.state].filter(Boolean).join(', ')) : esc(STATE_NAME)}${
         t.delivery === 'telehealth' ? ' · Telehealth' : t.delivery === 'both' ? ' · In person &amp; telehealth' : ' · In person'}</p>
       ${t.bio ? `<p class="muted" style="margin:0 0 8px;font-size:.93rem">${esc(String(t.bio).slice(0, 150))}${t.bio.length > 150 ? '…' : ''}</p>` : ''}
       <div class="chips">${spec.map(s => `<span class="badge gray">${esc(s)}</span>`).join('')}</div>
@@ -882,8 +883,8 @@ try {
   if (local.length) {
     html += local.map(card).join('');
   } else {
-    html += `<div class="empty"><p style="margin:0 0 6px"><strong>No verified therapists with an office in ${esc(AREA)} yet.</strong></p>
-      <p class="faint" style="margin:0">New practices are added as they verify. <a href="/therapists.html">Browse the whole directory</a>, or turn on Theraglee Match Mode from a free account and let a therapist reach out to you.</p></div>`;
+    html += `<div class="empty"><p style="margin:0 0 6px"><strong>No verified therapists or psychiatrists with an office in ${esc(AREA)} yet.</strong></p>
+      <p class="faint" style="margin:0">New practices are added as they verify. <a href="/therapists.html">Browse the whole directory</a>, or turn on Theraglee Match Mode from a free account and let a therapist or psychiatrist reach out to you.</p></div>`;
   }
   if (video.length) {
     html += `<h3 style="margin:26px 0 12px">By video, anywhere in ${esc(STATE_NAME)}</h3>
@@ -913,13 +914,14 @@ def city_page(city: dict, site: str) -> str:
             places = ", ".join(shown[:-1]) + (" and " + shown[-1] if len(shown) > 1 else shown[0])
     title = city.get("title") or f"Therapists in {where}: License-Verified Directory — Theraglee"
     description = meta_description(city.get("description") or (
-        f"Find a licensed therapist in {name}, {state}. Every listing on Theraglee is verified "
+        f"Find a licensed therapist or psychiatrist in {name}, {state}. Every listing on Theraglee is verified "
         f"with the state board, free to browse with no account, and searchable by insurance, "
         f"specialty, language and telehealth."))
     h1 = city.get("h1") or f"Therapists in {where}"
     intro = city.get("intro") or (
-        f"Every therapist listed here holds a license that Theraglee has checked with the {state} "
-        f"board, and the list is free to browse with no account. "
+        f"Every therapist and psychiatrist listed here holds a license that Theraglee has checked with the {state} "
+        f"board, and the list is free to browse with no account. Each card says which it is: a "
+        f"therapist for talk therapy, or a psychiatrist, a medical doctor who can also prescribe medication. "
         + (f"The listing covers practices in {places}. " if places else "")
         + f"Filter the full directory by insurance, specialty, language or telehealth, or start "
         f"with the practices in {name} below.")
@@ -942,7 +944,7 @@ def city_page(city: dict, site: str) -> str:
                   "first message goes to a practice that is what it says it is.</p>")},
         {"h2": "If you would rather be found",
          "html": ("<p>A free account includes Theraglee Match Mode: switch it on, pick the topics "
-                  "you want help with, and licensed therapists can reach out to you instead. You "
+                  "you want help with, say whether you want a therapist, a psychiatrist or both, and licensed professionals can reach out to you instead. You "
                   "stay pseudonymous until you reply. <a href=\"/signup.html\">Create a free "
                   "account</a> to turn it on.</p>")},
     ]

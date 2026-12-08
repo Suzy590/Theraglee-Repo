@@ -8,7 +8,7 @@
 // reads. Exits non-zero on the first failed assertion.
 import assert from "node:assert/strict";
 import {
-  adapterFor, boardFor, composeEmail, decide, interpret, namesAgree, queryFor,
+  adapterFor, boardFor, composeEmail, decide, interpret, isMedicalLicense, namesAgree, queryFor,
 } from "../../supabase/functions/_shared/license.ts";
 
 let n = 0;
@@ -22,6 +22,7 @@ const boards = [
   { state: "MD", profession: "behavioral_health", board_name: "Maryland Board of Professional Counselors and Therapists", verify_url: "https://mdbnc.health.maryland.gov/PCTPortal/verify", api_url: null, automatable: false, notes: null },
   { state: "MD", profession: "psychology", board_name: "Maryland Board of Examiners of Psychologists", verify_url: "https://mdbnc.health.maryland.gov/psychverification/", api_url: null, automatable: false, notes: null },
   { state: "WA", profession: "behavioral_health", board_name: "Washington State Department of Health", verify_url: "https://fortress.wa.gov/doh/providercredentialsearch/", api_url: "https://data.wa.gov/resource/qxh8-f4bd.json", automatable: true, notes: null },
+  { state: "MD", profession: "medical", board_name: "Maryland Board of Physicians", verify_url: "https://www.mbp.state.md.us/bpqapp/", api_url: null, automatable: false, notes: null },
 ];
 
 test("boardFor picks the psychology board only for psychologists in split states", () => {
@@ -29,6 +30,20 @@ test("boardFor picks the psychology board only for psychologists in split states
   assert.equal(boardFor(boards, "MD", "LCPC").profession, "behavioral_health");
   assert.equal(boardFor(boards, "CA", "PhD").profession, "behavioral_health");
   assert.equal(boardFor(boards, "ZZ", "LPC"), null);
+});
+
+test("a psychiatrist's license goes to the state medical board", () => {
+  assert.equal(isMedicalLicense("MD · Physician License · Maryland"), true);
+  assert.equal(isMedicalLicense("DO · Osteopathic Physician License · Florida"), true);
+  assert.equal(isMedicalLicense("MD (Psychiatrist)"), true, "the entry the therapist list used to offer");
+  assert.equal(isMedicalLicense("DO (Psychiatrist)"), true);
+  assert.equal(isMedicalLicense("LMFT"), false);
+  assert.equal(isMedicalLicense("PsyD"), false);
+  assert.equal(isMedicalLicense(null), false);
+  assert.equal(boardFor(boards, "MD", "MD · Physician License · Maryland").profession, "medical");
+  assert.equal(boardFor(boards, "MD", "DO (Psychiatrist)").profession, "medical");
+  // A state with no medical row yet falls back to the counselor board, never to nothing.
+  assert.equal(boardFor(boards, "CA", "MD · Physician's and Surgeon's License · California").profession, "behavioral_health");
 });
 
 test("namesAgree tolerates middle names, suffixes and case", () => {

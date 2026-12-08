@@ -26,10 +26,10 @@ import { DOORS, tierName } from './app.js';
    (see cardOrder), so it is never far away however far someone scrolls. */
 export const FEATURES = [
   ['Theraglee Match Mode',
-   'Flip one switch and let licensed therapists near you reach out. Your name stays private until you reply.',
+   'Flip one switch and let licensed therapists or psychiatrists near you reach out. Your name stays private until you reply.',
    'match-mode.html', 1, true],
-  ['Find a Therapist',
-   'Browse licensed clinicians by location, insurance and specialty. No account needed.',
+  ['Find a Therapist or Psychiatrist',
+   'Browse licensed therapists and psychiatrists by location, insurance and specialty. No account needed.',
    'therapists.html', 0],
   ['Daily Quote',
    'A few words worth carrying through the day, picked fresh every morning.',

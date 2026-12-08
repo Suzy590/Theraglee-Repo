@@ -10,18 +10,22 @@ request.
 
 ## What the member agrees to
 
-> **Let therapists reach out to you.** Verified therapists can see a private,
-> pseudonymous profile and message you in your Theraglee inbox.
+> **Let therapists and psychiatrists reach out to you.** Verified therapists
+> and psychiatrists can see a private, pseudonymous profile and message you in
+> your Theraglee inbox. You choose whether you want to hear from a therapist
+> (talk therapy), a psychiatrist (a medical doctor who can prescribe
+> medication), or both.
 >
-> - What therapists see: Your pseudonym, age range, gender, broad topics you’d
->   like to work on with a therapist, whether the sessions are for you, a couple
->   or your family, whether you’d prefer in-person/telehealth (video)/either,
->   your insurance, and the first 3 digits of your ZIP.
-> - If you indicate that you are open to telehealth (video) sessions, matched therapists
->   anywhere in your state can reach out to you.
+> - What they see: Your pseudonym, whether you want a therapist, a psychiatrist
+>   or both, your age range, gender, broad topics you’d like to work on,
+>   whether the sessions are for you, a couple or your family, whether you’d
+>   prefer in-person/telehealth (video)/either, your insurance, and the first 3
+>   digits of your ZIP.
+> - If you indicate that you are open to telehealth (video) sessions, matched
+>   therapists and psychiatrists anywhere in your state can reach out to you.
 > - Your real name is shared only if you reply.
-> - You can block any therapist with one tap.
-> - Turning Theraglee Match Mode off makes you invisible to therapists again.
+> - You can block any therapist or psychiatrist with one tap.
+> - Turning Theraglee Match Mode off makes you invisible to them again.
 
 This is `MATCH_BLURB` in `site/assets/match.js`, shown under the Match Mode
 switch on the dashboard and on the account page: a circled "i" labeled "How
@@ -41,6 +45,7 @@ will be shared with therapists and must not be their real name.
 | Detail | Where it comes from | What a therapist reads |
 | --- | --- | --- |
 | Pseudonym | `profiles.match_pseudonym`, 2 to 30 letters, digits, spaces and `. ' _ -`, chosen by the member | "Quiet Harbor 27" |
+| Who they want to hear from | `profiles.match_provider`: `therapist`, `psychiatrist` or `both` (A therapist, A psychiatrist, Either, or both), added by `20261208180000_psychiatrists.sql`. Null, for a member who answered before the question existed, means `therapist`; the view exposes it as `provider` | "looking for a psychiatrist"; the practice dashboard card reads "A psychiatrist" under "Wants" |
 | Gender | `profiles.match_gender`: `male`, `female`, `non_binary` or `prefer_not` (Male, Female, Non-binary, Prefer not to answer). "Prefer not to answer" leaves it out of the line | "female"; the practice dashboard card reads "Prefers not to answer" |
 | Age range | `profiles.match_age_range`, one of `18-24`, `25-34`, `35-44`, `45-54`, `55-64`, `65+` | "35–44" |
 | Broad topics | `profiles.match_topics`, up to three from `SPECIALTIES` in `site/assets/lists.js` (the same list therapists pick their specialties from), chosen in three drop-downs. Separate from `profiles.issues`, which shapes daily content; the view falls back to `issues` for members who switched Match Mode on before `match_topics` existed. The short list the window offered before 2026-10-08 was folded into specialty names by `20261008150000_match_mode_matching.sql` | "seeks help with anxiety and stress" |
@@ -75,10 +80,12 @@ rewrites `my_access()` for some other column, start from the latest copy so no
 
 Since `20261008150000_match_mode_matching.sql` the `member_discovery` view
 shows a therapist only the members who fit their listing, decided by
-`match_fits(member, therapist)` on six things:
+`match_fits(member, therapist)` on six things, and since
+`20261208180000_psychiatrists.sql` on a seventh, checked first:
 
 | Member | Therapist's listing | Fit |
 | --- | --- | --- |
+| `match_provider` | `provider_type` (Therapist or Psychiatrist, chosen on the profile form) | `both` fits every listing; `therapist` or `psychiatrist` (and null) fits only a listing of that kind |
 | `match_age_range` | `age_ranges` (Ages seen) | 18-24 is Young adults; 25-34 through 55-64 are Adults; 65+ is Senior adults |
 | `match_gender` | `genders_seen` (Genders you see: `male`, `female`, `non_binary`, the same keys) | the member's gender is one of them; "Prefer not to answer" fits everyone |
 | `match_topics` (or `issues` for older rows) | `specialties` | at least one topic is a specialty, compared without regard to case |
@@ -138,5 +145,6 @@ have written.
 - The "What is Theraglee Match Mode?" answer on the pricing, account and
   For Therapists pages
 - The member requests on the practice dashboard's Home tab (`site/therapist-dashboard.html`)
+- The psychiatrist side of all of this is in [`psychiatrists.md`](psychiatrists.md)
 - Privacy Policy sections on therapists and on consumer health data
   (`site/privacy.html`)

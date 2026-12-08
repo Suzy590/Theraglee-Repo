@@ -1,6 +1,7 @@
 /* Theraglee Match Mode — the pseudonymous profile a member shares, and the one
-   line a therapist reads. Used by the member dashboard, the account page and
-   the practice dashboard, so the wording stays the same everywhere.
+   line a therapist or psychiatrist reads. Used by the member dashboard, the
+   account page and the practice dashboard, so the wording stays the same
+   everywhere.
 
    A therapist never sees a member's name, exact location or email here, only
    the pseudonym the member picks. The real name travels only in a reply the
@@ -8,6 +9,27 @@
 
 import { sb, esc, modal, busy, toast } from './app.js';
 import { INSURANCES, SPECIALTIES } from './lists.js';
+
+/* Who the member wants to hear from (profiles.match_provider): a therapist
+   (talk therapy), a psychiatrist (a medical doctor who can prescribe
+   medication) or both. The database accepts only these keys
+   (profiles_match_provider_check in 20261208180000_psychiatrists.sql), and
+   match_fits() shows the member only to listings of the kind they asked for
+   (therapist_profiles.provider_type). A member who answered before the
+   question existed is treated as 'therapist', which is what they were asked. */
+export const PROVIDERS = [
+  ['therapist',    'A therapist',               'Talk therapy with a counselor, social worker, marriage and family therapist or psychologist.'],
+  ['psychiatrist', 'A psychiatrist',            'A medical doctor who can prescribe medication.'],
+  ['both',         'Either, or both',           'Hear from therapists and psychiatrists alike.'],
+];
+const PROVIDER_LINE = {
+  therapist: 'looking for a therapist',
+  psychiatrist: 'looking for a psychiatrist',
+  both: 'looking for a therapist or a psychiatrist',
+};
+/* What a listing's member card says under "Wants". */
+export const providerWantedLabel = (k) =>
+  ({ therapist: 'A therapist', psychiatrist: 'A psychiatrist', both: 'A therapist or a psychiatrist' })[k || 'therapist'] || 'A therapist';
 
 export const AGE_RANGES = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
 
@@ -91,10 +113,10 @@ export const areaOf = (zip) => (/^\d{5}/.test(zip || '') ? zip.slice(0, 3) + 'xx
 export const matchComplete = (p) =>
   Boolean(p?.match_pseudonym && p?.match_age_range && p?.match_delivery
     && p?.match_gender && (p?.match_topics || []).length && p?.match_session_for
-    && p?.match_insurance && areaOf(p?.zip));
+    && p?.match_insurance && areaOf(p?.zip) && p?.match_provider);
 
-/* "Quiet Harbor 27 · 35–44 · female · seeks help with anxiety and stress · couples therapy ·
-   seeking video sessions · has Aetna insurance · in the 902xx area"
+/* "Quiet Harbor 27 · 35–44 · female · looking for a therapist · seeks help with anxiety and
+   stress · couples therapy · seeking video sessions · has Aetna insurance · in the 902xx area"
    Accepts a member's own profile (match_* fields plus zip) or a member_discovery row.
    A member who switched Match Mode on before match_topics existed still shows issues. */
 export function matchSummary(m, { withArea = true } = {}) {
@@ -106,6 +128,7 @@ export function matchSummary(m, { withArea = true } = {}) {
     m.match_pseudonym ?? m.pseudonym ?? '',
     range ? rangeLabel(range) : 'Theraglee member',
     GENDER_LINE[m.match_gender ?? m.gender] || '',
+    PROVIDER_LINE[m.match_provider ?? m.provider ?? 'therapist'] || '',
     topics.length ? 'seeks help with ' + listWords(topics) : 'topics not chosen yet',
     SESSION_FOR_LINE[m.match_session_for ?? m.session_for] || '',
     sessionLabel(m.match_delivery ?? m.delivery),
@@ -125,8 +148,8 @@ function listWords(words) {
    account page): a circled "i" with "How Theraglee Match Mode works". The
    details list opens when the member hovers over it or clicks (or taps) it,
    and a second click closes it. Its first item is the invitation itself,
-   "Let therapists reach out to you", then what therapists see and the
-   safeguards. Styled by .mm-info in styles.css. docs/match-mode-consent.md
+   "Let therapists and psychiatrists reach out to you", then what they see and
+   the safeguards. Styled by .mm-info in styles.css. docs/match-mode-consent.md
    records these words; change both together. One per page. */
 export const MATCH_BLURB = `
   <div class="mm-info">
@@ -137,18 +160,20 @@ export const MATCH_BLURB = `
         <path d="M10 9v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
       </svg>How Theraglee Match Mode works</button>
     <ul id="mm-how-list">
-      <li class="mm-lead"><strong>Let therapists reach out to you.</strong> Verified therapists can see a
-        private, pseudonymous profile and message you in your Theraglee inbox.
+      <li class="mm-lead"><strong>Let therapists and psychiatrists reach out to you.</strong> Verified
+        therapists and psychiatrists can see a private, pseudonymous profile and message you in
+        your Theraglee inbox. You choose whether you want to hear from a therapist (talk therapy),
+        a psychiatrist (a medical doctor who can prescribe medication), or both.
         <a href="match-mode.html">What is Theraglee Match Mode?</a></li>
-      <li>What therapists see: Your pseudonym, age range, gender, broad topics you’d like to work
-        on with a therapist, whether the sessions are for you, a couple or your family, whether
-        you’d prefer in-person/telehealth (video)/either, your insurance, and the first 3 digits
-        of your ZIP.</li>
-      <li>If you indicate that you are open to telehealth (video) sessions, matched therapists anywhere in
-        your state can reach out to you.</li>
+      <li>What they see: Your pseudonym, whether you want a therapist, a psychiatrist or both, your
+        age range, gender, broad topics you’d like to work on, whether the sessions are for you, a
+        couple or your family, whether you’d prefer in-person/telehealth (video)/either, your
+        insurance, and the first 3 digits of your ZIP.</li>
+      <li>If you indicate that you are open to telehealth (video) sessions, matched therapists and
+        psychiatrists anywhere in your state can reach out to you.</li>
       <li>Your real name is shared only if you reply.</li>
-      <li>You can block any therapist with one tap.</li>
-      <li>Turning Theraglee Match Mode off makes you invisible to therapists again.</li>
+      <li>You can block any therapist or psychiatrist with one tap.</li>
+      <li>Turning Theraglee Match Mode off makes you invisible to them again.</li>
     </ul>
   </div>`;
 
@@ -174,20 +199,25 @@ export function matchDetailsModal(p, { editing = false } = {}) {
         aria-pressed="${on(v)}">${esc(l)}</button>`).join('')}</div>`;
 
     const back = modal(`
-      <h2 style="margin-top:0">${editing ? 'What therapists see' : 'Your pseudonymous profile'}</h2>
+      <h2 style="margin-top:0">${editing ? 'What therapists and psychiatrists see' : 'Your pseudonymous profile'}</h2>
       <p class="muted" style="font-size:.93rem;margin-top:-6px">This is the whole of what a
-        therapist sees when <strong>Theraglee Match Mode</strong> is on. No real name, no exact
-        location, no email, nothing you have written. Your real name stays private until you
-        choose to reply to a therapist.</p>
+        therapist or psychiatrist sees when <strong>Theraglee Match Mode</strong> is on. No real
+        name, no exact location, no email, nothing you have written. Your real name stays private
+        until you choose to reply to one of them.</p>
 
       <div class="field"><label for="mm-name">Your pseudonym</label>
         <div class="row" style="flex-wrap:nowrap">
           <input id="mm-name" type="text" maxlength="30" autocomplete="off" style="flex:1"
             value="${esc(p.match_pseudonym || suggestPseudonym())}">
           <button type="button" class="btn sm ghost" id="mm-suggest">Suggest another</button></div>
-        <div class="help">Your pseudonym will be shared with therapists who could reach out to
-          you. It is how they know you until you reply. Keep this one or type your own, but
-          please don't use your real name.</div></div>
+        <div class="help">Your pseudonym will be shared with the therapists and psychiatrists who
+          could reach out to you. It is how they know you until you reply. Keep this one or type
+          your own, but please don't use your real name.</div></div>
+
+      <div class="field"><label>Who would you like to hear from?</label>
+        ${chips('mm-provider', PROVIDERS.map(([k, l]) => [k, l]), k => p.match_provider === k, true)}
+        <div class="help" id="mm-provider-help">${esc(PROVIDERS.find(([k]) => k === p.match_provider)?.[2]
+          || 'A therapist offers talk therapy. A psychiatrist is a medical doctor who can prescribe medication. Choose either, or both.')}</div></div>
 
       <div class="field"><label>Your age range</label>
         ${chips('mm-age', AGE_RANGES.map(r => [r, rangeLabel(r)]), r => p.match_age_range === r, true)}</div>
@@ -195,7 +225,7 @@ export function matchDetailsModal(p, { editing = false } = {}) {
       <div class="field"><label>Your gender</label>
         ${chips('mm-gender', GENDERS, g => p.match_gender === g, true)}</div>
 
-      <div class="field"><label id="mm-topics-label">What would you like to work on in therapy?
+      <div class="field"><label id="mm-topics-label">What would you like to work on?
           <span class="muted" style="font-weight:400">(pick up to ${MATCH_TOPICS_MAX})</span></label>
         <div class="pick" id="mm-issues">
           <button type="button" class="pick-btn" id="mm-topics-btn" aria-expanded="false"
@@ -208,15 +238,15 @@ export function matchDetailsModal(p, { editing = false } = {}) {
           </div>
         </div>
         <div class="help">Tick up to ${MATCH_TOPICS_MAX}. These are the same specialties therapists
-          list, so you are matched with therapists who work on them.</div></div>
+          and psychiatrists list, so you are matched with the ones who work on them.</div></div>
 
       <div class="field"><label>Who are the sessions for?</label>
         ${chips('mm-for', SESSION_FOR, k => p.match_session_for === k, true)}</div>
 
       <div class="field"><label>How would you like to meet?</label>
         ${chips('mm-delivery', SESSION_PREFS, k => p.match_delivery === k, true)}
-        <div class="help">If you are open to video, therapists anywhere in your state may
-          reach out to you.</div></div>
+        <div class="help">If you are open to video, therapists and psychiatrists anywhere in your
+          state may reach out to you.</div></div>
 
       <div class="field"><label for="mm-ins">How do you plan to pay?</label>
         <select id="mm-ins">
@@ -226,12 +256,12 @@ export function matchDetailsModal(p, { editing = false } = {}) {
           <optgroup label="My insurance plan">${INSURANCES.map(i =>
             `<option value="${esc(i)}" ${p.match_insurance === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</optgroup>
         </select>
-        <div class="help">Therapists see your plan's name so those who take it can reach out.
-          Not listed? Choose "I'm not sure yet".</div></div>
+        <div class="help">Therapists and psychiatrists see your plan's name so those who take it
+          can reach out. Not listed? Choose "I'm not sure yet".</div></div>
 
       <div class="field"><label for="mm-zip">Zip code</label>
         <input id="mm-zip" type="text" inputmode="numeric" maxlength="10" value="${esc(p.zip||'')}" placeholder="5 digits">
-        <div class="help">Therapists see only the first three digits of your zip code, so they know
+        <div class="help">They see only the first three digits of your zip code, so they know
           you're nearby. Your full zip code stays private.</div></div>
 
       <div class="notice" id="mm-preview" style="margin-bottom:16px"></div>
@@ -246,6 +276,7 @@ export function matchDetailsModal(p, { editing = false } = {}) {
       match_pseudonym: $('#mm-name').value.trim().replace(/\s+/g, ' ') || null,
       match_age_range: one('mm-age'),
       match_gender:    one('mm-gender'),
+      match_provider:  one('mm-provider'),
       match_topics:    [...back.querySelectorAll('#mm-issues input:checked')].map(c => c.value),
       match_session_for: one('mm-for'),
       match_delivery:  one('mm-delivery'),
@@ -253,7 +284,9 @@ export function matchDetailsModal(p, { editing = false } = {}) {
       zip:             $('#mm-zip').value.trim() || null,
     });
     const preview = () => {
-      $('#mm-preview').innerHTML = `<strong>Therapists will read:</strong> ${esc(matchSummary(read()))}`;
+      $('#mm-preview').innerHTML = `<strong>They will read:</strong> ${esc(matchSummary(read()))}`;
+      const why = PROVIDERS.find(([k]) => k === one('mm-provider'))?.[2];
+      if (why) $('#mm-provider-help').textContent = why;
     };
     preview();
     // Age range, gender, who it's for and how to meet take one answer each.
@@ -306,10 +339,11 @@ export function matchDetailsModal(p, { editing = false } = {}) {
         return toast('Please choose a pseudonym of 2 to 30 letters or numbers.', 'err');
       if (!v.match_age_range)  return toast('Please choose your age range. Theraglee is for adults 18 and over.', 'err');
       if (!v.match_gender)     return toast('Please choose your gender, or "Prefer not to answer".', 'err');
-      if (!v.match_topics.length) return toast('Pick at least one topic so therapists know how to help.', 'err');
-      if (!v.match_session_for) return toast('Let therapists know whether the sessions are for you, a couple or your family.', 'err');
-      if (!v.match_delivery)   return toast('Let therapists know whether you prefer in-person, video, or either.', 'err');
-      if (!v.match_insurance)  return toast('Let therapists know your insurance, or that you will pay out of pocket.', 'err');
+      if (!v.match_provider)   return toast('Choose whether you would like to hear from a therapist, a psychiatrist, or either.', 'err');
+      if (!v.match_topics.length) return toast('Pick at least one topic so they know how to help.', 'err');
+      if (!v.match_session_for) return toast('Let them know whether the sessions are for you, a couple or your family.', 'err');
+      if (!v.match_delivery)   return toast('Let them know whether you prefer in-person, video, or either.', 'err');
+      if (!v.match_insurance)  return toast('Let them know your insurance, or that you will pay out of pocket.', 'err');
       if (!v.zip || !/^\d{5}(-\d{4})?$/.test(v.zip)) return toast('Please enter your 5-digit zip code.', 'err');
       busy(e.target, true, 'Saving…');
       const patch = { ...v, visible_to_therapists: true, onboarded: true };

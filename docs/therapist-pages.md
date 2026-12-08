@@ -1,7 +1,8 @@
 # The therapist-facing pages and the Match Mode explainer
 
-Five hand-written pages pitch Theraglee to therapists and explain Match Mode
-to members. They follow the Today look (`design.md`): a soft green `.zone`
+Five hand-written pages pitch Theraglee to therapists and psychiatrists (who
+list through the same door; see [`psychiatrists.md`](psychiatrists.md)) and
+explain Match Mode to members. They follow the Today look (`design.md`): a soft green `.zone`
 per section with white `.card`s inside.
 
 | Page | File | Address |
@@ -46,7 +47,8 @@ printed fallback here so the two agree before the page's script runs.
 ## Things to keep true
 
 - **Match Mode copy must match the build.** What a therapist sees is the
-  `member_discovery` view: pseudonym, age range, gender, topics, who the sessions are for, session
+  `member_discovery` view: pseudonym, whether the member wants a therapist, a
+  psychiatrist or both, age range, gender, topics, who the sessions are for, session
   preference, insurance and the first three digits of the zip code; never a
   name, exact location, email or anything the member wrote. Switching Match
   Mode off removes the member from the view at once. `match-mode-consent.md`

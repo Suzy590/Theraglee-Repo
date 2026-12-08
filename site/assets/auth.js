@@ -5,6 +5,19 @@
    happens when it is submitted.
    ========================================================================== */
 import { sb, access, clearAccess, esc, qs, busy, $, DOORS, audienceOf } from './app.js';
+import { PROVIDER_TYPES } from './lists.js';
+
+// The kind of professional a therapist-door sign-up says it is, remembered for
+// the profile form on the practice dashboard (it preselects the License
+// section) and kept on the account's sign-up metadata. Psychiatrists sign up
+// through the same door as therapists.
+export const PROVIDER_KEY = 'theraglee_provider';
+export const providerChosen = () => {
+  try {
+    const v = localStorage.getItem(PROVIDER_KEY);
+    return PROVIDER_TYPES.some(([k]) => k === v) ? v : null;
+  } catch { return null; }
+};
 
 // Only a page on this site may be a "next" destination.
 const safeNext = (n) => (n && /^[A-Za-z0-9_-]+\.html(?:[?#].*)?$/.test(n)) ? n : null;
@@ -121,6 +134,14 @@ export async function authPage({ audience, mode, next: nextGiven }) {
   host.innerHTML = `
     <form id="form" class="stack" novalidate>
       ${up && audience === 'therapist' ? `<div class="field">
+        <label id="provider-label">I am a</label>
+        <div class="chips" id="provider" role="radiogroup" aria-labelledby="provider-label">
+          ${PROVIDER_TYPES.map(([k, label]) => `<button type="button" class="chip ${(qs('provider') || providerChosen() || 'therapist') === k ? 'on' : ''}"
+            role="radio" aria-checked="${(qs('provider') || providerChosen() || 'therapist') === k}" data-v="${k}">${label}</button>`).join('')}
+        </div>
+        <div class="help" id="provider-help"></div>
+      </div>
+      <div class="field">
         <label for="name">Your name</label>
         <input id="name" type="text" autocomplete="name" required placeholder="First and last name">
       </div>` : up ? `<div class="field">
@@ -145,9 +166,10 @@ export async function authPage({ audience, mode, next: nextGiven }) {
         <div class="help">Type the same password again so we know it is what you meant.</div>
       </div>` : ''}
       ${up && audience === 'therapist' ? `<div class="help" style="margin:-6px 0 4px">
-        Therapist accounts list a practice in the directory. Next you start your membership
-        and fill in your profile; your license is verified against your state licensing board,
-        and your listing goes live the moment it clears.</div>` : ''}
+        Therapist and psychiatrist accounts list a practice in the directory. Next you start your
+        membership and fill in your profile; your license is verified against your state licensing
+        board (the state medical board, for a psychiatrist), and your listing goes live the moment
+        it clears.</div>` : ''}
       <button class="btn lg block" id="submit" type="submit">${
         !up ? 'Sign in' : audience === 'therapist' ? 'Create therapist account'
         : planWanted ? `Create account and continue to ${planWanted} checkout` : 'Create account'}</button>
@@ -172,6 +194,29 @@ export async function authPage({ audience, mode, next: nextGiven }) {
   };
 
   wireEyes($('#form'));
+
+  // Therapist or psychiatrist: one chip, explained under it, remembered for
+  // the profile form.
+  const providerBox = $('#provider');
+  const provider = () => providerBox?.querySelector('.chip.on')?.dataset.v || 'therapist';
+  if (providerBox) {
+    const paintProvider = () => {
+      const [, , why] = PROVIDER_TYPES.find(([k]) => k === provider()) || [];
+      $('#provider-help').textContent = why || '';
+      try { localStorage.setItem(PROVIDER_KEY, provider()); } catch {}
+    };
+    providerBox.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      providerBox.querySelectorAll('.chip').forEach(c => {
+        const on = c === chip;
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-checked', String(on));
+      });
+      paintProvider();
+    });
+    paintProvider();
+  }
 
   // The hint under a new password turns green, with a check, once the
   // password is long enough, so nobody has to count.
@@ -215,7 +260,10 @@ export async function authPage({ audience, mode, next: nextGiven }) {
     if (up) {
       const { data, error } = await sb.auth.signUp({
         email, password,
-        options: { data: { full_name, role: audience }, emailRedirectTo: confirmTo },
+        options: {
+          data: { full_name, role: audience, ...(audience === 'therapist' ? { provider_type: provider() } : {}) },
+          emailRedirectTo: confirmTo,
+        },
       });
       busy(btn, false);
       if (error) return say(error.message);

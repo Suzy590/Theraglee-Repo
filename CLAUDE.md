@@ -111,6 +111,20 @@ hand (never `supabase config push`, which would overwrite the live auth
 settings). The link in it must stay `{{ .ConfirmationURL }}`, and it lands on
 `site/reset-password.html`. `docs/auth-emails.md` is the guide.
 
+## Psychiatrists list through the therapist door, and every listing says which it is
+
+A listing is a therapist or a psychiatrist (`therapist_profiles.provider_type`),
+and a member switching on Match Mode says which they want to hear from
+(`profiles.match_provider`: `therapist`, `psychiatrist` or `both`);
+`match_fits()` honors it first. The keys live in `PROVIDER_TYPES`
+(`site/assets/lists.js`) and `PROVIDERS` (`site/assets/match.js`) and must
+match the checks in `supabase/migrations/20261208180000_psychiatrists.sql`.
+A psychiatrist's license type is built from `PSYCHIATRIST_LICENSES` in
+`lists.js` ("MD · Physician License · Texas") and verified against the state's
+`medical` row in `state_boards`; keep a row for every state. Every profile and
+directory card carries the `.badge.provider` pill. `node tests/match-mode/check.mjs`
+guards this; `docs/psychiatrists.md` is the guide.
+
 ## Tracking numbers forward through Twilio
 
 A verified therapist's profile shows a Theraglee number
