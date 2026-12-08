@@ -32,7 +32,7 @@ const NATIONAL = `
         <a href="https://findtreatment.gov" target="_blank" rel="noopener">findtreatment.gov</a></p></div>
     <div class="card"><h3>Crisis Text Line</h3>
       <p class="muted">Text HOME to <a href="sms:741741">741741</a>.</p></div>
-    <div class="card"><h3>Find a therapist here</h3>
+    <div class="card"><h3>Find a therapist or psychiatrist here</h3>
       <p class="muted">Verified listings in the Theraglee directory.
         <a href="therapists.html">Search the directory</a></p></div>
   </div>`;
@@ -152,7 +152,7 @@ export function mapView(body, zip = '', { heading = true } = {}) {
     <style>${STYLE}</style>
     ${heading ? '<h2>Mental health help near you</h2>' : ''}
     <p class="muted">Clinics, treatment centers and crisis services within ${RADIUS_MI} miles.
-      Individual therapists and counseling offices aren't listed here; the <a href="therapists.html">Theraglee directory</a>
+      Individual therapists, psychiatrists and counseling offices aren't listed here; the <a href="therapists.html">Theraglee directory</a>
       has those.</p>
     <form class="row" id="nearby-form" style="margin:16px 0">
       <input id="where" placeholder="Zip code or town" value="${esc(zip)}" style="max-width:240px"

@@ -25,7 +25,9 @@ Moving the domain off HostGator is written up step by step in
 
 ## Two front doors: members and therapists
 
-Members and therapists are separate memberships, so each has its own sign-in
+Members and therapists are separate memberships (psychiatrists use the
+therapist door and are marked on their listing; see
+[`psychiatrists.md`](psychiatrists.md)), so each has its own sign-in
 page, its own sign-up page and its own dashboard. Nothing on one side is part of
 the other.
 

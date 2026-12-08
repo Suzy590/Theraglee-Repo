@@ -354,7 +354,7 @@ const DASH_TABS = [
   ['Explore Library', 'explore'],
   ['Fun',             'fun'],
   ['Nearby help',     'nearby'],
-  ['Therapist directory', 'therapists.html'],
+  ['Therapist & psychiatrist directory', 'therapists.html'],
 ];
 // The member pages that show that row, and the tab each one sits under.
 const DASH_PAGES = {
@@ -544,7 +544,7 @@ function footer() {
         <img src="assets/logo.png" alt="Theraglee" style="height:30px;margin-bottom:12px">
         <p class="muted" style="max-width:34ch;font-size:.92rem">
           Small, steady tools for your mental health — and a directory of licensed
-          therapists when you want more support.</p>
+          therapists and psychiatrists when you want more support.</p>
       </div>
       <div><h4>Explore</h4>
         <a href="explore.html">Explore Library</a><a href="discover.html">Self-discovery tools</a>
@@ -552,18 +552,18 @@ function footer() {
         <a href="challenges.html">Challenges</a><a href="checklists">Checklists</a>
         <a href="dashboard.html#journal">Journal</a><a href="tools/journal-prompts">Journal prompts</a>
         <a href="articles.html">Articles</a><a href="articles/topics">Articles by topic</a>
-        <a href="therapists.html">Find a therapist</a>
+        <a href="therapists.html">Find a therapist or psychiatrist</a>
         <a href="match-mode.html">Theraglee Match Mode</a></div>
       <div><h4>Membership</h4>
         <a href="pricing.html">Membership plans</a><a href="${DOORS.member.signup}">Join free</a>
         <a href="${DOORS.member.signin}">Member sign in</a>
         <a href="account.html">Your account</a></div>
-      <div><h4>Therapists</h4>
-        <a href="for-therapists.html">Therapist membership</a>
-        <a href="for-therapists/match-mode">Theraglee Match Mode for therapists</a>
+      <div><h4>Therapists &amp; psychiatrists</h4>
+        <a href="for-therapists.html">Practice membership</a>
+        <a href="for-therapists/match-mode">Theraglee Match Mode for practices</a>
         <a href="for-therapists/compare">Compare the directories</a>
         <a href="privacy-promise.html">Our privacy promise</a>
-        <a href="${DOORS.therapist.signin}">Therapist sign in</a>
+        <a href="${DOORS.therapist.signin}">Practice sign in</a>
         <a href="therapist-dashboard.html">Practice dashboard</a></div>
       <div><h4>Legal</h4>
         <a href="terms.html">Terms of Service</a>

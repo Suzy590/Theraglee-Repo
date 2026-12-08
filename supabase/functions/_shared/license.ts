@@ -22,12 +22,23 @@ export interface BoardRow {
 export const PSYCH_TYPES = ["PsyD", "PhD", "EdD"];
 
 /**
- * The board row for a therapist: the state's `psychology` row for a
- * psychologist where one exists, otherwise `behavioral_health`. Mirrors the
- * choice the admin queue makes.
+ * A psychiatrist's license type, as the practice dashboard saves it:
+ * "MD · Physician License · Texas" (psychiatristLicenseType() in
+ * site/assets/lists.js), or one of the two entries the therapist list offered
+ * before 2026-12-08, "MD (Psychiatrist)" and "DO (Psychiatrist)". The same
+ * test as isPsychiatristLicense() there.
+ */
+export const isMedicalLicense = (licenseType: string | null | undefined) =>
+  /^(MD|DO)(\s·\s|\s\(Psychiatrist\))/.test(licenseType ?? "");
+
+/**
+ * The board row for a listing: the state's `medical` row for a psychiatrist,
+ * the `psychology` row for a psychologist where one exists, otherwise
+ * `behavioral_health`. Mirrors the choice the admin queue makes.
  */
 export function boardFor(rows: BoardRow[], state: string, licenseType: string | null | undefined) {
   const row = (p: string) => rows.find((b) => b.state === state && b.profession === p) ?? null;
+  if (isMedicalLicense(licenseType)) return row("medical") || row("behavioral_health");
   return (PSYCH_TYPES.includes(licenseType ?? "") && row("psychology")) || row("behavioral_health");
 }
 

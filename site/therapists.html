@@ -9,20 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="assets/styles.css">
-<title>Find a therapist — Theraglee</title>
-<meta name="description" content="Search licensed therapists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
+<title>Find a therapist or psychiatrist — Theraglee</title>
+<meta name="description" content="Search licensed therapists and psychiatrists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
 <link rel="canonical" href="https://theraglee.com/therapists.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Find a therapist — Theraglee">
-<meta property="og:description" content="Search licensed therapists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
+<meta property="og:title" content="Find a therapist or psychiatrist — Theraglee">
+<meta property="og:description" content="Search licensed therapists and psychiatrists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
 <meta property="og:url" content="https://theraglee.com/therapists.html">
 <meta property="og:site_name" content="Theraglee">
 <meta property="og:image" content="https://theraglee.com/assets/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Find a therapist — Theraglee">
-<meta name="twitter:description" content="Search licensed therapists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
+<meta name="twitter:title" content="Find a therapist or psychiatrist — Theraglee">
+<meta name="twitter:description" content="Search licensed therapists and psychiatrists by location, insurance, specialty, language and telehealth availability. Free to browse, no account needed.">
 <meta name="twitter:image" content="https://theraglee.com/assets/social-card.png">
 <style>
   .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:30px;align-items:start}
@@ -69,9 +69,10 @@
 <body>
 <main class="section">
 <div class="wrap">
-  <h1>Find a therapist</h1>
+  <h1>Find a therapist or psychiatrist</h1>
   <p class="muted" style="max-width:58ch">Every listing is a licensed professional whose license we
-    verified with their state board. Free to browse — you don't need an account.</p>
+    verified with their state board: therapists for talk therapy, psychiatrists (medical doctors)
+    for medication too. Free to browse — you don't need an account.</p>
 
   <!-- Under the heading: the filters and results on the left, the feature showcase on the right. -->
   <div class="beside-showcase" style="margin-top:30px">
@@ -80,6 +81,12 @@
     <aside class="filters">
       <div class="card">
         <div class="field"><label for="f-q">Name or keyword</label><input id="f-q" type="text" placeholder="Search"></div>
+        <div class="field"><label id="kind-label">Looking for</label><div class="chips" id="f-provider" role="radiogroup" aria-labelledby="kind-label">
+          <button class="chip on" data-p="" role="radio" aria-checked="true">Either</button>
+          <button class="chip" data-p="therapist" role="radio" aria-checked="false">Therapists</button>
+          <button class="chip" data-p="psychiatrist" role="radio" aria-checked="false">Psychiatrists</button></div>
+          <div class="help">A therapist offers talk therapy. A psychiatrist is a medical doctor who can
+            prescribe medication.</div></div>
         <div class="field"><label for="f-zip">Zip code</label><input id="f-zip" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code" placeholder="e.g. 90210">
           <div class="help" id="zip-help">Optional. Type one and we'll ask how you'd like to meet; that choice decides which therapists you see.</div></div>
         <div class="field meet" id="meet"><label id="meet-label">Sessions</label><div class="chips" id="f-delivery">
@@ -114,7 +121,7 @@
 
 <script type="module">
 import { chrome, sb, esc, toast } from './assets/app.js';
-import { SPECIALTIES, INSURANCES, LANGUAGES, STATES } from './assets/lists.js';
+import { SPECIALTIES, INSURANCES, LANGUAGES, STATES, providerLabel } from './assets/lists.js';
 import { zipDigits, zipState, zipArea } from './assets/zip-state.js';
 await chrome({ active:'therapists.html' });
 
@@ -143,6 +150,9 @@ const STATE_NAMES = new Map(STATES);
 // search_therapists (supabase/migrations/..._therapist_search_by_zip_and_delivery.sql)
 // applies the same rule on the server; this page explains it.
 let delivery = '';
+// Therapists, psychiatrists or either ('' means either); search_therapists
+// takes it as p_provider.
+let provider = '';
 let asked = false;   // a zip code is typed and the visitor has not yet said how they'd like to meet
 let zip = null;      // { zip, state, stateName, area } for a valid zip code, else null
 
@@ -222,6 +232,15 @@ function renderHow(){
 document.querySelectorAll('#f-delivery .chip').forEach(c => c.addEventListener('click', () => {
   setChips(c.dataset.d); delivery = c.dataset.d; asked = false; renderMeet(); run();
 }));
+function setProviderChips(value){
+  document.querySelectorAll('#f-provider .chip').forEach(c => {
+    const on = c.dataset.p === value;
+    c.classList.toggle('on', on); c.setAttribute('aria-checked', String(on));
+  });
+}
+document.querySelectorAll('#f-provider .chip').forEach(c => c.addEventListener('click', () => {
+  provider = c.dataset.p; setProviderChips(provider); run();
+}));
 
 // A search the visitor asks for by hand (the button or Enter): says what is
 // still missing instead of searching without it.
@@ -250,11 +269,12 @@ async function run(){
     p_specialty: V('f-spec') || null, p_insurance: V('f-ins') || null,
     p_gender: V('f-gender') || null, p_delivery: delivery || null,
     p_language: V('f-lang') || null, p_limit: 40, p_offset: 0,
+    p_provider: provider || null,
   });
   if (error) { res.innerHTML = '<div class="empty">Search failed.</div>'; return console.error(error); }
 
-  $('count').textContent =
-    `${data.length} therapist${data.length===1?'':'s'}`;
+  const noun = provider === 'psychiatrist' ? 'psychiatrist' : provider === 'therapist' ? 'therapist' : 'listing';
+  $('count').textContent = `${data.length} ${noun}${data.length===1?'':'s'}`;
 
   const picked = V('f-ins');
   const bySlug = new Map(data.map(t => [t.slug, t]));
@@ -280,11 +300,12 @@ async function run(){
       <div style="flex:1;min-width:0">
         <h3><a href="${href}">${esc(t.first_name)} ${esc(t.last_name)}${t.credentials?`, ${esc(t.credentials)}`:''}</a></h3>
         <p class="faint" style="margin:0 0 6px">
+          <span class="badge provider">${esc(providerLabel(t.provider_type))}</span>
           ${loc ? esc([loc.city, loc.state].filter(Boolean).join(', ')) : (t.license_states||[]).join(', ')}
           ${t.delivery === 'telehealth' ? ' · Telehealth' : t.delivery === 'both' ? ' · In person &amp; telehealth' : ' · In person'}
         </p>
         ${t.bio ? `<p class="muted" style="margin:0 0 8px;font-size:.93rem">${esc(String(t.bio).slice(0,150))}${t.bio.length>150?'…':''}</p>` : ''}
-        <div class="chips">${t.founding_member ? '<span class="badge" title="One of the first therapists on Theraglee">★ Founding Member</span>' : ''}${
+        <div class="chips">${t.founding_member ? '<span class="badge" title="One of the first professionals on Theraglee">★ Founding Member</span>' : ''}${
           spec.map(s=>`<span class="badge gray">${esc(s)}</span>`).join('')}</div>
         ${(t.age_ranges||[]).length ? `<p class="faint" style="margin:8px 0 0;font-size:.85rem">
           Ages: ${t.age_ranges.map(esc).join(' · ')}</p>` : ''}
@@ -302,9 +323,9 @@ async function run(){
         <div class="ql-panel" hidden></div>
       </div></div>`;
   }).join('') : `<div class="empty">
-      <p style="margin:0 0 6px"><strong>No therapists match that yet.</strong></p>
+      <p style="margin:0 0 6px"><strong>No ${provider === 'psychiatrist' ? 'psychiatrists' : provider === 'therapist' ? 'therapists' : 'listings'} match that yet.</strong></p>
       <p class="faint" style="margin:0">${zip && delivery === 'in_person'
-        ? `No offices in the ${esc(zip.area)} area yet. Try Telehealth (video) or Either to see therapists across ${esc(zip.stateName)}, or widen your filters.`
+        ? `No offices in the ${esc(zip.area)} area yet. Try Telehealth (video) or Either to see ${provider === 'psychiatrist' ? 'psychiatrists' : 'therapists'} across ${esc(zip.stateName)}, or widen your filters.`
         : 'Try widening your filters. New practices are added as they verify.'}</p>
     </div>`;
 
@@ -343,6 +364,7 @@ function quickLook(card, t){
           `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Office photo" loading="lazy"></a>`).join('')}</div>` : ''}
       <h4>Practice details</h4>
       <dl class="kv">
+        <dt>Listed as</dt><dd>${esc(providerLabel(t.provider_type))}</dd>
         <dt>Specialties</dt><dd>${list(t.specialties)}</dd>
         <dt>Treatment Modalities</dt><dd>${list(t.treatment_modalities)}</dd>
         <dt>Insurance</dt><dd>${list(t.insurances)}</dd>
@@ -370,6 +392,7 @@ $('search').addEventListener('click', search);
 $('clear').addEventListener('click', () => {
   ['f-q','f-zip','f-state','f-spec','f-ins','f-lang','f-gender'].forEach(id => $(id).value = '');
   delivery = ''; asked = false; setChips('');
+  provider = ''; setProviderChips('');
   readZip(); run();
 });
 $('f-q').addEventListener('keydown', e => { if (e.key==='Enter') search(); });

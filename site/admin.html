@@ -60,6 +60,7 @@
 import { chrome, sb, requireAuth, esc, toast, busy, fmtDate, modal, callStripeFn } from './assets/app.js';
 import { mountUsage } from './assets/admin-usage.js';
 import { mountAnalytics } from './assets/admin-analytics.js';
+import { isPsychiatristLicense } from './assets/lists.js';
 // The admin screen is a working page, not a member one, so it goes without the
 // feature showcase beside it and keeps the whole width for its tables.
 await chrome({ showcase: false });
@@ -591,12 +592,16 @@ async function verify(){
     sb.rpc('admin_pending_therapists'),
     sb.from('state_boards').select('*'),
   ]);
-  // Psychologists are licensed by a separate board in some states; those
-  // states have a `psychology` row. Everyone else, and psychologists in the
-  // states whose lookup is statewide, use the `behavioral_health` row.
+  // A psychiatrist is licensed by the state medical board: every state has a
+  // `medical` row. Psychologists are licensed by a separate board in some
+  // states; those states have a `psychology` row. Everyone else, and
+  // psychologists in the states whose lookup is statewide, use the
+  // `behavioral_health` row. The same choice as boardFor() in
+  // supabase/functions/_shared/license.ts.
   const PSYCH_TYPES = ['PsyD', 'PhD', 'EdD'];
   const boardFor = (st, licenseType) => {
     const row = (p) => (boards||[]).find(b => b.state === st && b.profession === p);
+    if (isPsychiatristLicense(licenseType)) return row('medical') || row('behavioral_health');
     return (PSYCH_TYPES.includes(licenseType) && row('psychology')) || row('behavioral_health');
   };
 
@@ -623,7 +628,7 @@ async function verify(){
             <h3 style="margin:0">${esc(t.first_name)} ${esc(t.last_name)}${t.credentials?', '+esc(t.credentials):''}</h3>
             <p class="faint" style="margin:4px 0">
               License <code>${esc(t.license_number||'—')}</code>
-              ${t.license_type?`(${esc(t.license_type)})`:''}
+              ${t.provider_type === 'psychiatrist' ? '<span class="badge provider">Psychiatrist</span> ' : ''}${t.license_type?`(${esc(t.license_type)})`:''}
               in ${esc((t.license_states||[]).join(', ')||'—')}
               · joined ${fmtDate(t.created_at)}</p>
             <p class="faint" style="margin:0">

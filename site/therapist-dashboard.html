@@ -109,10 +109,12 @@ import { chrome, sb, selectAll, requireAuth, access, clearAccess, esc, toast, bu
          discountCodeBox, wireDiscountCode,
          FN, qs } from './assets/app.js';
 import { matchSummary, takesInsurance, genderLabel, rangeLabel, sessionLabel, sessionForLabel,
-         GENDERS } from './assets/match.js';
+         providerWantedLabel, GENDERS } from './assets/match.js';
 import { foundingOffer } from './assets/plans.js';
 import { SPECIALTIES, MODALITIES, INSURANCES, AGE_RANGES, PARTICIPANTS,
-         LANGUAGES, CREDENTIALS, STATES, PAYMENT_METHODS } from './assets/lists.js';
+         LANGUAGES, CREDENTIALS, STATES, PAYMENT_METHODS, PROVIDER_TYPES, PSYCHIATRIST_DEGREES,
+         psychiatristLicenseType, psychiatristBoard, isPsychiatristLicense, providerLabel } from './assets/lists.js';
+import { providerChosen } from './assets/auth.js';
 await chrome();
 let a = await requireAuth({ audience: 'therapist' });
 if (a) {
@@ -124,10 +126,10 @@ if (a.profile.role !== 'therapist' && a.profile.role !== 'admin') {
   root.innerHTML = `<div class="card pad-lg center">
     <h2>This is a member account</h2>
     <p class="muted" style="max-width:52ch;margin-inline:auto">The practice dashboard is for
-      therapist accounts, which are a separate membership with their own sign-in page. Sign out
-      and create a therapist account, or head back to your own dashboard.</p>
+      therapist and psychiatrist accounts, which are a separate membership with their own sign-in
+      page. Sign out and create one, or head back to your own dashboard.</p>
     <div class="row" style="justify-content:center">
-      <a class="btn" href="therapist-signup.html">Create a therapist account</a>
+      <a class="btn" href="therapist-signup.html">Create a therapist or psychiatrist account</a>
       <a class="btn ghost" href="dashboard.html">Back to my dashboard</a></div>
     <p class="faint" style="margin:16px 0 0"><a href="for-therapists.html">How therapist membership works</a></p></div>`;
 } else {
@@ -275,7 +277,7 @@ function shell(body){
         <p class="faint" style="margin:4px 0 0">${esc(a.profile.email||'')}${
           a.profile.role === 'admin' ? ' · administrator, viewing the practice dashboard' : ''}</p></div>
       <div class="row">
-        <span class="badge ${paid?'':'gray'}">Therapist membership · ${paid ? 'Active' : 'Not started'}</span>
+        <span class="badge ${paid?'':'gray'}">${T?.provider_type === 'psychiatrist' ? 'Psychiatrist' : 'Therapist'} membership · ${paid ? 'Active' : 'Not started'}</span>
         <span class="badge ${T?.published?'':'gray'}">${status}</span>
       </div>
     </div>
@@ -612,7 +614,7 @@ async function home(){
 
     <div class="mm-layout">
     <div class="mm-members">
-    <h3>Waiting to hear from a therapist</h3>
+    <h3>Waiting to hear from a ${T?.provider_type === 'psychiatrist' ? 'psychiatrist' : 'therapist'}</h3>
     ${rows.some(m => takesInsurance(T.insurances, m.insurance)) ? `<label class="row" style="gap:8px;margin-top:8px">
       <input type="checkbox" id="ins-only" ${insOnly?'checked':''}> Only members with an insurance plan I accept</label>` : ''}
     ${shown.length ? `<div class="grid g3" style="margin-top:14px">${shown.map(m=>`
@@ -621,6 +623,7 @@ async function home(){
           ${m.has_replied ? '<span class="badge">Replied</span>'
             : m.already_contacted ? '<span class="badge gray">Contacted</span>' : ''}</div>
         <dl class="mm-facts">
+          <dt>Wants</dt><dd>${esc(providerWantedLabel(m.provider))}</dd>
           <dt>Age range</dt><dd>${esc(m.age_range ? rangeLabel(m.age_range) : 'Not shared')}</dd>
           <dt>Gender</dt><dd>${esc(genderLabel(m.gender))}</dd>
           <dt>For</dt><dd>${esc(sessionForLabel(m.session_for))}</dd>
@@ -639,21 +642,24 @@ async function home(){
           ${m.already_contacted?'Already contacted':'<strong>Theraglee Match Mode</strong>'}</button>
       </div>`).join('')}</div>`
     : `<div class="empty" style="margin-top:20px">No members who match your profile have turned on
-        <strong>Theraglee Match Mode</strong> yet. Members are matched to the ages, genders, specialties,
-        who you see, insurance plans and locations on your profile, so keeping those complete brings
-        more of them here.</div>`}
+        <strong>Theraglee Match Mode</strong> yet. Members are matched to whether they asked for a
+        therapist or a psychiatrist, and to the ages, genders, specialties, who you see, insurance
+        plans and locations on your profile, so keeping those complete brings more of them here.</div>`}
     </div>
 
     <aside class="mm-note muted" aria-label="How Theraglee Match Mode works">
       <p>Theraglee members who have switched ON <strong>Theraglee Match Mode</strong> will be listed
         here.</p>
-      <p>Each profile shown here is pseudonymous. You see their pseudonym, their age range, their
-        gender (they can choose not to provide it), the broad topics they would like to work on in
-        therapy, whether the sessions are for an individual, a couple or a family, whether they prefer
-        in-person, telehealth (video), or either, their insurance plan (or that they plan to pay
-        out-of-pocket), and the first three digits of their zip code.</p>
+      <p>Each profile shown here is pseudonymous. You see their pseudonym, whether they want a
+        therapist, a psychiatrist or both, their age range, their gender (they can choose not to
+        provide it), the broad topics they would like to work on, whether the sessions are for an
+        individual, a couple or a family, whether they prefer in-person, telehealth (video), or
+        either, their insurance plan (or that they plan to pay out-of-pocket), and the first three
+        digits of their zip code.</p>
       <p>Only members who match your profile appear here. They are matched with you on:</p>
       <ul>
+        <li>whether the member asked to hear from a therapist (talk therapy), a psychiatrist (a
+          medical doctor who can prescribe medication) or both, and which your listing is.</li>
         <li>the age range the member has indicated they are and the ages you have indicated you work
           with in your practice.</li>
         <li>the member's gender and the genders you have indicated you work with. A member who prefers
@@ -667,7 +673,7 @@ async function home(){
           sessions, it is assumed that you will accept cash.</li>
         <li>the proximity of your zip code and the member's zip code. A member who wants in-person
           sessions is matched with offices in their zip code area. A member open to telehealth
-          (video), or to either, is matched with therapists licensed anywhere in their state.</li>
+          (video), or to either, is matched with professionals licensed anywhere in their state.</li>
       </ul>
       <p>Leaving ages, genders, specialties or who you see blank on your profile does not rule you
         out on that point; an insurance plan has to be on your profile to match.</p>
@@ -855,6 +861,52 @@ function wireChips(id){
     c.classList.toggle('on');
   });
 }
+// The License section: a therapist picks a license type from the list; a
+// psychiatrist picks their degree (MD or DO) and then the license their state
+// issues, one option per state ticked under Licensed in. Whichever is chosen
+// hides the other's boxes. A one-answer chip group (I am a, Degree) switches
+// on the chip pressed and off the rest.
+const oneOf = (id) => document.querySelector(`#${id} .chip.on`)?.dataset.v || '';
+function wireOne(id, then){
+  const host = document.getElementById(id);
+  host.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    host.querySelectorAll('.chip').forEach(x => {
+      x.classList.toggle('on', x === c);
+      x.setAttribute('aria-checked', String(x === c));
+    });
+    then?.();
+  });
+}
+function wireLicense(savedType){
+  const paint = () => {
+    const kind = oneOf('ptype') || 'therapist';
+    document.querySelectorAll('#pform [data-for]').forEach(el => { el.hidden = el.dataset.for !== kind; });
+    document.getElementById('ptype-help').textContent = PROVIDER_TYPES.find(([k]) => k === kind)?.[2] || '';
+    if (kind !== 'psychiatrist') return;
+    const degree = oneOf('degree') || 'MD';
+    const sel = document.getElementById('plic');
+    const keep = sel.value || savedType;
+    const states = chipVals('states');
+    sel.innerHTML = '<option value="">Select…</option>' + states.map(st => {
+      const v = psychiatristLicenseType(degree, st);
+      return v ? `<option value="${esc(v)}" ${v === keep ? 'selected' : ''}>${esc(v)}</option>` : '';
+    }).join('');
+    const one = states.length === 1 && psychiatristLicenseType(degree, states[0]);
+    if (one && !sel.value) sel.value = one;
+    const chosenState = states.find(st => psychiatristLicenseType(degree, st) === sel.value);
+    const board = chosenState ? psychiatristBoard(degree, chosenState) : '';
+    document.getElementById('plic-help').textContent = sel.value
+      ? `Verified with the ${board}.`
+      : states.length
+        ? 'Choose the license your state issues. With more than one state, pick the one that goes with the license number above.'
+        : 'Tick the states you are licensed in above, and the license each one issues appears here.';
+  };
+  wireOne('ptype', paint);
+  wireOne('degree', paint);
+  document.querySelectorAll('#states .chip').forEach(c => c.addEventListener('click', paint));
+  document.getElementById('plic').addEventListener('change', paint);
+  paint();
+}
 function locRow(l){
   return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) auto;gap:10px;align-items:end;margin-bottom:10px" data-loc>
     <div><label>Address</label><input class="l-address" value="${esc(l.address||'')}"></div>
@@ -914,8 +966,15 @@ function profile(){
   const lastName  = t.last_name  || acctRest.join(' ');
   const contactEmail = t.contact_email || a.profile.email || '';
   // One license type, saved as both the license type we verify and the
-  // credential shown after the name on the listing.
+  // credential shown after the name on the listing. A psychiatrist's license
+  // type is built from their degree and the state's name for the license
+  // (psychiatristLicenseType), and the degree alone follows their name.
   const licenseType = t.license_type || t.credentials || '';
+  const providerType = t.provider_type
+    || (isPsychiatristLicense(licenseType) ? 'psychiatrist' : null)
+    || providerChosen() || 'therapist';
+  const degree = PSYCHIATRIST_DEGREES.includes(t.credentials) ? t.credentials
+    : PSYCHIATRIST_DEGREES.includes(licenseType.slice(0, 2)) ? licenseType.slice(0, 2) : 'MD';
   const exampleName = [firstName, lastName].filter(Boolean).join(' ');
   const initials = ((firstName?.[0]||'') + (lastName?.[0]||'')).toUpperCase();
   photoFile = null; photoRemoved = false;
@@ -967,19 +1026,35 @@ function profile(){
 
       <hr class="hr">
       <h2>License</h2>
-      <p class="muted" style="font-size:.92rem">We verify this against your state board. Your
-        listing goes live the moment it clears, and we re-check it before it expires.</p>
+      <p class="muted" style="font-size:.92rem">We verify this against your state board: your
+        licensing board for a therapist, the state medical board for a psychiatrist. Your listing
+        goes live the moment it clears, and we re-check it before it expires.</p>
+      <div class="field"><label id="ptype-label">I am a</label>
+        <div class="chips" id="ptype" role="radiogroup" aria-labelledby="ptype-label">
+          ${PROVIDER_TYPES.map(([k, label]) => `<button type="button" class="chip ${providerType===k?'on':''}"
+            role="radio" aria-checked="${providerType===k}" data-v="${k}">${label}</button>`).join('')}</div>
+        <div class="help" id="ptype-help"></div></div>
       <div class="grid g2">
         <div class="field"><label for="lic">License number *</label>
           <input id="lic" value="${esc(t.license_number||'')}" required>
           <div class="help">Never shown publicly.</div></div>
-        <div class="field"><label for="ltype">License type</label>
+        <div class="field" data-for="therapist"><label for="ltype">License type</label>
           <select id="ltype"><option value="">Select…</option>
           ${CREDENTIALS.map(c=>`<option ${licenseType===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
           <div class="help">Shown after your name on your listing${exampleName
             ? `, like ${esc(exampleName)}, LMFT` : ''}.</div></div>
+        <div class="field" data-for="psychiatrist" hidden><label id="degree-label">Degree</label>
+          <div class="chips" id="degree" role="radiogroup" aria-labelledby="degree-label">
+            ${PSYCHIATRIST_DEGREES.map(d => `<button type="button" class="chip ${degree===d?'on':''}"
+              role="radio" aria-checked="${degree===d}" data-v="${d}">${d}</button>`).join('')}</div>
+          <div class="help">Shown after your name on your listing${exampleName
+            ? `, like ${esc(exampleName)}, MD` : ''}.</div></div>
       </div>
       <div class="field"><label>Licensed in *</label>${chipGroup('states', STATES.map(s=>s[0]), t.license_states)}</div>
+      <div class="field" data-for="psychiatrist" hidden><label for="plic">License type</label>
+        <select id="plic"><option value="">Select…</option></select>
+        <div class="help" id="plic-help">Your state's license to practice medicine. Choose the
+          states you are licensed in above, and the license each one issues appears here.</div></div>
 
       <hr class="hr">
       <h2>Your practice</h2>
@@ -1092,6 +1167,7 @@ function profile(){
 
   ['states','mods','ins','ages','parts','genders','langs','pay'].forEach(wireChips);
   wireSpecChips();
+  wireLicense(licenseType);
   const bio = document.getElementById('bio'), bioCount = document.getElementById('bio-count');
   const countBio = () => { bioCount.textContent = `${bio.value.length.toLocaleString()} of ${BIO_MAX.toLocaleString()} characters`; };
   bio.addEventListener('input', countBio); countBio();
@@ -1160,6 +1236,9 @@ async function save(e){
   if (!V('fn') || !V('ln')) return toast('First and last name are required.','err');
   if (!V('lic')) return toast('License number is required.','err');
   if (!chipVals('states').length) return toast('Select at least one state of licensure.','err');
+  const providerType = oneOf('ptype') || 'therapist';
+  const psychiatrist = providerType === 'psychiatrist';
+  if (psychiatrist && !V('plic')) return toast('Choose the license your state issues to a psychiatrist.','err');
   if (!V('cemail')) return toast('Add the email where messages should go.','err');
   if (V('bio').length > BIO_MAX) return toast(`Keep your short bio to ${BIO_MAX.toLocaleString()} characters.`,'err');
   const gradYear = V('edu-year');
@@ -1186,9 +1265,13 @@ async function save(e){
   const payload = {
     user_id: a.profile.id,
     first_name: V('fn'), last_name: V('ln'),
-    credentials: V('ltype') || null, gender: V('gender') || null,
+    provider_type: providerType,
+    // A therapist's credential is their license type; a psychiatrist's is the
+    // degree, with the state's license as the type we verify.
+    credentials: (psychiatrist ? oneOf('degree') || 'MD' : V('ltype')) || null,
+    gender: V('gender') || null,
     bio: V('bio') || null, photo_url: T?.photo_url || null,
-    license_number: V('lic'), license_type: V('ltype') || null,
+    license_number: V('lic'), license_type: (psychiatrist ? V('plic') : V('ltype')) || null,
     license_states: chipVals('states'),
     specialties: allSpecs, top_specialties: topSpecs,
     treatment_modalities: allMods, insurances: allIns,

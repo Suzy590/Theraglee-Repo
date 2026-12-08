@@ -9,10 +9,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SPECIALTIES, AGE_RANGES as AGES_SEEN, PARTICIPANTS } from "../../site/assets/lists.js";
+import { SPECIALTIES, AGE_RANGES as AGES_SEEN, PARTICIPANTS, PROVIDER_TYPES, STATES,
+         PSYCHIATRIST_LICENSES, PSYCHIATRIST_DEGREES, psychiatristLicenseType, isPsychiatristLicense } from "../../site/assets/lists.js";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const sql = readFileSync(here("../../supabase/migrations/20261008150000_match_mode_matching.sql"), "utf8");
+// Psychiatrists: the kind of listing, who the member wants, and the medical boards.
+const psy = readFileSync(here("../../supabase/migrations/20261208180000_psychiatrists.sql"), "utf8");
 // match.js imports app.js, which loads the Supabase client from the network,
 // so its lists are read from the source instead.
 const matchSrc = readFileSync(here("../../site/assets/match.js"), "utf8");
@@ -26,6 +29,7 @@ const keysIn = (src, name) => {
 const MEMBER_AGES = [...matchSrc.match(/export const AGE_RANGES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const GENDERS = keysIn(matchSrc, "GENDERS");
 const SESSION_FOR = keysIn(matchSrc, "SESSION_FOR");
+const PROVIDERS = keysIn(matchSrc, "PROVIDERS");
 
 test("Life Coaching is gone from the specialties, and the Match Mode topics are the specialties", () => {
   assert.ok(!SPECIALTIES.includes("Life Coaching"));
@@ -76,6 +80,40 @@ test("cash fits everyone, and video means anywhere in the state", () => {
   assert.match(sql, /match_nearby\(t\.locations, p\.zip\)/);
   assert.match(sql, /p\.match_session_for as session_for/, "the view exposes session_for");
   assert.match(sql, /p\.match_session_for\s*\n\s+from public\.profiles p where p\.id = auth\.uid\(\)/, "my_access() returns match_session_for");
+});
+
+test("a listing is a therapist or a psychiatrist, and the member asks for one or both", () => {
+  const kinds = PROVIDER_TYPES.map(([k]) => k);
+  const listing = psy.match(/check \(provider_type in \(([^)]*)\)\)/)[1].match(/'([a-z]+)'/g).map((v) => v.slice(1, -1));
+  assert.deepEqual(listing, kinds);
+  const wanted = psy.match(/match_provider in \(([^)]*)\)/)[1].match(/'([a-z]+)'/g).map((v) => v.slice(1, -1));
+  assert.deepEqual(wanted, PROVIDERS);
+  assert.deepEqual(PROVIDERS, [...kinds, "both"], "the member's choices are the listing kinds plus both");
+  assert.match(psy, /coalesce\(p\.match_provider, 'therapist'\) in \('both', t\.provider_type\)/, "match_fits honors the answer");
+  assert.match(psy, /coalesce\(p\.match_provider, 'therapist'\) as provider\n/, "the view exposes provider");
+  assert.match(psy, /p\.mood_reminder, p\.match_provider\n\s+from public\.profiles p where p\.id = auth\.uid\(\)/, "my_access() returns match_provider with the rest");
+  assert.match(psy, /grant update \(match_provider\) on public\.profiles to authenticated/);
+  assert.match(psy, /provider_type\n\s+from public\.therapist_profiles t\n\s+where published and verification = 'verified'/, "therapist_directory ends with provider_type");
+  assert.match(psy, /p_provider text default null\)/, "search_therapists takes p_provider");
+  assert.match(psy, /d\.provider_type = p_provider/);
+  assert.match(psy, /drop function if exists public\.search_therapists\(text, text, text, text, text, text, text, text, integer, integer\);/, "the old signature is dropped first");
+  assert.match(matchSrc, /match_provider:\s+one\('mm-provider'\)/, "the window saves the answer");
+  assert.match(matchSrc, /&& p\?\.match_provider\)/, "matchComplete needs it");
+});
+
+test("every state has a psychiatrist license and a medical board", () => {
+  for (const [abbr] of STATES) {
+    assert.ok(PSYCHIATRIST_LICENSES[abbr], `${abbr} has no psychiatrist license`);
+    for (const d of PSYCHIATRIST_DEGREES) {
+      const t = psychiatristLicenseType(d, abbr);
+      assert.ok(t && isPsychiatristLicense(t), `${abbr} ${d}: ${t}`);
+    }
+    assert.ok(new RegExp(`\\('${abbr}', 'medical', `).test(psy), `${abbr} has no medical board row`);
+  }
+  assert.equal((psy.match(/'medical'/g) || []).length, STATES.length, "one medical row per state, no more");
+  assert.deepEqual(PSYCHIATRIST_DEGREES, ["MD", "DO"]);
+  assert.equal(psychiatristLicenseType("MD", "ZZ"), null);
+  assert.equal(isPsychiatristLicense("LMFT"), false);
 });
 
 console.log(`\n${n} checks passed`);
