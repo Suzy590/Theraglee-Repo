@@ -18,10 +18,14 @@ import { INSURANCES, SPECIALTIES } from './lists.js';
    (therapist_profiles.provider_type). A member who answered before the
    question existed is treated as 'therapist', which is what they were asked. */
 export const PROVIDERS = [
-  ['therapist',    'A therapist',               'Talk therapy with a counselor, social worker, marriage and family therapist or psychologist.'],
-  ['psychiatrist', 'A psychiatrist',            'A medical doctor who can prescribe medication.'],
-  ['both',         'Either, or both',           'Hear from therapists and psychiatrists alike.'],
+  ['therapist',    'A therapist'],
+  ['psychiatrist', 'A psychiatrist'],
+  ['both',         'Both'],
 ];
+/* The one line under the chips, whichever is chosen. */
+export const PROVIDER_HELP =
+  'A therapist provides talk therapy and is a counselor, social worker, marriage and family therapist, or psychologist. ' +
+  'A psychiatrist is a medical doctor who specializes in mental health; they can prescribe medication.';
 const PROVIDER_LINE = {
   therapist: 'looking for a therapist',
   psychiatrist: 'looking for a psychiatrist',
@@ -215,9 +219,8 @@ export function matchDetailsModal(p, { editing = false } = {}) {
           your own, but please don't use your real name.</div></div>
 
       <div class="field"><label>Who would you like to hear from?</label>
-        ${chips('mm-provider', PROVIDERS.map(([k, l]) => [k, l]), k => p.match_provider === k, true)}
-        <div class="help" id="mm-provider-help">${esc(PROVIDERS.find(([k]) => k === p.match_provider)?.[2]
-          || 'A therapist offers talk therapy. A psychiatrist is a medical doctor who can prescribe medication. Choose either, or both.')}</div></div>
+        ${chips('mm-provider', PROVIDERS, k => p.match_provider === k, true)}
+        <div class="help">${esc(PROVIDER_HELP)}</div></div>
 
       <div class="field"><label>Your age range</label>
         ${chips('mm-age', AGE_RANGES.map(r => [r, rangeLabel(r)]), r => p.match_age_range === r, true)}</div>
@@ -285,8 +288,6 @@ export function matchDetailsModal(p, { editing = false } = {}) {
     });
     const preview = () => {
       $('#mm-preview').innerHTML = `<strong>They will read:</strong> ${esc(matchSummary(read()))}`;
-      const why = PROVIDERS.find(([k]) => k === one('mm-provider'))?.[2];
-      if (why) $('#mm-provider-help').textContent = why;
     };
     preview();
     // Age range, gender, who it's for and how to meet take one answer each.
