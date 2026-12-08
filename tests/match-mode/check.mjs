@@ -116,4 +116,13 @@ test("every state has a psychiatrist license and a medical board", () => {
   assert.equal(isPsychiatristLicense("LMFT"), false);
 });
 
+test("the admin queue's feed is the whole listing row, so it carries provider_type", () => {
+  const queue = readFileSync(here("../../supabase/migrations/20261208200000_admin_pending_therapists.sql"), "utf8");
+  const admin = readFileSync(here("../../site/admin.html"), "utf8");
+  assert.match(queue, /create or replace function public\.admin_pending_therapists\(\)\s+returns setof public\.therapist_profiles/);
+  assert.match(queue, /select \* from public\.therapist_profiles/);
+  assert.match(admin, /sb\.rpc\('admin_pending_therapists'\)/);
+  assert.match(admin, /t\.provider_type === 'psychiatrist' \? '<span class="badge provider">Psychiatrist<\/span>/);
+});
+
 console.log(`\n${n} checks passed`);

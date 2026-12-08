@@ -63,6 +63,11 @@ to `behavioral_health` if a state ever lacks one; the admin queue
 by hand, as for the counselor boards. `tests/license-logic/check.mjs` covers
 the choice.
 
+The queue's feed is `admin_pending_therapists()`
+(`supabase/migrations/20261208200000_admin_pending_therapists.sql`): the whole
+`therapist_profiles` row, pending first, so `provider_type` is in it and a
+psychiatrist's card carries the `.badge.provider` pill next to the license.
+
 Every medical `verify_url` was requested on 2026-12-08. Some boards refuse
 automated requests (Arizona, Massachusetts, Nevada, New Mexico, Oklahoma's
 osteopathic board); for those the URL is the board's own site and the note
