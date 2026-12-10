@@ -34,13 +34,13 @@ export const TAGS = new Set([
 export const CATEGORIES = new Set([
   'Adult Children', 'Adult Learner', 'Affairs', 'Aging Parents', 'Anger', 'Anniversaries',
   'Anxiety', 'Asking for Help', 'Bedtime', 'Beginners', 'Body', 'Boundaries', 'Budgeting',
-  'Bullying', 'Burnout', 'Cancellations', 'Caregiving', 'Chores', 'Cold Homes', 'College',
-  'Communication', 'Commuting', 'Comparison', 'Complaints', 'Compliments', 'Confidence',
-  'Confidences', 'Connection', 'Cooking', 'Court', 'Credit', 'Dating', 'Debt', 'Decisions',
-  'Decluttering', 'Drinking', 'Driving', 'Emails', 'End of Life', 'Estrangement', 'Eulogies',
-  'Faith', 'Family', 'Feedback', 'First Dates', 'Focus', 'Food', 'Forgiveness', 'Friendship',
-  'Gardening', 'Gifts', 'Goodbyes', 'Grandparenting', 'Gratitude', 'Grief', 'Grounding',
-  'Group Chats', 'Habits', 'Hard News', 'Health', 'Hearing', 'Holidays', 'Home',
+  'Bullying', 'Burnout', 'Cancellations', 'Car Trouble', 'Caregiving', 'Chores', 'Cold Homes',
+  'College', 'Communication', 'Commuting', 'Comparison', 'Complaints', 'Compliments',
+  'Confidence', 'Confidences', 'Connection', 'Cooking', 'Court', 'Credit', 'Dating', 'Debt',
+  'Decisions', 'Decluttering', 'Drinking', 'Driving', 'Emails', 'End of Life', 'Estrangement',
+  'Eulogies', 'Faith', 'Family', 'Feedback', 'First Dates', 'Focus', 'Food', 'Forgiveness',
+  'Friendship', 'Gardening', 'Gifts', 'Goodbyes', 'Grandparenting', 'Gratitude', 'Grief',
+  'Grounding', 'Group Chats', 'Habits', 'Hard News', 'Health', 'Hearing', 'Holidays', 'Home',
   'Hospital Stay', 'Hosting', 'Housing', 'Immigration', 'In-Laws', 'Jealousy', 'Jet Lag',
   'Job Search', 'Journaling', 'Landlords', 'Lateness', 'Lending', 'Loneliness',
   'Making Friends', 'Managing People', 'Medical Bills', 'Medication', 'Memory Loss',
@@ -51,9 +51,9 @@ export const CATEGORIES = new Set([
   'Relationships', 'Resigning', 'Rest', 'Retirement', 'Roommates', 'Saving', 'Screens',
   'Seasons', 'Self-Care', 'Self-Compassion', 'Self-Employment', 'Separation', 'Setbacks',
   'Shift Work', 'Siblings', 'Sick Child', 'Sleep', 'Smoking', 'Snow Days', 'Sober Socializing',
-  'Social Anxiety', 'Speaking', 'Spending', 'Stepfamilies', 'Stress', 'Study', 'Teenagers',
-  'Therapy', 'Transitions', 'Travel', 'Visiting', 'Volunteering', 'Waiting Rooms', 'Weddings',
-  'Wellbeing', 'Winter Driving', 'Work', 'Worry', 'Year End',
+  'Social Anxiety', 'Speaking', 'Spending', 'Stepfamilies', 'Stress', 'Study', 'Taxes',
+  'Teenagers', 'Therapy', 'Transitions', 'Travel', 'Visiting', 'Volunteering', 'Waiting Rooms',
+  'Weddings', 'Wellbeing', 'Winter Driving', 'Work', 'Worry', 'Year End',
 ]);
 
 const CADENCE = new Set(['daily', 'weekly', 'as needed']);
