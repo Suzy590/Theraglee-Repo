@@ -41,8 +41,8 @@ export const CATEGORIES = new Set([
   'Eulogies', 'Faith', 'Family', 'Feedback', 'First Dates', 'Focus', 'Food', 'Forgiveness',
   'Friendship', 'Gardening', 'Gifts', 'Goodbyes', 'Grandparenting', 'Gratitude', 'Grief',
   'Grounding', 'Group Chats', 'Habits', 'Hard News', 'Health', 'Hearing', 'Holidays', 'Home',
-  'Hospital Stay', 'Hosting', 'Housing', 'Immigration', 'In-Laws', 'Jealousy', 'Jet Lag',
-  'Job Search', 'Journaling', 'Landlords', 'Lateness', 'Lending', 'Loneliness',
+  'Hospital Stay', 'Hosting', 'Housing', 'Immigration', 'In-Laws', 'Insurance', 'Jealousy',
+  'Jet Lag', 'Job Search', 'Journaling', 'Landlords', 'Lateness', 'Lending', 'Loneliness',
   'Making Friends', 'Managing People', 'Medical Bills', 'Medication', 'Memory Loss',
   'Menopause', 'Milestones', 'Mindfulness', 'Mistakes', 'Money', 'Mornings', 'Motivation',
   'Moving', 'Moving Back Home', 'Music', 'Needles', 'Neighbors', 'Newborn', 'News',
@@ -50,10 +50,11 @@ export const CATEGORIES = new Set([
   'Pet Loss', 'Pets', 'Phone Calls', 'Photos', 'Play', 'Pregnancy', 'Reading', 'Recovery',
   'Relationships', 'Resigning', 'Rest', 'Retirement', 'Roommates', 'Saving', 'Screens',
   'Seasons', 'Self-Care', 'Self-Compassion', 'Self-Employment', 'Separation', 'Setbacks',
-  'Shift Work', 'Siblings', 'Sick Child', 'Sleep', 'Smoking', 'Snow Days', 'Sober Socializing',
-  'Social Anxiety', 'Speaking', 'Spending', 'Stepfamilies', 'Stress', 'Study', 'Taxes',
-  'Teenagers', 'Therapy', 'Transitions', 'Travel', 'Visiting', 'Volunteering', 'Waiting Rooms',
-  'Weddings', 'Wellbeing', 'Winter Driving', 'Work', 'Worry', 'Year End',
+  'Sharing a Bed', 'Shift Work', 'Siblings', 'Sick Child', 'Sleep', 'Smoking', 'Snow Days',
+  'Sober Socializing', 'Social Anxiety', 'Speaking', 'Spending', 'Stepfamilies', 'Stress',
+  'Study', 'Taxes', 'Teenagers', 'Therapy', 'Transitions', 'Travel', 'Visiting',
+  'Volunteering', 'Waiting Rooms', 'Weddings', 'Wellbeing', 'Winter Driving', 'Work', 'Worry',
+  'Year End',
 ]);
 
 const CADENCE = new Set(['daily', 'weekly', 'as needed']);
