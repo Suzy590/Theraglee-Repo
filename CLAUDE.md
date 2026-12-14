@@ -137,10 +137,15 @@ digits. The decisions live in `supabase/functions/_shared/twilio.ts`;
 `node tests/twilio-voice/check.mjs` guards them. `docs/phone-numbers.md` is
 the guide.
 
-## Checklists grow by two a day
+## Checklists: the daily run is paused
+
+**Paused on 2026-12-13 at the owner's request. Do not add new checklists until
+they ask to resume.** The scheduled routine ("Theraglee daily checklists") is
+switched off, and the library stands at the checklists it already has. The rules
+below still govern any checklist that is written once the owner resumes.
 
 Every checklist carries a description — one or two sentences on what that
-checklist is designed to accomplish — and two new ones on new themes are added
+checklist is designed to accomplish — and two new ones on new themes were added
 every day, never repeating a list the library already has. The repo copy is
 `data/checklists.json`; check it with `node tests/checklists-fixture/check.mjs`,
 generate the SQL with `python3 tools/checklists_sql.py`, and follow
