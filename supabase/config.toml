@@ -73,6 +73,11 @@ verify_jwt = false
 [functions.mood-reminder]
 verify_jwt = false
 
+# "I'm full": pauses or resumes a therapist's listing and their Stripe bill
+# together. The function checks the caller's session itself.
+[functions.listing-pause]
+verify_jwt = false
+
 # The emails Supabase Auth sends. The repo's copy of each template lives in
 # supabase/templates/; the live copy is the one in the dashboard
 # (Authentication → Emails → Templates), pasted from here by hand, as

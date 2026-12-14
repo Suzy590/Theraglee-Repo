@@ -3,8 +3,8 @@
 A 32-second vertical reel (9:16) aimed at licensed therapists and psychiatrists
 who are tired of paying a directory every month for a listing that just sits
 there. Filmed by one person on a phone, talking to camera, with big on-screen
-captions. Every claim below is true of the site today except the one marked
-**NEW IDEA**, which is a proposal for the owner to decide on.
+captions. Every claim below is true of the site today, including the "I'm full"
+switch, which was built for this reel.
 
 ## Facts the reel rests on (do not change these in the edit)
 
@@ -43,36 +43,28 @@ Captions on every line (most people watch muted).
 | 0:12–0:17 | Back to you. Hold up two fingers, then a 0. | "You pay nothing until the first one lands. Then twenty bucks a month. Locked in. Forever." | **Then $20/mo, locked in** |
 | 0:17–0:21 | Phone screen: the "Billing starts <date>" email, blurred details. | "And we email you a week before the first charge. Cancel before that, you paid nothing. Zero surprise charges." | **Heads up a week before. Cancel = $0** |
 | 0:21–0:26 | Fast cuts: a "License verified" badge, a phone ringing with a Theraglee number, a "No per-session fee" stamp. | "Every license is checked against the state board. You get a private phone number that forwards to yours. And no per-session fee. Ever. Looking at you, Headway." | **Verified · Private number · $0 per session** |
-| 0:26–0:30 | **NEW IDEA.** A toggle on screen labeled "I'm full" flipping on, the listing graying out, the bill showing "$0 this month." | "And when your caseload is full? Flip 'I'm full.' Your listing pauses, and so does your bill. Nobody else does that." | **Full? Pause the listing. Pause the bill.** |
+| 0:26–0:30 | Screen recording: the "I'm full" switch on the Membership tab flipping on, the header badge turning to "Paused · not taking new clients." | "And when your caseload is full? Flip 'I'm full.' Your listing pauses, and so does your bill. Nobody else does that." | **Full? Pause the listing. Pause the bill.** |
 | 0:30–0:32 | You, pointing down. | "Founding spots are limited. Link in bio. Theraglee dot com slash for therapists." | **theraglee.com/for-therapists** |
 
-## The NEW IDEA, in plain words
+## The thing no other directory pitches: "I'm full"
 
-**"I'm full" mode: pause your listing and your bill in one tap.**
+**Pause your listing and your bill in one tap.** The biggest resentment
+therapists have about directories is paying while they are turning clients
+away. On Theraglee a therapist flips one switch on the Membership tab of the
+practice dashboard:
 
-The biggest resentment therapists have about directories is paying while
-they are turning clients away. Every competitor on the comparison page keeps
-charging a full therapist. Theraglee could let a therapist flip one switch on
-the practice dashboard:
-
-- The listing hides from the directory and from Match Mode, so no new members
-  are shown to them and they are shown to no new members.
-- Stripe pauses the subscription (Stripe supports pausing a subscription, so
-  no refund logic is needed). A founding therapist keeps the locked-in $20
-  rate when they come back.
-- Conversations already under way stay open, so a member who replied is not
-  cut off.
-- Flip it back and everything resumes the same day.
+- The listing leaves the directory and Theraglee Match Mode, so no new members
+  are shown to them and they are shown to no one new.
+- Stripe stops collecting (every bill is voided while paused). A founding
+  therapist keeps the locked-in $20 rate when they come back.
+- Conversations already under way stay open, and the Theraglee phone number
+  keeps forwarding.
+- Flip it back and the listing is live the same moment.
 
 Why it sells: it is a sentence anyone can repeat ("you only pay when you're
-taking clients"), it is honest, and it costs Theraglee nothing while the
-therapist is not getting value anyway. It also fits the founding promise
-exactly: you pay for a listing that is working, not for one that exists.
-
-**This is not built yet.** If the owner wants it, it is a Stripe pause plus a
-`paused` flag on the listing that `match_fits()` and the directory honor.
-Until then, cut shot 7 from the reel (the video still runs 28 seconds and the
-rest stays true), or re-shoot it as "Coming soon."
+taking clients"), it is honest, and it fits the founding promise exactly: you
+pay for a listing that is working, not for one that exists. `docs/stripe.md`
+(*"I'm full"*) describes the build.
 
 ## Caption (paste under the video)
 
@@ -100,7 +92,8 @@ rest stays true), or re-shoot it as "Coming soon."
   it.
 - Screen recordings: record the practice dashboard on a phone in portrait with
   a test account, so the Match Mode cards show pseudonyms only. Never show a
-  real member's card.
+  real member's card. The "I'm full" switch is on the Membership tab; flip it
+  on camera and pan up to the badge.
 - Sound: a trending low-key beat under the voice, volume low. The talking is
   the point.
 - Cover frame: shot 2, you with the "stop" hand, text "$0 until your first
