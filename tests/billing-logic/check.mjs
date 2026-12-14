@@ -15,6 +15,7 @@ import {
   isFoundingPrice, leavesFreePeriod,
   isStaleSubscription, isValidSessionFee, planForPrice, platformFee, priceKeyFor,
   safeReturnOrigin, subscriptionPatch,
+  isPauseAction, listingPausePlan, STRIPE_PAUSE, STRIPE_RESUME,
 } from "../../supabase/functions/_shared/billing.ts";
 
 let n = 0;
@@ -436,6 +437,63 @@ test("the webhook finishes a deletion when the subscription ends, and drops it w
   assert.equal(deletionAfterSync(asked, { id: "sub_1", status: "canceled" }), "delete");
   assert.equal(deletionAfterSync(asked, { id: "sub_1", status: "past_due", cancel_at_period_end: true }), "delete");
   assert.equal(deletionAfterSync(asked, { id: "sub_1", status: "active", cancel_at_period_end: false }), "clear");
+});
+
+test("\"I'm full\" takes only pause or resume", () => {
+  assert.equal(isPauseAction("pause"), true);
+  assert.equal(isPauseAction("resume"), true);
+  assert.equal(isPauseAction("stop"), false);
+  assert.equal(isPauseAction(undefined), false);
+});
+
+test("pausing a Stripe-billed listing pauses collection, keeps the subscription", () => {
+  const now = new Date("2026-12-14T10:00:00Z");
+  const paying = { stripe_subscription_id: "sub_1", subscription_status: "active" };
+  const plan = listingPausePlan("pause", paying, { paused_at: null }, now);
+  assert.equal(plan.unchanged, false);
+  assert.equal(plan.pausedAt, "2026-12-14T10:00:00.000Z");
+  assert.deepEqual(plan.stripe, STRIPE_PAUSE);
+  // Invoices are voided rather than kept or marked uncollectible: nothing is
+  // owed for the time the listing was down, and the price (and a founding
+  // rate) stays on the subscription.
+  assert.deepEqual(plan.stripe, { pause_collection: { behavior: "void" } });
+  assert.deepEqual(plan.undo, STRIPE_RESUME);
+});
+
+test("resuming clears paused_at and lets Stripe collect again", () => {
+  const paying = { stripe_subscription_id: "sub_1", subscription_status: "active" };
+  const plan = listingPausePlan("resume", paying, { paused_at: "2026-12-01T00:00:00Z" });
+  assert.equal(plan.unchanged, false);
+  assert.equal(plan.pausedAt, null);
+  assert.deepEqual(plan.stripe, { pause_collection: "" });
+  assert.deepEqual(plan.undo, STRIPE_PAUSE);
+});
+
+test("a founding therapist in the free period is trialing, so Stripe is paused too", () => {
+  const founding = { stripe_subscription_id: "sub_f", subscription_status: "trialing" };
+  assert.deepEqual(listingPausePlan("pause", founding, { paused_at: null }).stripe, STRIPE_PAUSE);
+});
+
+test("a complimentary membership, or none, has no bill to pause", () => {
+  const comped = { stripe_subscription_id: "sub_old", subscription_status: "comped" };
+  const plan = listingPausePlan("pause", comped, { paused_at: null });
+  assert.equal(plan.stripe, null);
+  assert.equal(plan.undo, null);
+  assert.ok(plan.pausedAt);
+  const none = { stripe_subscription_id: null, subscription_status: null };
+  assert.equal(listingPausePlan("resume", none, { paused_at: "2026-12-01T00:00:00Z" }).stripe, null);
+});
+
+test("asking for the state the listing is already in changes nothing", () => {
+  const paying = { stripe_subscription_id: "sub_1", subscription_status: "active" };
+  const already = listingPausePlan("pause", paying, { paused_at: "2026-12-01T00:00:00Z" });
+  assert.equal(already.unchanged, true);
+  assert.equal(already.pausedAt, "2026-12-01T00:00:00Z");
+  assert.equal(already.stripe, null);
+  const live = listingPausePlan("resume", paying, { paused_at: null });
+  assert.equal(live.unchanged, true);
+  assert.equal(live.pausedAt, null);
+  assert.equal(live.stripe, null);
 });
 
 console.log(`\n${n} checks passed`);

@@ -137,6 +137,19 @@ digits. The decisions live in `supabase/functions/_shared/twilio.ts`;
 `node tests/twilio-voice/check.mjs` guards them. `docs/phone-numbers.md` is
 the guide.
 
+## "I'm full" pauses a listing and its bill together
+
+A therapist flips **I'm full** on the practice dashboard's Membership tab.
+Only the `listing-pause` Edge Function writes `therapist_profiles.paused_at`
+(the guard trigger freezes it for the browser): it pauses Stripe collection
+(`pause_collection: void`, so the price and a founding rate survive), then
+stamps the column, and `published` is derived from it, so the listing leaves
+the directory and Match Mode at once. Never let the browser or a migration set
+`paused_at` on its own, and never make a pause change the subscription's
+price. Conversations already under way stay open and the phone number keeps
+forwarding. `node tests/billing-logic/check.mjs` guards the decisions;
+`docs/stripe.md` (*"I'm full"*) is the guide.
+
 ## Checklists: the daily run is paused
 
 **Paused on 2026-12-13 at the owner's request. Do not add new checklists until

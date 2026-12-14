@@ -173,7 +173,7 @@ With the Supabase CLI installed and signed in:
 supabase link --project-ref oekqzuguruyqkafsqhos
 supabase functions deploy stripe-checkout stripe-portal stripe-webhook \
   stripe-connect stripe-session-checkout \
-  admin-membership stripe-redeem delete-account founding-billing
+  admin-membership stripe-redeem delete-account founding-billing listing-pause
 ```
 
 `supabase/config.toml` already carries the per-function settings (JWT checks
@@ -535,6 +535,45 @@ two that changed:
 supabase functions deploy admin-membership stripe-redeem stripe-checkout stripe-webhook
 ```
 
+## "I'm full": pausing a listing pauses the bill
+
+A therapist whose caseload is full flips **I'm full** on the Membership tab of
+the practice dashboard (`fullSwitch()` in `site/therapist-dashboard.html`). The
+`listing-pause` function, the only thing that writes
+`therapist_profiles.paused_at` (the `therapist_guard` trigger freezes the column
+for the browser), does two things in this order, decided by `listingPausePlan`
+in `_shared/billing.ts`:
+
+1. **The bill.** A membership paid through a live Stripe subscription
+   (`active` or `trialing`) has its collection paused:
+   `pause_collection: { behavior: 'void' }`. The subscription and its price stay
+   as they are, so a founding rate survives, and every invoice Stripe raises
+   while paused is voided: nothing is owed for the time the listing was down.
+   A complimentary membership has no bill to pause. Resuming clears
+   `pause_collection`; Stripe collects again from the next invoice, so the rest
+   of the cycle the therapist comes back in is not charged either.
+2. **The listing.** `paused_at` is stamped (or cleared). `published` is derived
+   from it by `listing_can_go_live()` (`20261214120000_listing_pause.sql`), so
+   the listing leaves (or rejoins) the directory, Theraglee Match Mode, the
+   contact form and the session checkout the same moment. If this write fails
+   after Stripe changed, the function puts Stripe back.
+
+While paused: the practice dashboard shows no new Match Mode members and
+records no sightings; the "therapist sends outreach" policy refuses new
+outreach but lets the therapist write back to a member who has already
+replied; replies arrive as before; the Theraglee phone number keeps forwarding
+(nothing releases it); and a founding therapist still in the free period
+cannot get a first match (`founding_first_matches()` reads `published`), so
+their billing does not start until they are back. The status badge reads
+"Paused · not taking new clients".
+
+The webhook sees Stripe's `customer.subscription.updated` for the change and
+syncs it as usual; `pause_collection` leaves the status `active`, so nothing
+else moves. Stripe's own `customer.subscription.paused` event is a different
+thing (a trial that ended with no card) and is unrelated.
+
+`node tests/billing-logic/check.mjs` covers the decisions.
+
 ## The switches
 
 All in `app_config`, all editable from `/admin.html`:
@@ -558,6 +597,7 @@ All in `app_config`, all editable from `/admin.html`:
 | `profiles.first_match_at` | `founding-billing` | When the first match started the therapist's billing, set after the email and the Stripe change |
 | `therapist_profiles.stripe_account_id`, `stripe_account_status`, `charges_enabled`, `payouts_enabled` | webhook, `stripe-connect` | Payout account: `none`, `onboarding`, `enabled`, `restricted` |
 | `therapist_profiles.accepts_payments`, `session_fee_cents` | the therapist | Their choice to take payments, and the price ($5–$1,000) |
+| `therapist_profiles.paused_at` | `listing-pause` | Set while the therapist has flipped "I'm full": the listing is down (`published` is false) and Stripe collection is paused |
 | `session_payments` | `stripe-session-checkout`, webhook | One row per session payment: `pending`, `paid`, `refunded`, `partially_refunded`, `disputed` |
 | `billing_alerts` | webhook, `founding-billing` | Disputes and Radar early-fraud warnings, and (kind `founding_notice`) a founding therapist's first-charge notice that could not be sent or finished, for admins |
 | `profiles.subscription_status = 'comped'` | `admin-membership` | A complimentary membership an admin granted; the webhook leaves it alone unless a live subscription arrives |

@@ -96,6 +96,23 @@
   #spec .chip .star{display:none;margin-left:7px;opacity:.55}
   #spec .chip.on .star{display:inline}
   #spec .chip.on.top .star{opacity:1;color:#FFD54A}
+  /* "I'm full": the same switch as Theraglee Match Mode on the member dashboard. */
+  .full-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px}
+  .full-label{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,2.3vw,1.7rem);color:var(--green);
+    line-height:1.2;font-weight:700;font-synthesis:weight style}
+  .full-toggle{display:flex;align-items:center;gap:12px}
+  .full-switch{position:relative;flex:0 0 auto;width:72px;height:36px;border-radius:100px;cursor:pointer;padding:0;
+    background:#DCD8C9;border:2px solid #CFCAB8;
+    transition:background .5s ease,border-color .5s ease,box-shadow .5s ease}
+  .full-switch:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+  .full-switch[disabled]{cursor:progress;opacity:.7}
+  .full-switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;
+    box-shadow:0 3px 9px rgba(0,0,0,.22);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+  .full-row.on .full-switch{background:var(--lime);border-color:var(--lime);
+    box-shadow:0 0 0 6px rgba(141,198,29,.18),0 0 32px rgba(141,198,29,.5)}
+  .full-row.on .full-switch i{transform:translateX(36px)}
+  .full-state{font-family:var(--sans);font-weight:600;letter-spacing:.08em;color:var(--muted)}
+  .full-row.on .full-state{color:var(--green)}
 </style>
 </head>
 <body>
@@ -245,7 +262,9 @@ if (qs('checkout') || qs('connect')) {
 const comped = a.profile.subscription_status === 'comped';
 const paysStripe = ['active','trialing'].includes(a.profile.subscription_status);
 const paid = paysStripe || comped;
-const liveListing = T?.verification === 'verified' && T?.published;
+let liveListing = T?.verification === 'verified' && T?.published;
+// "I'm full": the listing is paused, and so is the bill (Membership tab).
+const isPaused = () => !!T?.paused_at;
 
 // A new therapist's order of business: membership first, then the profile.
 // Until the membership is active there is nothing else to do here, so an
@@ -264,6 +283,7 @@ const TABS = [
 
 function shell(body){
   const status = !T ? (paid || justPaid ? 'Step 2 of 2 · Complete your profile' : 'Step 1 of 2 · Start your membership')
+    : T.paused_at ? 'Paused · not taking new clients'
     : T.published ? 'Live in the directory'
     : T.verification === 'verified' ? (paid ? 'Verified' : 'Verified · membership needed')
     : T.verification === 'rejected' ? 'License not verified' : 'Verification pending';
@@ -379,9 +399,11 @@ async function referrals(){
     </div>
 
     ${!liveListing ? `<div class="notice warn" style="margin-top:22px">
-      Your profile is not live yet, so there is nothing to count.
+      ${isPaused() ? `Your listing is paused ("I'm full"), so nothing new is counted. Calls to your
+        Theraglee number still come through. <a href="#membership">Take new clients again</a>.`
+      : `Your profile is not live yet, so there is nothing to count.
       ${T.verification!=='verified' ? 'We are verifying your license; it goes live on its own the moment that clears.'
-        : !paid ? 'Start your membership and it goes live.' : 'It is going live now; check back in a moment.'}
+        : !paid ? 'Start your membership and it goes live.' : 'It is going live now; check back in a moment.'}`}
     </div>` : `<div class="notice" style="margin-top:22px">
       <strong>Phone calls</strong> counts people who tapped your Theraglee number.
       ${c.verified_calls ? `${c.verified_calls} connected calls were confirmed by the phone network.`
@@ -545,9 +567,11 @@ let insOnly = false;   // "Only members with an insurance plan I accept"
 async function home(){
   if (!T) return needsListing();
   render('<div class="skeleton" style="height:160px"></div>');
-  await noteMatches();
+  // A paused listing ("I'm full") is shown no one new and counts no sightings;
+  // the conversations already under way still load below.
+  if (!isPaused()) await noteMatches();
   const [{ data, error }, { data: sent }, { data: replies }] = await Promise.all([
-    sb.from('member_discovery').select('*').limit(100),
+    isPaused() ? Promise.resolve({ data: [] }) : sb.from('member_discovery').select('*').limit(100),
     sb.from('therapist_outreach').select('id,member_id,message,created_at')
       .eq('therapist_id', T.id).order('created_at', { ascending:true }),
     sb.from('outreach_replies').select('*')
@@ -590,7 +614,11 @@ async function home(){
   render(`
     <h2>Members who have toggled <span style="color:var(--green)">ON</span> <strong>Theraglee Match Mode</strong></h2>
     ${foundingNote}
-    ${!liveListing ? `<div class="notice warn">Your listing has to be live before you can
+    ${isPaused() ? `<div class="notice warn"><strong>Your listing is paused.</strong> You flipped
+      "I'm full", so no new members are shown to you and you are shown to no one new, and your
+      membership is not billed. Members you have already written to can still reply here, and you
+      can write back. <a href="#membership">Take new clients again</a>.</div>`
+    : !liveListing ? `<div class="notice warn">Your listing has to be live before you can
       reach out.</div>` : ''}
 
     ${convos.length ? `
@@ -608,7 +636,7 @@ async function home(){
                 <span class="faint">${fmtDate(i.at)}</span></div>
               <p style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink-2)">${esc(i.text)}</p></div>`).join('')}</div>
           <div class="row" style="margin-top:14px">
-            <button class="btn sm" data-followup="${esc(mid)}" data-name="${esc(t.name)}" ${liveListing?'':'disabled'}>Write back</button>
+            <button class="btn sm" data-followup="${esc(mid)}" data-name="${esc(t.name)}" ${(liveListing || isPaused())?'':'disabled'}>Write back</button>
             ${t.unread ? `<button class="btn sm ghost" data-readall="${esc(mid)}">Mark as read</button>` : ''}
           </div>` })).join('')}</div>` : ''}
 
@@ -1360,6 +1388,58 @@ async function runVerification(e){
 }
 
 
+/* ---------------------------------------------------- "I'm full" */
+// The switch on the Membership tab. On, the listing is paused: it leaves the
+// directory and Theraglee Match Mode, and the membership is not charged until
+// it is flipped back. The listing-pause function is the only thing that
+// changes it, so the listing and the Stripe bill always move together. Shown
+// once there is a listing and a membership; a founding therapist still in the
+// free period sees it too, since it stops a first match (and so their
+// billing) from arriving while they are full.
+function fullSwitch(){
+  if (!T || !paid) return '';
+  const on = isPaused();
+  const billed = paysStripe && !(a.profile.founding_member && a.profile.subscription_status === 'trialing');
+  return `
+    <div class="card" style="margin-top:16px" id="full-card">
+      <span class="kicker">Taking new clients?</span>
+      <div class="full-row${on ? ' on' : ''}" id="full-row">
+        <span class="full-label" id="full-label">I'm full</span>
+        <div class="full-toggle">
+          <button class="full-switch" id="full" type="button" role="switch" aria-checked="${on}"
+            aria-labelledby="full-label" aria-describedby="full-how"><i></i></button>
+          <b class="full-state" aria-hidden="true">${on ? 'ON' : 'OFF'}</b>
+        </div>
+      </div>
+      <p class="muted" id="full-how" style="margin:12px 0 0;font-size:.93rem">${on
+        ? `<strong>Paused since ${fmtDate(T.paused_at)}.</strong> Your listing is out of the directory and
+           Theraglee Match Mode${billed ? ', and your membership is not charged while it is paused' : ''}.
+           Members you have already written to can still reply, you can write back, and your Theraglee
+           number keeps forwarding. Flip the switch off when you have room again and everything is back
+           the same moment${a.profile.founding_member ? ', at your locked-in founding rate' : ''}.`
+        : `Caseload full? Flip this on. Your listing comes down from the directory and Theraglee Match
+           Mode, and ${billed ? 'your membership is not charged while it is off'
+                              : 'you are not charged while it is off'}. Nothing else changes: your license
+           stays verified, your conversations stay open, your Theraglee number keeps forwarding${
+           a.profile.founding_member ? ', and your founding rate waits for you' : ''}. Flip it back whenever
+           you have room.`}</p>
+    </div>`;
+}
+
+async function flipFull(e){
+  const btn = e.currentTarget;
+  const action = isPaused() ? 'resume' : 'pause';
+  btn.disabled = true;
+  const out = await callStripeFn('listing-pause', { action });
+  btn.disabled = false;
+  if (out.error) return toast(out.message || 'Could not change that right now.', 'err');
+  T = { ...T, paused_at: out.paused_at, published: out.published };
+  liveListing = T.verification === 'verified' && T.published;
+  toast(action === 'pause' ? 'Paused. Your listing is down and your bill is paused with it.'
+                           : 'Welcome back. Your listing is live again.', 'ok');
+  membership();
+}
+
 /* ------------------------------------------------------- membership */
 async function membership(){
   render('<div class="skeleton" style="height:140px"></div>');
@@ -1493,6 +1573,7 @@ async function membership(){
         Everything it includes is listed below.</p>`}
     </div>
     ${foundingPerks}
+    ${fullSwitch()}
     ${paysStripe ? discountCodeBox() : ''}
 
     <h2 style="margin-top:34px">What your membership includes</h2>
@@ -1501,7 +1582,7 @@ async function membership(){
     <div class="grid g3">
       ${benefit('#home', 'Theraglee Match Mode',
         'Reach out to members who asked to be contacted, instead of waiting to be found. They stay pseudonymous until they reply.',
-        state(liveListing, 'Ready', 'Needs a live listing'), 'star')}
+        state(liveListing, 'Ready', isPaused() ? 'Paused' : 'Needs a live listing'), 'star')}
       ${benefit('#profile', 'A verified, searchable directory listing',
         'Specialties, insurances, languages, locations, fees and telehealth, found by zip and more.',
         state(verified, 'License verified', T?.verification === 'rejected' ? 'Not verified' : 'Verification pending'))}
@@ -1578,6 +1659,7 @@ async function membership(){
     </div>` : ''}`);
 
   document.getElementById('portal')?.addEventListener('click', e => openPortal(e.target));
+  document.getElementById('full')?.addEventListener('click', flipFull);
   wireDiscountCode();
   document.getElementById('sub-founding')?.addEventListener('click', e => startCheckout('therapist','founding',e.target));
   document.getElementById('sub')?.addEventListener('click', e => startCheckout('therapist','monthly',e.target));
