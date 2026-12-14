@@ -6,6 +6,11 @@ what is true today, and the page keeps that day's progress. **Two new
 checklists are added every day**, each on a different theme, so the library
 keeps growing without ever repeating itself.
 
+> **Paused on 2026-12-13.** The owner asked to stop adding new checklists for
+> now and may ask to resume later. The scheduled routine is switched off; no new
+> checklists are written until then. Everything below still applies to any
+> checklist written after it resumes.
+
 ## How access works
 
 | Piece | Where | How |
@@ -51,7 +56,9 @@ imported from the original Word documents and set to the day's date at
 
 A scheduled routine ("Theraglee daily checklists", created 2026-09-21) runs every
 day at 16:00 UTC (noon Eastern) and writes two new checklists on two themes the
-library does not have yet. It fires into the session that set it up, so it has
+library does not have yet. **It is paused as of 2026-12-13** — switched off in
+the owner's Routines list, with its instructions and run history kept, so turning
+it back on is the only step needed to resume. It fires into the session that set it up, so it has
 the Supabase connection and can put the day's rows in the database itself.
 
 **The database step is the one that reaches members.** `site/checklist.html` and
