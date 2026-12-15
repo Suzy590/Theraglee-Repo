@@ -87,6 +87,27 @@ The reel stands on its own, but TikTok can read the words aloud for free:
 - **End card with a QR code** to theraglee.com/for-therapists, so a therapist
   watching on a laptop can scan it.
 
+## Building the video file
+
+The reel is rendered from the repo, so a change to the words above can be
+rebuilt in a few minutes. `tools/therapist-reel/reel.html` draws the seven
+frames as a 1080x1920 page using the site's own stylesheet (so the mock
+dashboard pieces look like the real thing); `render.mjs` photographs it
+thirty times a second with Playwright and `sfx.py` synthesizes the small
+sounds (the receipt ticking, the match ding, the switch click), so the file
+carries no licensed audio. Music is added in TikTok from its own library.
+
+```bash
+python3 tools/therapist-reel/sfx.py reel-out/sfx.wav
+node tools/therapist-reel/render.mjs reel-out
+```
+
+`reel-out/theraglee-therapist-reel.mp4` is the video (30 seconds, H.264,
+AAC) and `reel-out/cover.png` the cover frame. The scene times live in both
+`reel.html` (`SCENES`) and `sfx.py` (`S`); change them together. Nothing in
+the page animates on its own: `window.seek(t)` lays out every element for
+second `t`, which is what makes each frame deterministic.
+
 ## Caption (paste under the video)
 
 > You pay $0 until the first client who fits your practice shows up on your
