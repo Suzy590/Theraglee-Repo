@@ -137,18 +137,19 @@ digits. The decisions live in `supabase/functions/_shared/twilio.ts`;
 `node tests/twilio-voice/check.mjs` guards them. `docs/phone-numbers.md` is
 the guide.
 
-## "I'm full" pauses a listing and its bill together
+## "I'm full" pauses Match Mode, not the listing or the bill
 
 A therapist flips **I'm full** on the practice dashboard's Membership tab.
 Only the `listing-pause` Edge Function writes `therapist_profiles.paused_at`
-(the guard trigger freezes it for the browser): it pauses Stripe collection
-(`pause_collection: void`, so the price and a founding rate survive), then
-stamps the column, and `published` is derived from it, so the listing leaves
-the directory and Match Mode at once. Never let the browser or a migration set
-`paused_at` on its own, and never make a pause change the subscription's
-price. Conversations already under way stay open and the phone number keeps
-forwarding. `node tests/billing-logic/check.mjs` guards the decisions;
-`docs/stripe.md` (*"I'm full"*) is the guide.
+(the guard trigger freezes it for the browser). While it is set, Theraglee
+Match Mode shows them nobody new (`member_discovery`, the outreach policy,
+`founding_first_matches()`), and the directory shows "Full · not accepting new
+clients" (`therapist_directory.not_accepting`). The listing stays published,
+conversations already under way stay open, the phone number keeps forwarding,
+and the membership keeps billing: never make the switch hide the listing or
+touch Stripe, and never let the browser or a migration set `paused_at` on its
+own. `node tests/billing-logic/check.mjs` guards the decision;
+`docs/listing-pause.md` is the guide.
 
 ## Checklists: the daily run is paused
 

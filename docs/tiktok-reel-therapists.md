@@ -1,10 +1,11 @@
 # TikTok reel: "Pay nothing until a client finds you" (for therapists)
 
-A 32-second vertical reel (9:16) aimed at licensed therapists and psychiatrists
-who are tired of paying a directory every month for a listing that just sits
-there. Filmed by one person on a phone, talking to camera, with big on-screen
-captions. Every claim below is true of the site today, including the "I'm full"
-switch, which was built for this reel.
+A vertical reel (9:16, about 25 seconds) aimed at licensed therapists and
+psychiatrists who are tired of paying a directory every month for a listing
+that just sits there. Nobody is on camera: it is big on-screen text over
+screen recordings of the practice dashboard, with a voice (TikTok's built-in
+text-to-speech, or a hired voice) or captions alone. Every claim below is true
+of the site today.
 
 ## Facts the reel rests on (do not change these in the edit)
 
@@ -16,63 +17,66 @@ switch, which was built for this reel.
   pseudonymous profile fits the therapist's listing. It is not a promise that
   the member books a session, so the reel never says "your first client" or
   "guaranteed booking". It says "first match".
-- The therapist is **emailed before the first charge**, a week ahead.
-- Cancel before the first match and you are never charged.
+- Cancel before the first match and you are never charged. Cancel any time
+  after, from the Membership tab.
 - Founding spots: the first 150 therapists whose memberships go live, or anyone
   who joins by December 31, 2026, whichever comes first. (Both numbers live on
   the admin screen; check them before filming.)
-- License is verified against the state board before a listing goes live.
 - Members come to you: Match Mode puts members who asked to be contacted on
   your dashboard, with a pseudonym, age range, topics and the first three
   digits of their zip. Never a name or an exact address.
-- A protected Theraglee phone number forwards to your real one and counts
-  every call.
-- No per-session fee, ever (Headway announced $9.99 per session in Oct 2026).
-- Member data is never sold, never used for ads, never used to train AI.
+- **I'm full**: one switch pauses Match Mode (no new members are shown) and
+  marks the directory listing "Full · not accepting new clients". The listing
+  stays up, conversations stay open, and the membership and its clinician
+  library carry on. Flip it back and the marker comes off.
 
 ## The reel, shot by shot
 
-Total length: about 32 seconds. Talk a little faster than feels natural.
-Captions on every line (most people watch muted).
+Seven frames, each about 3 to 4 seconds. The left column is the big text on
+screen. The right column is the voice (or the caption, if there is no voice).
+What is behind the text is in *italics*: screen recordings or simple motion
+graphics, never a face.
 
-| Time | What's on screen | You say (voiceover or to camera) | On-screen text |
-| --- | --- | --- | --- |
-| 0:00–0:03 | Close on you, phone held up, deadpan. Hard cut in, no intro. | "Therapists. How much have you paid Psychology Today for a listing nobody clicked?" | **$30/mo. Every month. Zero clients.** |
-| 0:03–0:07 | Quick cut. You, holding up a hand like "stop." | "What if a directory charged you nothing until a client actually found you?" | **$0 until your first match** |
-| 0:07–0:12 | Screen recording of the Theraglee practice dashboard, Match Mode cards sliding in (the pseudonym cards: "Quiet Harbor 27 · 25–34 · anxiety and sleep · video · 303xx"). | "Theraglee flips it. Members tell us they want a therapist. Ones who fit your practice show up on your dashboard. You message them. They decide." | **They come to you** |
-| 0:12–0:17 | Back to you. Hold up two fingers, then a 0. | "You pay nothing until the first one lands. Then twenty bucks a month. Locked in. Forever." | **Then $20/mo, locked in** |
-| 0:17–0:21 | Phone screen: the "Billing starts <date>" email, blurred details. | "And we email you a week before the first charge. Cancel before that, you paid nothing. Zero surprise charges." | **Heads up a week before. Cancel = $0** |
-| 0:21–0:26 | Fast cuts: a "License verified" badge, a phone ringing with a Theraglee number, a "No per-session fee" stamp. | "Every license is checked against the state board. You get a private phone number that forwards to yours. And no per-session fee. Ever. Looking at you, Headway." | **Verified · Private number · $0 per session** |
-| 0:26–0:30 | Screen recording: the "I'm full" switch on the Membership tab flipping on, the header badge turning to "Paused · not taking new clients." | "And when your caseload is full? Flip 'I'm full.' Your listing pauses, and so does your bill. Nobody else does that." | **Full? Pause the listing. Pause the bill.** |
-| 0:30–0:32 | You, pointing down. | "Founding spots are limited. Link in bio. Theraglee dot com slash for therapists." | **theraglee.com/for-therapists** |
+| On screen | Voice or caption |
+| --- | --- |
+| **$30/mo. Every month. Zero clients.** *A receipt-style counter ticking up: $30, $60, $90 … $360.* | Therapists. How much have you paid Psychology Today for a listing nobody clicked? |
+| **$0 until your first match** *The counter snaps back to $0.* | What if a directory charged you nothing until a client actually found you? |
+| **Pseudonymous profiles of people wanting therapy land in your inbox** *Screen recording: Match Mode cards sliding onto the practice dashboard, "Quiet Harbor 27 · 25–34 · anxiety and sleep · video · 303xx", with a soft notification ding.* | Members tell us they want a therapist. The ones who fit your practice land in your inbox, pseudonymous until they reply. You message them. They decide. |
+| **Then $20/mo, locked in** *The $0 becomes $20 with a small padlock.* | Then twenty bucks a month. Locked in. Forever. |
+| **Cancel anytime** *Screen recording: the Membership tab, the Cancel/Manage membership button.* | Cancel anytime. Before your first match, you have paid nothing. |
+| **Full? Pause new clients.** *Screen recording: the "I'm full" switch on the Membership tab flipping on, then the directory card showing "Full · not accepting new clients".* | When your caseload is full? Flip "I'm full." New matches pause, and your listing says so. Flip it back when you have room. |
+| **theraglee.com/for-therapists** *End card: the address, a QR code to the page, the Theraglee mark.* | Founding spots are limited. Link in bio. |
 
-## The thing no other directory pitches: "I'm full"
+## Without you on camera: what carries it
 
-**Pause your listing and your bill in one tap.** The biggest resentment
-therapists have about directories is paying while they are turning clients
-away. On Theraglee a therapist flips one switch on the Membership tab of the
-practice dashboard:
-
-- The listing leaves the directory and Theraglee Match Mode, so no new members
-  are shown to them and they are shown to no one new.
-- Stripe stops collecting (every bill is voided while paused). A founding
-  therapist keeps the locked-in $20 rate when they come back.
-- Conversations already under way stay open, and the Theraglee phone number
-  keeps forwarding.
-- Flip it back and the listing is live the same moment.
-
-Why it sells: it is a sentence anyone can repeat ("you only pay when you're
-taking clients"), it is honest, and it fits the founding promise exactly: you
-pay for a listing that is working, not for one that exists. `docs/stripe.md`
-(*"I'm full"*) describes the build.
+- **Screen recordings are the star.** Record the practice dashboard on a phone
+  in portrait with a test account so the Match Mode cards show pseudonyms
+  only, never a real member. Three clips: a card arriving, the Cancel button,
+  the "I'm full" switch flipping. Slow each to about 80 percent speed.
+- **Kinetic text.** One line per beat, white with a dark outline in the upper
+  third, the key words (**$0**, **$20**, **Full?**) in Theraglee's lime green.
+  Let each line land on a beat of the music.
+- **A voice.** TikTok's text-to-speech reads the right column well enough;
+  the "Jessie" voice is the usual pick for this tone. A hired voice from a
+  marketplace costs little and sounds better. Or run captions only over a
+  trending beat; most viewers watch muted anyway.
+- **Sound design.** A soft notification ding when the match card lands and a
+  click when the switch flips. Small sounds make screen recordings feel alive.
+- **The receipt counter** in frames 1 and 2 gives the hook a visual: the money
+  piling up, then snapping to $0.
+- **A hand, not a face.** If you want something human, a hand holding a phone
+  with the dashboard on it (your own hand, or stock) works without showing
+  anyone.
+- **End card with a QR code** to theraglee.com/for-therapists, so a therapist
+  watching on a laptop can scan it.
 
 ## Caption (paste under the video)
 
 > You pay $0 until the first client who fits your practice shows up on your
-> dashboard. Then $20/month, locked in for good. License-verified listings,
-> a private phone number, no per-session fees, and members who asked to be
-> contacted come to you. Founding spots are limited (first 150 or by Dec 31,
-> 2026). 🔗 theraglee.com/for-therapists
+> dashboard. Then $20/month, locked in for good. Pseudonymous profiles of
+> people who asked to be contacted land in your inbox. Cancel anytime. Full?
+> Flip "I'm full" and new matches pause while your listing says so. Founding
+> spots are limited (first 150 or by Dec 31, 2026). 🔗 theraglee.com/for-therapists
 
 ## Hashtags
 
@@ -80,30 +84,18 @@ pay for a listing that is working, not for one that exists. `docs/stripe.md`
 #privatepracticetips #therapistmarketing #lcsw #lmft #lpc #psychiatry
 #mentalhealthprofessionals #theraglee
 
-## Filming notes for one person and a phone
+## Editing notes
 
-- Film vertical, 9:16, at 1080x1920 or higher. Hold the phone at eye level,
-  face toward a window for light.
-- Record each line as its own clip. Cut the pause off the front and back of
-  every clip; that is what makes it feel fast.
-- Captions: TikTok's auto-captions are fine for the spoken words. Add the bold
-  on-screen text in the right column as a separate big text layer, white with
-  a dark outline, centered in the upper third so the caption bar doesn't cover
-  it.
-- Screen recordings: record the practice dashboard on a phone in portrait with
-  a test account, so the Match Mode cards show pseudonyms only. Never show a
-  real member's card. The "I'm full" switch is on the Membership tab; flip it
-  on camera and pan up to the badge.
-- Sound: a trending low-key beat under the voice, volume low. The talking is
-  the point.
-- Cover frame: shot 2, you with the "stop" hand, text "$0 until your first
-  match."
-- First three seconds decide everything. Do not open with "Hi, I'm..." or the
-  logo.
+- 1080x1920 or higher. Keep every frame under 4 seconds; the whole reel under
+  25 seconds.
+- Cover frame: frame 2, "$0 until your first match."
+- The first three seconds decide everything. No logo first, no intro.
+- Add the on-screen text as a separate layer so the auto-captions for the
+  voice can sit below it without overlapping.
 
 ## Three alternate openers to test
 
-Post the same video three times over three weeks with a different first clip
+Post the same video three times over three weeks with a different first frame
 and see which one gets the most sign-ups through the bio link:
 
 1. "I paid a therapist directory $360 last year. It sent me one email."

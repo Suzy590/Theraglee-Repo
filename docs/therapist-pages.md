@@ -54,10 +54,10 @@ printed fallback here so the two agree before the page's script runs.
   Mode off removes the member from the view at once. `match-mode-consent.md`
   is the source; change the pages in the same pull request as the code.
 - **"I'm full" copy must match the build.** The feature card and the
-  question on the listing page describe `docs/stripe.md` under *"I'm full"*:
-  the listing comes down and Stripe collection pauses together, conversations
-  already under way stay open, the phone number keeps forwarding, a founding
-  rate survives. Change the pages in the same pull request as the function.
+  question on the listing page describe `docs/listing-pause.md`: Match Mode
+  pauses, the directory shows "not accepting new clients", the listing and
+  the membership carry on, conversations already under way stay open. Change
+  the pages in the same pull request as the function.
 - **The comparison table is hand-maintained.** Re-verify every competitor
   figure quarterly and update both `<time class="cmp-last-verified">`
   elements. Never add a competitor without checking its current pricing.

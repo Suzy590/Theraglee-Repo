@@ -100,6 +100,7 @@ if (!t) {
                         : `<div class="photo">${initials}</div>`}
           <div style="flex:1;min-width:240px">
             <span class="badge provider">${esc(kind)}</span>
+            ${t.not_accepting ? `<span class="badge gray" style="margin-left:6px">Full · not accepting new clients</span>` : ''}
             <h1 style="margin-top:10px">${esc(t.first_name)} ${esc(t.last_name)}${t.credentials?`, ${esc(t.credentials)}`:''}</h1>
             <p class="verified" style="margin:10px 0 10px">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -110,6 +111,8 @@ if (!t) {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"/></svg>
               Founding Member · one of the first ${t.provider_type === 'psychiatrist' ? 'psychiatrists' : 'therapists'} on Theraglee</p>` : ''}
+            ${t.not_accepting ? `<p class="faint" style="margin:0 0 10px">This ${kind.toLowerCase()}'s caseload is
+              full right now. You can still write to them, and the marker comes off when they have room.</p>` : ''}
             <p class="faint" style="margin:0 0 14px">
               ${t.delivery==='telehealth'?'Telehealth':t.delivery==='both'?'In person &amp; telehealth':'In person'}
               ${(t.license_states||[]).length?' · Licensed in '+t.license_states.join(', '):''}</p>
