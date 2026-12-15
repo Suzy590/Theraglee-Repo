@@ -149,6 +149,14 @@ what a reader would see if the picture loaded, in one sentence, US English.
 Look at the saved JPEG before committing; if it misses, run the tool again
 with `--replace` and different words or `--pick`.
 
+Search all three sources. The daily run leaves `--sources` off so the tool
+uses its own default of StockSnap, rawpixel and Flickr. Flickr holds far more
+CC0 and Public Domain Mark photographs than the two curated sites, and with it
+excluded a day's five searches mostly come back with pictures other articles
+already use. It is uncurated, so more of its candidates are unusable; that is
+what looking at the saved JPEG before committing is for, and it is less work
+than searching a catalog that has run dry.
+
 Openverse allows an anonymous client 20 searches a minute and 200 a day; the
 tool paces itself and caches every response, so five articles a day are well
 within it.
