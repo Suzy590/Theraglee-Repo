@@ -333,7 +333,7 @@ export function subscriptionPatch(
 
 /* ------------------------------------------------- pausing a listing */
 
-/** "I'm full": the two things the listing-pause function does. */
+/** "I'm full": what the listing-pause function does. */
 export type PauseAction = "pause" | "resume";
 
 export const isPauseAction = (v: unknown): v is PauseAction => v === "pause" || v === "resume";
@@ -343,50 +343,28 @@ export interface PausePlan {
   unchanged: boolean;
   /** What `therapist_profiles.paused_at` becomes. */
   pausedAt: string | null;
-  /** The Stripe subscription update, or null when nothing is billed through Stripe. */
-  stripe: Record<string, unknown> | null;
-  /** The update that puts Stripe back if the database write fails afterwards. */
-  undo: Record<string, unknown> | null;
 }
 
-/** Stripe keeps the subscription (and its price, so a founding rate survives)
- *  but voids every invoice while collection is paused. */
-export const STRIPE_PAUSE = { pause_collection: { behavior: "void" } } as const;
-export const STRIPE_RESUME = { pause_collection: "" } as const;
-
 /**
- * Decides what pausing or resuming a listing means for this therapist.
+ * Decides what pausing or resuming a listing means.
  *
- * - Pausing stamps `paused_at` now; resuming clears it. The database derives
- *   `published` from it, so the listing leaves or rejoins the directory and
- *   Theraglee Match Mode on its own.
- * - A membership paid through a live Stripe subscription has its collection
- *   paused or resumed too: nothing is charged while the listing is down. A
- *   complimentary membership, or none, has no bill to pause.
- * - A founding therapist still in their free period is trialing, which is a
- *   live Stripe subscription: pausing collection then is harmless (nothing is
- *   due) and means a first match that arrives after the trial ends is not
- *   charged until they are back.
+ * - Pausing stamps `paused_at` now; resuming clears it. The database reads
+ *   it: Theraglee Match Mode shows the therapist nobody new and the directory
+ *   marks them "not accepting new clients".
+ * - Nothing else moves. The listing stays in the directory, the membership
+ *   keeps billing as before (the clinician library and the dashboard are
+ *   still theirs), and a founding rate is untouched.
  * - Asking for the state the listing is already in changes nothing, so a
  *   double click or a retry is safe.
  */
 export function listingPausePlan(
   action: PauseAction,
-  profile: { stripe_subscription_id?: string | null; subscription_status?: string | null },
   listing: { paused_at?: string | null },
   now: Date = new Date(),
 ): PausePlan {
   const paused = !!listing.paused_at;
-  if ((action === "pause") === paused) {
-    return { unchanged: true, pausedAt: listing.paused_at ?? null, stripe: null, undo: null };
-  }
-  const billed = hasLiveStripeSub(profile);
-  if (action === "pause") {
-    return { unchanged: false, pausedAt: now.toISOString(),
-             stripe: billed ? { ...STRIPE_PAUSE } : null, undo: billed ? { ...STRIPE_RESUME } : null };
-  }
-  return { unchanged: false, pausedAt: null,
-           stripe: billed ? { ...STRIPE_RESUME } : null, undo: billed ? { ...STRIPE_PAUSE } : null };
+  if ((action === "pause") === paused) return { unchanged: true, pausedAt: listing.paused_at ?? null };
+  return { unchanged: false, pausedAt: action === "pause" ? now.toISOString() : null };
 }
 
 /**
