@@ -6,7 +6,8 @@
 //   node tools/therapist-reel/render.mjs OUT
 //
 // OUT/theraglee-therapist-reel.mp4 is the video; OUT/cover.png is the frame
-// to use as the TikTok cover.
+// to use as the TikTok cover. The end card's QR code is qr.png beside this
+// file, supplied by the owner; replace the image to change it.
 import { createRequire } from 'node:module';
 // Playwright is preinstalled on the render machine; require() finds it where ESM import would not.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -21,18 +22,11 @@ const frames = resolve(out, 'frames');
 mkdirSync(frames, { recursive: true });
 const FPS = 30;
 
-// The QR code, drawn by Python's qrcode as an SVG path.
-const qr = execFileSync('python3', ['-I', '-c', `
-import qrcode, qrcode.image.svg, io
-img = qrcode.make("https://theraglee.com/for-therapists", image_factory=qrcode.image.svg.SvgPathImage, border=0, box_size=10)
-b = io.BytesIO(); img.save(b); print(b.getvalue().decode())
-`]).toString();
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(resolve(here, 'reel.html')).href);
 await page.evaluate(() => document.fonts.ready);
-await page.evaluate(svg => { document.getElementById('qr').innerHTML = svg; }, qr);
 await page.waitForTimeout(500);
 
 const duration = await page.evaluate(() => window.DURATION);
