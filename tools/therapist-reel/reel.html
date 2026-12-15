@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theraglee therapist reel (render source)</title>
+<!--
+  The therapist TikTok reel, drawn as a 1080x1920 page that render.mjs
+  photographs thirty times a second. Nothing here animates on its own:
+  window.seek(t) lays out every element for second t, so each frame is
+  deterministic. The words are the ones in docs/tiktok-reel-therapists.md;
+  change them there and here together. The mock dashboard pieces use the
+  site's own stylesheet so they look like the real thing.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../site/assets/styles.css">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+  body{position:relative;font-family:var(--sans)}
+  .scene{position:absolute;inset:0;padding:0 84px;display:flex;flex-direction:column;justify-content:center;gap:44px;opacity:0}
+  .scene.green{background:radial-gradient(120% 80% at 50% 0%,#1E8F21 0%,#0E5A10 70%);color:#fff}
+  .scene.green .em{color:var(--lime)}
+  .scene.light{background:var(--cream);color:var(--ink)}
+  .scene.light .em{color:var(--green)}
+  .head{font-family:var(--serif);font-weight:400;font-size:118px;line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
+  .head.sm{font-size:100px}
+  .sub{font-size:46px;line-height:1.32;font-weight:300;margin:0;max-width:900px}
+  .scene.green .sub{color:rgba(255,255,255,.88)}
+  .scene.light .sub{color:var(--ink-2)}
+  .line{display:block;will-change:transform,opacity}
+  /* Scene 1: the receipt. */
+  .receipt{align-self:center;width:640px;background:#fff;color:var(--ink);border-radius:18px;padding:34px 40px 30px;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.55);transform:rotate(-2deg);font-size:30px;font-weight:400;position:relative}
+  .receipt .rhead{display:flex;justify-content:space-between;color:var(--muted);font-size:24px;letter-spacing:.08em;text-transform:uppercase;padding-bottom:14px;border-bottom:2px dashed var(--hair);margin-bottom:10px}
+  .receipt .row2{display:flex;justify-content:space-between;height:44px;align-items:center;opacity:0}
+  .receipt .tot{display:flex;justify-content:space-between;border-top:2px dashed var(--hair);margin-top:12px;padding-top:16px;font-size:40px;font-weight:600}
+  .receipt .tot b{color:#B23A3A;font-weight:600;font-variant-numeric:tabular-nums}
+  .stamp{position:absolute;right:-30px;top:-30px;transform:rotate(12deg);border:6px solid #B23A3A;color:#B23A3A;border-radius:14px;
+    padding:6px 18px;font-weight:600;font-size:34px;letter-spacing:.08em;opacity:0}
+  /* Scene 2 and 4: the big figure. */
+  .big{font-family:var(--serif);font-size:300px;line-height:1;margin:0;text-align:center;letter-spacing:-.03em;color:var(--lime);position:relative;align-self:center}
+  .big .was{position:absolute;left:50%;bottom:-96px;transform:translateX(-50%);font-family:var(--sans);font-weight:300;font-size:64px;letter-spacing:0;color:rgba(255,255,255,.6);text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#FF8A80;white-space:nowrap}
+  .big .lock{position:absolute;right:-150px;top:60px;width:150px;height:170px}
+  .big .mo{font-family:var(--sans);font-size:60px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:0}
+  /* Mock UI pieces, drawn with the site's classes and zoomed so they read on a phone. */
+  .mock{zoom:1.95;align-self:stretch}
+  .toast{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:.9rem;box-shadow:var(--shadow-2)}
+  .toast .dot{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(141,198,29,.3);flex:0 0 auto}
+  .mm-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;font-size:.9rem}
+  .mm-facts dt{color:var(--muted)}.mm-facts dd{margin:0;color:var(--ink-2)}
+  .full-row{display:flex;align-items:center;gap:16px;margin-top:10px}
+  .full-label{font-weight:500;font-size:1.05rem}
+  .full-switch{position:relative;width:72px;height:36px;border-radius:100px;border:2px solid var(--hair);background:var(--sand);padding:0}
+  .full-switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .full-switch .on-bg{position:absolute;inset:-2px;border-radius:100px;background:var(--lime);opacity:0}
+  .full-state{font-weight:600;color:var(--faint);min-width:40px}
+  .tcard{display:flex;gap:16px;background:var(--paper);border:1px solid var(--hair);border-radius:var(--r);padding:20px}
+  .avatar{flex:0 0 74px;height:74px;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--green-deep);font-size:1.3rem}
+  .tcard h3{margin:0 0 2px;font-size:1.08rem}
+  .cursor{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(24,124,26,.25);border:3px solid var(--green);opacity:0}
+  /* Scene 7. */
+  .end{align-items:center;text-align:center}
+  .end .url{font-family:var(--sans);font-weight:500;font-size:72px;line-height:1.15;letter-spacing:-.02em;margin:0;color:var(--ink)}
+  .end .url b{color:var(--green);font-weight:500}
+  .qr{width:380px;height:380px;background:#fff;border-radius:28px;padding:26px;box-shadow:var(--shadow-2);box-sizing:border-box}
+  .qr svg{width:100%;height:100%;display:block}
+  .logo{height:150px}
+</style>
+</head>
+<body>
+
+<section class="scene green" id="s1">
+  <h1 class="head"><span class="line">$30/mo.</span><span class="line">Every month.</span><span class="line em">Zero clients.</span></h1>
+  <div class="receipt" id="receipt">
+    <div class="rhead"><span>Directory listing</span><span>2026</span></div>
+    <div class="rows"></div>
+    <div class="tot"><span>Paid so far</span><b id="total">$0</b></div>
+    <div class="stamp" id="stamp">0 CLIENTS</div>
+  </div>
+  <p class="sub line">How much have you paid a directory for a listing nobody clicked?</p>
+</section>
+
+<section class="scene green" id="s2">
+  <h1 class="head"><span class="line"><span class="em">$0</span> until your</span><span class="line">first match</span></h1>
+  <p class="big" id="zero" style="margin-bottom:90px">$0<span class="was">was $360 a year</span></p>
+  <p class="sub line">Theraglee charges you nothing until a member who fits your practice shows up on your dashboard.</p>
+</section>
+
+<section class="scene light" id="s3">
+  <h1 class="head sm"><span class="line">Pseudonymous profiles</span><span class="line">of people wanting therapy</span><span class="line em">land in your inbox</span></h1>
+  <div class="mock" style="display:flex;flex-direction:column;gap:12px">
+    <div class="toast line" id="toast"><span class="dot"></span><span><strong>New on your dashboard</strong> · Quiet Harbor 27 switched on Theraglee Match Mode</span></div>
+    <div class="card line" id="mcard">
+      <div class="spread"><strong>Quiet Harbor 27</strong><span class="badge">Theraglee Match Mode</span></div>
+      <dl class="mm-facts">
+        <dt>Wants</dt><dd>A therapist</dd>
+        <dt>Age range</dt><dd>25 to 34</dd>
+        <dt>Sessions</dt><dd>Video</dd>
+        <dt>Area</dt><dd>The 303xx area</dd>
+      </dl>
+      <div class="chips" style="margin:12px 0"><span class="badge">Anxiety</span><span class="badge">Sleep</span><span class="badge live">Takes your insurance</span></div>
+      <button class="btn sm"><strong>Theraglee Match Mode</strong></button>
+    </div>
+  </div>
+  <p class="sub line">Members who asked to be contacted. Pseudonymous until they reply. You message them. They decide.</p>
+</section>
+
+<section class="scene green" id="s4">
+  <h1 class="head"><span class="line">Then <span class="em">$20/mo</span>,</span><span class="line">locked in</span></h1>
+  <p class="big" id="twenty"><span id="twenty-num">$20</span><span class="mo">/mo</span>
+    <svg class="lock" id="lock" viewBox="0 0 150 170" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round">
+      <path id="shackle" d="M40 80 V50 a35 35 0 0 1 70 0 V80"/>
+      <rect x="20" y="80" width="110" height="80" rx="14" fill="#fff" stroke="none"/>
+      <circle cx="75" cy="118" r="9" fill="#0E5A10"/>
+    </svg></p>
+  <p class="sub line">Your rate never goes up. Everyone who joins later pays $29.</p>
+</section>
+
+<section class="scene light" id="s5">
+  <h1 class="head"><span class="line">Cancel <span class="em">anytime</span></span></h1>
+  <div class="mock line" id="memb" style="position:relative">
+    <div class="card">
+      <span class="kicker">Membership</span>
+      <div class="spread" style="margin-top:6px">
+        <div><strong>Status</strong><br><span class="muted">Founding member · free until your first match</span></div>
+        <div><strong>First charge</strong><br><span class="muted">After your first member match</span></div>
+      </div>
+      <div class="row" style="margin-top:14px;position:relative"><button class="btn ghost" id="portal">Cancel/Manage membership</button>
+        <span class="cursor" id="cur"></span></div>
+    </div>
+  </div>
+  <p class="sub line">Before your first match, you have paid nothing.</p>
+</section>
+
+<section class="scene light" id="s6">
+  <h1 class="head"><span class="line">Full?</span><span class="line em">Pause new clients.</span></h1>
+  <div class="mock" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card line" id="fullcard">
+      <span class="kicker">Taking new clients?</span>
+      <div class="full-row"><span class="full-label">I'm full</span>
+        <div class="full-switch" id="sw"><span class="on-bg" id="swbg"></span><i id="knob"></i></div>
+        <b class="full-state" id="swstate">OFF</b></div>
+      <p class="muted" style="margin:10px 0 0;font-size:.9rem">Pauses Theraglee Match Mode. Your listing stays up; your membership and library continue.</p>
+    </div>
+    <div class="tcard line" id="dcard">
+      <div class="avatar">JR</div>
+      <div style="flex:1;min-width:0">
+        <h3>Jordan Rivera, LCSW</h3>
+        <p class="faint" style="margin:0 0 6px"><span class="badge provider">Therapist</span> Denver, CO · Telehealth</p>
+        <div class="chips"><span class="badge gray line" id="pill">Full · not accepting new clients</span><span class="badge gray">Anxiety</span><span class="badge gray">Burnout</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="sub line">Flip "I'm full." New matches pause and your listing says so. Flip it back when you have room.</p>
+</section>
+
+<section class="scene light end" id="s7">
+  <img class="logo line" src="../../site/assets/logo.png" alt="Theraglee">
+  <p class="url line">theraglee.com<br><b>/for-therapists</b></p>
+  <div class="qr line" id="qr"></div>
+  <p class="sub line" style="text-align:center">Founding spots: the first 150 therapists, or anyone who joins by Dec 31, 2026. Link in bio.</p>
+</section>
+
+<script>
+  // Scene starts in seconds; keep in step with S in sfx.py.
+  const SCENES = [0, 4.3, 8.0, 13.5, 17.2, 20.5, 26.0];
+  const END = 30.0;
+  const XFADE = 0.45;
+  window.DURATION = END;
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const out3 = p => 1 - Math.pow(1 - p, 3);
+  const back = p => { const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+  // progress 0..1 of a segment starting at `start` lasting `dur`, eased.
+  const seg = (t, start, dur, ease = out3) => ease(clamp((t - start) / dur, 0, 1));
+  const rise = (el, p, dy = 48) => { el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; };
+  const slideX = (el, p, dx = 160) => { el.style.opacity = p; el.style.transform = `translateX(${(1 - p) * dx}px)`; };
+  const pop = (el, p) => { el.style.opacity = clamp(p * 2, 0, 1); el.style.transform = `scale(${0.6 + 0.4 * back(p)})`; };
+
+  // Build the receipt rows once.
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const rows = document.querySelector('#receipt .rows');
+  months.forEach(m => { const r = document.createElement('div'); r.className = 'row2';
+    r.innerHTML = `<span>${m} · listing</span><span>$30</span>`; rows.appendChild(r); });
+  const rowEls = [...rows.children];
+
+  // Stagger the text lines of a scene: each .line rises in, one after another.
+  function lines(scene, t, start = 0.1, gap = 0.18, dur = 0.7) {
+    scene.querySelectorAll('.line').forEach((el, i) => rise(el, seg(t, start + i * gap, dur)));
+  }
+
+  const sc = i => document.getElementById('s' + (i + 1));
+
+  window.seek = function (t) {
+    // Which scene, and the crossfade at its edges.
+    for (let i = 0; i < SCENES.length; i++) {
+      const s = SCENES[i], e = i + 1 < SCENES.length ? SCENES[i + 1] : END;
+      const el = sc(i);
+      const vis = t >= s - XFADE && t < e;
+      el.style.opacity = vis ? (t < s ? 0 : t > e - XFADE ? seg(t, e - XFADE, XFADE) * -1 + 1 : 1) : 0;
+      el.style.zIndex = vis ? 2 : 0;
+      if (!vis) continue;
+      const l = Math.max(0, t - s); // local time
+      switch (i) {
+        case 0: {
+          // Headline lines, then the receipt ticks up a month every 0.2 s, then the small line.
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.22, 0.7)));
+          rise(document.getElementById('receipt'), seg(l, 0.3, 0.6), 60);
+          let paid = 0;
+          rowEls.forEach((r, k) => { const p = seg(l, 0.5 + k * 0.2, 0.15); r.style.opacity = p; if (p >= 1) paid += 30; });
+          document.getElementById('total').textContent = '$' + paid;
+          const sp = seg(l, 3.0, 0.35, back); const st = document.getElementById('stamp');
+          st.style.opacity = clamp(sp * 3, 0, 1); st.style.transform = `rotate(12deg) scale(${0.5 + 0.5 * sp})`;
+          rise(el.querySelector('.sub'), seg(l, 1.4, 0.7));
+          break;
+        }
+        case 1: {
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.22, 0.7)));
+          const z = document.getElementById('zero'); const p = seg(l, 0.3, 0.5, back);
+          z.style.opacity = clamp(p * 2, 0, 1); z.style.transform = `scale(${0.4 + 0.6 * p})`;
+          z.querySelector('.was').style.opacity = seg(l, 0.0, 0.3) * (1 - seg(l, 2.9, 0.5));
+          rise(el.querySelector('.sub'), seg(l, 1.2, 0.7));
+          break;
+        }
+        case 2: {
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.2, 0.7)));
+          rise(document.getElementById('toast'), seg(l, 0.75, 0.5), -40);
+          slideX(document.getElementById('mcard'), seg(l, 1.0, 0.7));
+          rise(el.querySelector('.sub'), seg(l, 2.2, 0.7));
+          break;
+        }
+        case 3: {
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.22, 0.7)));
+          const b = document.getElementById('twenty'); const p = seg(l, 0.3, 0.5, back);
+          b.style.opacity = clamp(p * 2, 0, 1); b.style.transform = `scale(${0.4 + 0.6 * p})`;
+          // The shackle drops shut at 1.25 s.
+          const sh = seg(l, 0.9, 0.35); document.getElementById('shackle').style.transform = `translateY(${(1 - sh) * -34}px)`;
+          const lk = document.getElementById('lock'); lk.style.opacity = seg(l, 0.6, 0.3);
+          const bump = l > 1.25 && l < 1.45 ? 1 + 0.06 * Math.sin((l - 1.25) / 0.2 * Math.PI) : 1;
+          lk.style.transform = `scale(${bump})`;
+          rise(el.querySelector('.sub'), seg(l, 1.3, 0.7));
+          break;
+        }
+        case 4: {
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.22, 0.7)));
+          rise(document.getElementById('memb'), seg(l, 0.5, 0.7));
+          // A pointer ring settles on the button and clicks at 1.6 s.
+          const cur = document.getElementById('cur'); const btn = document.getElementById('portal');
+          const cp = seg(l, 1.0, 0.6); cur.style.opacity = cp * (1 - seg(l, 2.4, 0.4));
+          cur.style.left = (btn.offsetLeft + btn.offsetWidth - 60 + (1 - cp) * 90) + 'px';
+          cur.style.top = (btn.offsetTop + btn.offsetHeight / 2 - 22 + (1 - cp) * 60) + 'px';
+          const press = l > 1.6 && l < 1.8 ? 1 - 0.25 * Math.sin((l - 1.6) / 0.2 * Math.PI) : 1;
+          cur.style.transform = `scale(${press})`; btn.style.transform = `scale(${1 - (1 - press) * 0.15})`;
+          btn.style.background = l > 1.6 ? 'var(--soft)' : '';
+          rise(el.querySelector('.sub'), seg(l, 1.2, 0.7));
+          break;
+        }
+        case 5: {
+          const h = el.querySelectorAll('.head .line'); h.forEach((x, k) => rise(x, seg(l, 0.05 + k * 0.22, 0.7)));
+          rise(document.getElementById('fullcard'), seg(l, 0.5, 0.6));
+          // The switch flips at 1.5 s.
+          const f = seg(l, 1.5, 0.3);
+          document.getElementById('knob').style.transform = `translateX(${36 * f}px)`;
+          document.getElementById('swbg').style.opacity = f;
+          const st = document.getElementById('swstate'); st.textContent = f > 0.5 ? 'ON' : 'OFF'; st.style.color = f > 0.5 ? 'var(--green)' : 'var(--faint)';
+          // Then the directory card lands and the pill pops on.
+          rise(document.getElementById('dcard'), seg(l, 2.7, 0.7), 70);
+          pop(document.getElementById('pill'), seg(l, 3.1, 0.45));
+          rise(el.querySelector('.sub'), seg(l, 2.0, 0.7));
+          break;
+        }
+        case 6: {
+          lines(el, l, 0.15, 0.22, 0.8);
+          break;
+        }
+      }
+    }
+  };
+  window.seek(0);
+</script>
+</body>
+</html>
