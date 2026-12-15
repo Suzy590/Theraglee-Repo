@@ -43,8 +43,8 @@ never a face.
 | **$30/mo. Every month. Zero clients.** | How much have you paid a directory for a listing nobody clicked? | *A receipt-style counter ticking up: $30, $60, $90 … $360.* |
 | **$0 until your first match** | Theraglee charges you nothing until a member who fits your practice shows up on your dashboard. | *The counter snaps back to $0. This is the cover frame.* |
 | **Pseudonymous profiles of people wanting therapy land in your inbox** | Members who asked to be contacted. Pseudonymous until they reply. You message them. They decide. | *Screen recording: Match Mode cards sliding onto the dashboard, "Quiet Harbor 27 · 25–34 · anxiety and sleep · video · 303xx", with a soft notification ding.* |
-| **Then $20/mo, locked in** | Your rate never goes up. Everyone who joins later pays $29. | *The $0 becomes $20 with a small padlock.* |
-| **Cancel anytime** | Before your first match, you have paid nothing. | *Screen recording: the Membership tab and its Manage membership button.* |
+| **Then $20/mo, locked in** | Locked in price for founding members. | *The $0 becomes $20 with a small padlock.* |
+| **Cancel anytime** | Right from your dashboard. No questions asked. | *Screen recording: the Membership tab and its Manage membership button.* |
 | **Full? Pause new clients.** | Flip "I'm full." New matches pause and your listing says so. Flip it back when you have room. | *Screen recording: the switch flipping on, then the directory card showing "Full · not accepting new clients".* |
 | **theraglee.com/for-therapists** | Founding spots: the first 150 therapists, or anyone who joins by Dec 31, 2026. Link in bio. | *End card: the address, a QR code to the page, the Theraglee mark.* |
 
@@ -103,7 +103,9 @@ node tools/therapist-reel/render.mjs reel-out
 ```
 
 `reel-out/theraglee-therapist-reel.mp4` is the video (30 seconds, H.264,
-AAC) and `reel-out/cover.png` the cover frame. The scene times live in both
+AAC) and `reel-out/cover.png` the cover frame. The QR code on the end card
+is `tools/therapist-reel/qr.png`, supplied by the owner; swap the image to
+change it. The scene times live in both
 `reel.html` (`SCENES`) and `sfx.py` (`S`); change them together. Nothing in
 the page animates on its own: `window.seek(t)` lays out every element for
 second `t`, which is what makes each frame deterministic.
