@@ -1,11 +1,11 @@
 # TikTok reel: "Pay nothing until a client finds you" (for therapists)
 
-A vertical reel (9:16, about 25 seconds) aimed at licensed therapists and
+A vertical reel (9:16, about 28 seconds) aimed at licensed therapists and
 psychiatrists who are tired of paying a directory every month for a listing
-that just sits there. Nobody is on camera: it is big on-screen text over
-screen recordings of the practice dashboard, with a voice (TikTok's built-in
-text-to-speech, or a hired voice) or captions alone. Every claim below is true
-of the site today.
+that just sits there. Nobody is on camera and nobody speaks: every message is
+carried by the words on screen, over screen recordings of the practice
+dashboard and simple motion graphics, with a music track underneath. Every
+claim below is true of the site today.
 
 ## Facts the reel rests on (do not change these in the edit)
 
@@ -30,38 +30,55 @@ of the site today.
   stays up, conversations stay open, and the membership and its clinician
   library carry on. Flip it back and the marker comes off.
 
-## The reel, shot by shot
+## The reel, frame by frame
 
-Seven frames, each about 3 to 4 seconds. The left column is the big text on
-screen. The right column is the voice (or the caption, if there is no voice).
-What is behind the text is in *italics*: screen recordings or simple motion
-graphics, never a face.
+Seven frames, each about 4 seconds. Every frame has a **headline** (large,
+serif) and one or two **small lines** under it (smaller, sans) that finish
+the thought, so the reel reads on its own with the sound off. What plays
+behind the text is in *italics*: screen recordings or simple motion graphics,
+never a face.
 
-| On screen | Voice or caption |
-| --- | --- |
-| **$30/mo. Every month. Zero clients.** *A receipt-style counter ticking up: $30, $60, $90 … $360.* | Therapists. How much have you paid Psychology Today for a listing nobody clicked? |
-| **$0 until your first match** *The counter snaps back to $0.* | What if a directory charged you nothing until a client actually found you? |
-| **Pseudonymous profiles of people wanting therapy land in your inbox** *Screen recording: Match Mode cards sliding onto the practice dashboard, "Quiet Harbor 27 · 25–34 · anxiety and sleep · video · 303xx", with a soft notification ding.* | Members tell us they want a therapist. The ones who fit your practice land in your inbox, pseudonymous until they reply. You message them. They decide. |
-| **Then $20/mo, locked in** *The $0 becomes $20 with a small padlock.* | Then twenty bucks a month. Locked in. Forever. |
-| **Cancel anytime** *Screen recording: the Membership tab, the Cancel/Manage membership button.* | Cancel anytime. Before your first match, you have paid nothing. |
-| **Full? Pause new clients.** *Screen recording: the "I'm full" switch on the Membership tab flipping on, then the directory card showing "Full · not accepting new clients".* | When your caseload is full? Flip "I'm full." New matches pause, and your listing says so. Flip it back when you have room. |
-| **theraglee.com/for-therapists** *End card: the address, a QR code to the page, the Theraglee mark.* | Founding spots are limited. Link in bio. |
+| Headline | Small lines under it | Behind the text |
+| --- | --- | --- |
+| **$30/mo. Every month. Zero clients.** | How much have you paid a directory for a listing nobody clicked? | *A receipt-style counter ticking up: $30, $60, $90 … $360.* |
+| **$0 until your first match** | Theraglee charges you nothing until a member who fits your practice shows up on your dashboard. | *The counter snaps back to $0. This is the cover frame.* |
+| **Pseudonymous profiles of people wanting therapy land in your inbox** | Members who asked to be contacted. Pseudonymous until they reply. You message them. They decide. | *Screen recording: Match Mode cards sliding onto the dashboard, "Quiet Harbor 27 · 25–34 · anxiety and sleep · video · 303xx", with a soft notification ding.* |
+| **Then $20/mo, locked in** | Your rate never goes up. Everyone who joins later pays $29. | *The $0 becomes $20 with a small padlock.* |
+| **Cancel anytime** | Before your first match, you have paid nothing. | *Screen recording: the Membership tab and its Manage membership button.* |
+| **Full? Pause new clients.** | Flip "I'm full." New matches pause and your listing says so. Flip it back when you have room. | *Screen recording: the switch flipping on, then the directory card showing "Full · not accepting new clients".* |
+| **theraglee.com/for-therapists** | Founding spots: the first 150 therapists, or anyone who joins by Dec 31, 2026. Link in bio. | *End card: the address, a QR code to the page, the Theraglee mark.* |
+
+Reading time is what sets the pace. A headline plus one small line is about
+20 words, which takes a viewer 3 to 4 seconds. Hold frame 3 and frame 6 a
+beat longer than the rest; they carry the most words.
+
+## If you do want a voice, without recording one
+
+The reel stands on its own, but TikTok can read the words aloud for free:
+
+- In the TikTok editor, tap a text box, then **Text-to-speech**, and pick a
+  voice ("Jessie" suits this tone). It reads exactly what the box says, so the
+  headline and small lines become the voiceover with nothing recorded.
+- CapCut (TikTok's free editor) does the same under **Text → Text to speech**,
+  with more voices, and exports straight to TikTok.
+- Either way, keep the on-screen text. Most viewers watch with the sound off,
+  and the text is what they read.
 
 ## Without you on camera: what carries it
 
 - **Screen recordings are the star.** Record the practice dashboard on a phone
   in portrait with a test account so the Match Mode cards show pseudonyms
-  only, never a real member. Three clips: a card arriving, the Cancel button,
+  only, never a real member. Three clips: a card arriving, the Membership tab,
   the "I'm full" switch flipping. Slow each to about 80 percent speed.
-- **Kinetic text.** One line per beat, white with a dark outline in the upper
-  third, the key words (**$0**, **$20**, **Full?**) in Theraglee's lime green.
-  Let each line land on a beat of the music.
-- **A voice.** TikTok's text-to-speech reads the right column well enough;
-  the "Jessie" voice is the usual pick for this tone. A hired voice from a
-  marketplace costs little and sounds better. Or run captions only over a
-  trending beat; most viewers watch muted anyway.
-- **Sound design.** A soft notification ding when the match card lands and a
-  click when the switch flips. Small sounds make screen recordings feel alive.
+- **Kinetic text.** Headline in the upper third, white with a dark outline;
+  small lines just under it in a lighter weight. The key words (**$0**,
+  **$20**, **Full?**) in Theraglee's lime green. Let each headline land on a
+  beat of the music.
+- **Music, not silence.** A calm, steady track from TikTok's commercial
+  library (search "lo-fi" or "minimal piano"). A trending sound helps reach,
+  but check it is cleared for business accounts.
+- **Small sounds.** A soft notification ding when the match card lands, a
+  click when the switch flips. They make screen recordings feel alive.
 - **The receipt counter** in frames 1 and 2 gives the hook a visual: the money
   piling up, then snapping to $0.
 - **A hand, not a face.** If you want something human, a hand holding a phone
@@ -86,12 +103,14 @@ graphics, never a face.
 
 ## Editing notes
 
-- 1080x1920 or higher. Keep every frame under 4 seconds; the whole reel under
-  25 seconds.
+- 1080x1920 or higher. About 4 seconds a frame; the whole reel under 30
+  seconds.
 - Cover frame: frame 2, "$0 until your first match."
 - The first three seconds decide everything. No logo first, no intro.
-- Add the on-screen text as a separate layer so the auto-captions for the
-  voice can sit below it without overlapping.
+- Keep all text inside the middle 80 percent of the screen so TikTok's own
+  buttons and caption never cover it.
+- Put the headline and the small lines on separate text layers so each can
+  land a beat apart.
 
 ## Three alternate openers to test
 
