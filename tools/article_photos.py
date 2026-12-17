@@ -34,6 +34,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -75,8 +76,51 @@ def save(rows: list[dict]) -> None:
     DATA.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def _token() -> str | None:
+    """
+    A bearer token for the registered Openverse application, or None.
+
+    Anonymous callers share a small daily search allowance with everybody else
+    on the same network, which runs out. Point OPENVERSE_CREDENTIALS at a JSON
+    file holding the application's ``client_id`` and ``client_secret`` and the
+    tool authenticates instead, which raises the allowance to 10000 searches a
+    day and counts them against the application rather than the network. The
+    file holds a secret, so it lives outside this repository. Without it the
+    tool works exactly as before, anonymously.
+    """
+    path = os.environ.get("OPENVERSE_CREDENTIALS")
+    if not path or not Path(path).is_file():
+        return None
+    store = Path(path).with_name("openverse-token.json")
+    if store.is_file():
+        kept = json.loads(store.read_text(encoding="utf-8"))
+        if kept.get("expires_at", 0) > time.time() + 300:
+            return kept["access_token"]
+    creds = json.loads(Path(path).read_text(encoding="utf-8"))
+    body = urllib.parse.urlencode({"client_id": creds["client_id"],
+                                   "client_secret": creds["client_secret"],
+                                   "grant_type": "client_credentials"}).encode()
+    req = urllib.request.Request(API.replace("/images/", "/auth_tokens/token/"), data=body,
+                                 headers={"Content-Type": "application/x-www-form-urlencoded",
+                                          "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        got = json.loads(r.read())
+    got["expires_at"] = time.time() + int(got.get("expires_in", 0))
+    store.write_text(json.dumps(got), encoding="utf-8")
+    store.chmod(0o600)
+    return got["access_token"]
+
+
 def fetch(url: str, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    headers = {"User-Agent": UA, "Accept": "*/*"}
+    try:
+        token = _token()
+    except Exception as exc:                      # fall back to anonymous
+        print(f"  (openverse: no token, continuing anonymously: {exc})")
+        token = None
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 

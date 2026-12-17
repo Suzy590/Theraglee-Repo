@@ -157,9 +157,38 @@ already use. It is uncurated, so more of its candidates are unusable; that is
 what looking at the saved JPEG before committing is for, and it is less work
 than searching a catalog that has run dry.
 
-Openverse allows an anonymous client 20 searches a minute and 200 a day; the
-tool paces itself and caches every response, so five articles a day are well
-within it.
+### The Openverse API key
+
+An anonymous client shares a small daily search allowance with every other
+caller on the same network, and the daily run kept exhausting it: on
+2026-12-17 the service answered every search with "expected available in
+81878 seconds" and that day published nothing. Theraglee is now registered as
+an Openverse application ("Theraglee article photos", registered against
+`hello@theraglee.com`), which raises the allowance to 10000 searches a day and
+100 a minute, counted against the application rather than the network.
+
+The application's `client_id` and `client_secret` are a secret and never live
+in this repository. Keep them in a JSON file outside it, holding just those two
+keys, and point `OPENVERSE_CREDENTIALS` at that file:
+
+```bash
+OPENVERSE_CREDENTIALS=/path/to/openverse.json python3 tools/article_photos.py <slug> "<words>" "<alt>"
+```
+
+`tools/article_photos.py` then exchanges them for a bearer token, caches it
+beside the file until it expires, and sends it with every search. Without the
+variable the tool runs anonymously exactly as it did before, so a missing file
+slows a run down but never breaks it.
+
+If the credentials are ever lost, register again at
+`POST https://api.openverse.org/v1/auth_tokens/register/` with a `name`, a
+`description` and an `email`; the application name has to be unique, and the
+secret is shown once and cannot be retrieved later.
+
+Retry sparingly. A refused search costs an allowance slot just as a successful
+one does, so hammering a throttled service digs the hole deeper: a few tries
+per search phrase, and stop the run when the service says the wait is longer
+than a few minutes.
 
 ## Writing an article
 
