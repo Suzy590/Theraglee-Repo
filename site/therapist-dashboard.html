@@ -264,7 +264,7 @@ const paysStripe = ['active','trialing'].includes(a.profile.subscription_status)
 const paid = paysStripe || comped;
 const liveListing = T?.verification === 'verified' && T?.published;
 // "I'm full": Theraglee Match Mode is off and the directory says "not accepting
-// new clients"; the listing and the membership carry on (Membership tab).
+// new clients"; the listing and the membership carry on (the switch is on the Home tab).
 const isPaused = () => !!T?.paused_at;
 
 // A new therapist's order of business: membership first, then the profile.
@@ -613,12 +613,9 @@ async function home(){
   render(`
     <h2>Members who have toggled <span style="color:var(--green)">ON</span> <strong>Theraglee Match Mode</strong></h2>
     ${foundingNote}
-    ${isPaused() ? `<div class="notice warn"><strong>Theraglee Match Mode is paused.</strong> You
-      flipped "I'm full", so no new members are shown to you, and your directory listing says you
-      are not accepting new clients. Members you have already written to can still reply here, and
-      you can write back. <a href="#membership">Take new clients again</a>.</div>`
-    : !liveListing ? `<div class="notice warn">Your listing has to be live before you can
-      reach out.</div>` : ''}
+    ${fullSwitch()}
+    ${isPaused() ? '' : !liveListing ? `<div class="notice warn" style="margin-top:16px">Your listing has
+      to be live before you can reach out.</div>` : ''}
 
     ${convos.length ? `
       <h3 style="margin-top:28px">Replies from members</h3>
@@ -745,6 +742,7 @@ async function home(){
     `A reply to ${esc(b.dataset.name)}. It lands in their Theraglee inbox.`,
     'Thanks for writing back — here is how to book a first session…'));
   document.getElementById('ins-only')?.addEventListener('change', (e) => { insOnly = e.target.checked; home(); });
+  document.getElementById('full')?.addEventListener('click', flipFull);
   document.querySelectorAll('[data-readall]').forEach(b => b.onclick = async () => {
     await sb.from('outreach_replies').update({ read_at: new Date().toISOString() })
       .eq('therapist_id', T.id).eq('member_id', b.dataset.readall).is('read_at', null);
@@ -1388,7 +1386,8 @@ async function runVerification(e){
 
 
 /* ---------------------------------------------------- "I'm full" */
-// The switch on the Membership tab. On, Theraglee Match Mode is paused (no new
+// The switch at the top of the Home tab, beside the members it pauses (moved
+// there from the Membership tab on 2026-12-20). On, Theraglee Match Mode is paused (no new
 // members are shown, nobody new can be written to) and the directory listing
 // says "not accepting new clients". The listing stays up, the membership and
 // its library carry on, and the bill is unchanged. The listing-pause function
@@ -1434,7 +1433,7 @@ async function flipFull(e){
   T = { ...T, paused_at: out.paused_at, published: out.published };
   toast(action === 'pause' ? 'Marked full. Match Mode is paused and your listing says so.'
                            : 'Welcome back. You are taking new clients again.', 'ok');
-  membership();
+  route();
 }
 
 /* ------------------------------------------------------- membership */
@@ -1570,7 +1569,6 @@ async function membership(){
         Everything it includes is listed below.</p>`}
     </div>
     ${foundingPerks}
-    ${fullSwitch()}
     ${paysStripe ? discountCodeBox() : ''}
 
     <h2 style="margin-top:34px">What your membership includes</h2>
@@ -1656,7 +1654,6 @@ async function membership(){
     </div>` : ''}`);
 
   document.getElementById('portal')?.addEventListener('click', e => openPortal(e.target));
-  document.getElementById('full')?.addEventListener('click', flipFull);
   wireDiscountCode();
   document.getElementById('sub-founding')?.addEventListener('click', e => startCheckout('therapist','founding',e.target));
   document.getElementById('sub')?.addEventListener('click', e => startCheckout('therapist','monthly',e.target));
