@@ -501,31 +501,44 @@ therapist is the merchant of record.
 ## Admin membership tools
 
 The **Memberships** tab of `/admin.html` has a **Manage** button on every
-member and therapist, a **Discontinue** button on every active membership,
-and an **Add a member or therapist** button. The
-**Discount codes** tab makes and ends codes. All of it goes through the
-`admin-membership` function, which refuses anyone who is not an admin.
+member and therapist, a **Discontinue** button on every active therapist
+membership and on every member still paying for an old plan, and an
+**Add a member or therapist** button. The **Discount codes** tab makes and
+ends codes. All of it goes through the `admin-membership` function, which
+refuses anyone who is not an admin.
 
-- **Change plan.** Someone paying through Stripe has their subscription moved
-  to the new price, and Stripe prorates the difference on the next bill.
-  Anyone else gets the plan **complimentary**: `subscription_status = 'comped'`,
-  no Stripe subscription, no charge. `sub_active()` counts `comped` as active,
-  so access works exactly as if they paid. If they later buy a plan at
-  checkout, the paid subscription replaces the comp.
+Since member accounts became free (December 19, 2026) the member side of the
+screen is read-only apart from one job: every member row shows **Free
+membership**, **free membership** and **No charge**, and the only exception is
+a member still being billed in Stripe for a Basic or Premium plan bought
+before that date, whose row says so (**still paying**) and offers
+**Discontinue**. The function still accepts the old member plans (so an
+earlier `comped` row reads as before), but the screen no longer offers them.
+
+- **Change plan** (therapists only). Someone paying through Stripe has their
+  subscription moved to the new price, and Stripe prorates the difference on
+  the next bill. Anyone else gets the membership **complimentary**:
+  `subscription_status = 'comped'`, no Stripe subscription, no charge.
+  `sub_active()` counts `comped` as active, so the listing works exactly as if
+  they paid. If they later buy at checkout, the paid subscription replaces the
+  comp.
 - **Discontinue membership.** From the row's **Discontinue** button or the
   same section of **Manage**. A Stripe subscription is canceled in Stripe, either now
   (no refund) or at the end of the paid period, which can be undone until
-  then. A complimentary one ends at once. A therapist's listing comes down.
-- **Add.** Sends a Supabase invitation email to a new member or therapist,
-  optionally with a complimentary plan. It uses the project's auth email
-  settings, so the built-in mailer's hourly limit applies until custom SMTP is
-  set up.
+  then. A complimentary therapist membership ends at once. A therapist's
+  listing comes down. For a member, ending the old plan only stops the Stripe
+  charges: the account keeps everything, because every member account is free.
+- **Add.** Sends a Supabase invitation email to a new member or therapist; a
+  therapist can be given a complimentary membership at the same time. It uses
+  the project's auth email settings, so the built-in mailer's hourly limit
+  applies until custom SMTP is set up.
 - **Discount codes.** Each code is a Stripe coupon plus a promotion code with
   the same name: a percent or dollar amount off, for the first payment, a
-  number of months, or every payment; for members, therapists or both (limited
+  number of months, or every payment; for the therapist membership (limited
   to those products in Stripe); with an optional use limit and last day. The
   list shows Stripe's live count of uses. Ending a code stops new uses;
-  discounts already given stay.
+  discounts already given stay. Codes made for members before membership
+  became free still list, with nothing left to discount.
 - **Using a code.** New subscribers type it on the Stripe Checkout page
   (`allow_promotion_codes`). People who already pay enter it under
   **Have a discount code?** on their account page (`stripe-redeem`), or an
