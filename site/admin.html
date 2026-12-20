@@ -102,17 +102,30 @@ function render(body){
 }
 
 /* --------------------------------------------------------- members */
-// Members and therapists are separate memberships: a member pays for a tier
-// (Free, Basic, Premium) and a therapist pays for a practice listing. Both are
-// rows in `profiles` (the admin policy reads them all); a therapist's listing
-// details come from therapist_profiles.
+// Members and therapists are separate kinds of account: a member account is
+// free and includes everything (since December 19, 2026), and a therapist pays
+// for a practice listing. Both are rows in `profiles` (the admin policy reads
+// them all); a therapist's listing details come from therapist_profiles.
 //
-// `comped` is a complimentary membership an admin granted here, with no Stripe
-// subscription behind it; the database counts it as active (sub_active()).
+// `comped` is a complimentary therapist membership an admin granted here, with
+// no Stripe subscription behind it; the database counts it as active
+// (sub_active()). A member who bought Basic or Premium before membership became
+// free may still be paying for that old plan in Stripe until it is ended; that
+// is the only billing a member row can carry.
 const LIVE_STATUSES = ['active', 'trialing', 'comped'];
 const isLive = (p) => LIVE_STATUSES.includes(p.subscription_status);
 const paysStripe = (p) => !!p.stripe_subscription_id && p.subscription_status !== 'comped' && isLive(p);
+// A member still being billed for a plan from before membership became free.
+const OLD_PLAN_STATUSES = ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'];
+const onOldPlan = (p) => p.role !== 'therapist' && !!p.stripe_subscription_id
+  && OLD_PLAN_STATUSES.includes(p.subscription_status);
+const memberPlan = (p) => onOldPlan(p) ? `${planName(p.tier)} (old paid plan)` : 'Free membership';
 const statusBadge = (p) => {
+  if (p.role !== 'therapist') {
+    if (!onOldPlan(p)) return '<span class="badge live">free membership</span>';
+    const label = p.cancel_at_period_end ? 'canceling' : p.subscription_status.replace(/_/g, ' ');
+    return `<span class="badge gray">still paying · ${esc(label)}</span>`;
+  }
   const st = p.subscription_status;
   if (!st) return '<span class="badge gray">no subscription</span>';
   const live = LIVE_STATUSES.includes(st);
@@ -126,7 +139,7 @@ const statusBadge = (p) => {
     : ' · founding rate';
   return `<span class="badge ${live ? 'live' : 'gray'}">${esc(label + founding)}</span>`;
 };
-const renews = (p) => p.subscription_status === 'comped' ? 'No charge'
+const renews = (p) => p.subscription_status === 'comped' || (p.role !== 'therapist' && !onOldPlan(p)) ? 'No charge'
   : p.founding_member && p.subscription_status === 'trialing' && !p.first_match_at ? 'Free until first match'
   : p.founding_member && p.subscription_status === 'trialing' && p.current_period_end && !p.cancel_at_period_end
     ? `Billing starts ${fmtDate(p.current_period_end)}`
@@ -161,10 +174,19 @@ async function members(){
   const stat = (n, label) => `<div class="card"><div style="font-size:1.8rem;font-weight:300;color:var(--green)">${n}</div>
     <div class="faint">${label}</div></div>`;
 
+  const statusOptions = () => mView === 'members'
+    ? `<option value="all">All members</option>
+       <option value="paying">Still paying for an old plan</option>
+       <option value="match">Theraglee Match Mode on</option>`
+    : `<option value="all">All statuses</option>
+       <option value="paying">Active (paid, trial or complimentary)</option>
+       <option value="none">No active membership</option>`;
+
   const draw = () => {
     const rows = (mView === 'members' ? memberRows : therapistRows).filter(p => {
-      if (mStatus === 'paying' && !isLive(p)) return false;
-      if (mStatus === 'none' && isLive(p)) return false;
+      const active = mView === 'members' ? onOldPlan(p) : isLive(p);
+      if (mStatus === 'paying' && !active) return false;
+      if (mStatus === 'none' && active) return false;
       if (mStatus === 'match' && !matchOn(p)) return false;
       if (!mQuery) return true;
       const t = byUser[p.id];
@@ -177,7 +199,7 @@ async function members(){
       <tbody>${rows.map(p => `<tr>
         <td><strong>${esc(p.full_name || '—')}</strong>${p.role === 'admin' ? ' <span class="badge gray">admin</span>' : ''}<br>
           <span class="faint">${esc(p.email || '')}</span></td>
-        <td>${planName(p.tier)}${matchOn(p) ? ' <span class="badge live">Match Mode on</span>' : ''}</td>
+        <td>${memberPlan(p)}${matchOn(p) ? ' <span class="badge live">Match Mode on</span>' : ''}</td>
         <td>${statusBadge(p)}</td>
         <td class="faint">${renews(p)}</td>
         <td class="faint">${fmtDate(p.created_at)}</td>
@@ -214,15 +236,16 @@ async function members(){
       <h2 style="margin:0">Memberships</h2>
       <button class="btn sm" id="addmember">Add a member or therapist</button>
     </div>
-    <p class="muted" style="max-width:64ch">Everyone with an account, split into the two kinds of
-      membership: <strong>members</strong>, who use the site for themselves, and
+    <p class="muted" style="max-width:64ch">Everyone with an account, split into the two kinds:
+      <strong>members</strong>, whose account is free and includes everything, and
       <strong>therapists</strong>, who pay for a practice listing. Use <strong>Manage</strong> on a
-      row to change someone's plan or apply a discount code, and <strong>Discontinue</strong> to end
-      an active membership.</p>
+      therapist's row to change their plan or apply a discount code, and <strong>Discontinue</strong>
+      to end a therapist membership or to stop a member's old paid plan from before membership
+      became free.</p>
 
     <div class="grid g4" style="margin-top:18px">
       ${stat(memberRows.length, 'members')}
-      ${stat(memberRows.filter(isLive).length, 'members on Basic or Premium')}
+      ${stat(memberRows.filter(onOldPlan).length, 'members still paying for an old plan')}
       ${stat(therapistRows.length, 'therapists')}
       ${stat(therapistRows.filter(isLive).length, 'active therapist memberships')}
     </div>
@@ -242,12 +265,7 @@ async function members(){
     </div>
     <div class="mfilter">
       <input id="mq" type="search" placeholder="Search by name or email" value="${esc(mQuery)}" aria-label="Search">
-      <select id="ms" aria-label="Filter by status">
-        <option value="all">All statuses</option>
-        <option value="paying">Active (paid, trial or complimentary)</option>
-        <option value="none">No active membership</option>
-        <option value="match">Theraglee Match Mode on</option>
-      </select>
+      <select id="ms" aria-label="Filter by status">${statusOptions()}</select>
     </div>
     <div id="mlist"></div>`);
 
@@ -256,6 +274,10 @@ async function members(){
   document.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => {
     mView = b.dataset.mview;
     document.querySelectorAll('[data-mview]').forEach(x => x.classList.toggle('on', x === b));
+    const ms = document.getElementById('ms');
+    ms.innerHTML = statusOptions();
+    if (![...ms.options].some(o => o.value === mStatus)) mStatus = 'all';
+    ms.value = mStatus;
     draw();
   });
   document.getElementById('mq').oninput = (e) => { mQuery = e.target.value.trim(); draw(); };
@@ -317,17 +339,17 @@ function watchMatchMode(){
 const manageBtn = (p) => p.role === 'admin' ? ''
   : `<span class="row" style="gap:6px;flex-wrap:nowrap;justify-content:flex-end">
       <button class="btn sm ghost" data-manage="${p.id}">Manage</button>
-      ${isLive(p) ? `<button class="btn sm danger" data-discontinue="${p.id}">Discontinue</button>` : ''}
+      ${(p.role === 'therapist' ? isLive(p) : onOldPlan(p)) ? `<button class="btn sm danger" data-discontinue="${p.id}">Discontinue</button>` : ''}
     </span>`;
 
 /** The Discontinue window: the one job of ending a membership, with the same
  *  choices as the Manage window's End section. */
 function discontinue(p, listing){
   const therapist = p.role === 'therapist';
-  const stripe = paysStripe(p);
-  const comped = p.subscription_status === 'comped';
+  const stripe = therapist ? paysStripe(p) : onOldPlan(p);
+  const comped = therapist && p.subscription_status === 'comped';
   const name = listing ? `${listing.first_name||''} ${listing.last_name||''}`.trim() : '';
-  const now = therapist ? 'Therapist membership' : planName(p.tier);
+  const now = therapist ? 'Therapist membership' : memberPlan(p);
   const back = modal(`
     <h2 style="margin-bottom:4px">Discontinue membership</h2>
     <p class="faint" style="margin:0 0 14px">${esc(name || p.full_name || p.email || 'Account')} · ${esc(p.email||'')}</p>
@@ -347,7 +369,8 @@ function discontinue(p, listing){
       <p class="muted" style="font-size:.9rem;margin:0 0 14px">This membership is complimentary, so there is nothing
         to refund. It ends at once${therapist ? ' and their listing comes down' : ', and they keep everything: every member account is free'}.</p>
       <button class="btn sm danger" id="dendnow">End complimentary membership</button>`
-    : '<p class="faint" style="margin:0">There is no active membership to end.</p>'}
+    : therapist ? '<p class="faint" style="margin:0">There is no active membership to end.</p>'
+    : '<p class="faint" style="margin:0">Nothing to end: every member account is free and already includes everything.</p>'}
     <div class="row" style="justify-content:flex-end;margin-top:22px">
       <button class="btn ghost" id="dclose">Close</button></div>`);
 
@@ -369,18 +392,17 @@ function discontinue(p, listing){
 /** The Manage window for one account: change plan, end, resume, discount. */
 async function manage(p, listing){
   const therapist = p.role === 'therapist';
-  const stripe = paysStripe(p);
-  const comped = p.subscription_status === 'comped';
+  const stripe = therapist ? paysStripe(p) : onOldPlan(p);
+  const comped = therapist && p.subscription_status === 'comped';
   const name = listing ? `${listing.first_name||''} ${listing.last_name||''}`.trim() : '';
-  const { data: codes } = stripe
+  const { data: codes } = stripe && therapist
     ? await sb.from('discount_codes').select('id,code,percent_off,amount_off_cents,audience,active,expires_at')
         .eq('active', true).order('created_at', { ascending: false })
     : { data: [] };
   const usable = (codes||[]).filter(c => (c.audience === 'all' || c.audience === (therapist ? 'therapist' : 'member'))
     && (!c.expires_at || new Date(c.expires_at) > new Date()));
 
-  const now = therapist ? (isLive(p) ? 'Therapist membership' : 'No membership')
-    : (isLive(p) ? planName(p.tier) : 'Free');
+  const now = therapist ? (isLive(p) ? 'Therapist membership' : 'No membership') : memberPlan(p);
 
   const back = modal(`
     <h2 style="margin-bottom:4px">${esc(name || p.full_name || p.email || 'Account')}</h2>
@@ -388,18 +410,21 @@ async function manage(p, listing){
     <p style="margin:0 0 18px">Now: <strong>${esc(now)}</strong> ${statusBadge(p)}
       <span class="faint">${esc(renews(p))}</span></p>
 
+    ${therapist ? `
     <h3 style="margin:0 0 6px">Change plan</h3>
     <p class="muted" style="font-size:.9rem;margin:0 0 10px">${stripe
       ? 'They pay through Stripe, so their subscription moves to the new price. Stripe charges or credits the difference on their next bill.'
-      : 'They have no paid subscription, so this gives them the plan <strong>free of charge</strong> (complimentary) until you end it. No card is needed.'}</p>
+      : 'They have no paid subscription, so this gives them the membership <strong>free of charge</strong> (complimentary) until you end it. No card is needed.'}</p>
     <div class="row">
-      ${therapist ? '<input type="hidden" id="mp" value="therapist"><span>Therapist membership</span>'
-        : `<select id="mp" style="width:auto"><option value="basic">Basic</option><option value="premium">Premium</option></select>`}
+      <input type="hidden" id="mp" value="therapist"><span>Therapist membership</span>
       ${stripe ? `<select id="mi" style="width:auto"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>` : ''}
-      <button class="btn sm" id="mchange">${stripe ? 'Switch plan' : 'Give this plan free'}</button>
+      <button class="btn sm" id="mchange">${stripe ? 'Switch plan' : 'Give this membership free'}</button>
     </div>
 
-    <h3 style="margin:22px 0 6px">Discontinue membership</h3>
+    <h3 style="margin:22px 0 6px">Discontinue membership</h3>`
+    : `<h3 style="margin:0 0 6px">Membership</h3>
+    <p class="muted" style="font-size:.9rem;margin:0 0 10px">Every member account is free and includes
+      everything on Theraglee. There is no plan to change.</p>`}
     ${stripe ? `
       <p class="muted" style="font-size:.9rem;margin:0 0 10px">${therapist
         ? 'Stops their Stripe subscription. Ending now takes the listing down at once and does not refund the current period.'
@@ -414,8 +439,8 @@ async function manage(p, listing){
       <p class="muted" style="font-size:.9rem;margin:0 0 10px">Ends the complimentary membership at once.
         ${therapist ? 'Their listing comes down.' : 'They keep everything: every member account is free.'}</p>
       <button class="btn sm danger" id="mendnow">End complimentary membership</button>`
-    : '<p class="faint" style="margin:0">There is no active membership to end.</p>'}
-
+    : therapist ? '<p class="faint" style="margin:0">There is no active membership to end.</p>' : ''}
+    ${therapist ? `
     <h3 style="margin:22px 0 6px">Discount</h3>
     ${stripe ? (usable.length ? `
       <p class="muted" style="font-size:.9rem;margin:0 0 10px">Puts a code on their subscription. It replaces
@@ -427,21 +452,19 @@ async function manage(p, listing){
       </div>`
       : '<p class="faint" style="margin:0">No active codes fit this account. Make one on the Discount codes tab.</p>')
     : `<p class="faint" style="margin:0">Codes discount a paid subscription. This account has none, so give
-        them a code to enter on the checkout page when they sign up for a plan.</p>`}
+        them a code to enter on the checkout page when they sign up for a plan.</p>`}` : ''}
 
     <div class="row" style="justify-content:flex-end;margin-top:22px">
       <button class="btn ghost" id="mclose">Close</button></div>`);
 
   const done = (msg) => { back.remove(); toast(msg, 'ok'); members(); };
   back.querySelector('#mclose').onclick = () => back.remove();
-  if (!therapist && ['basic','premium'].includes(p.tier)) back.querySelector('#mp').value = p.tier === 'basic' ? 'premium' : 'basic';
-
-  back.querySelector('#mchange').onclick = async (e) => {
+  back.querySelector('#mchange')?.addEventListener('click', async (e) => {
     const plan = back.querySelector('#mp').value;
     const interval = back.querySelector('#mi')?.value || 'monthly';
     const out = await adminCall('change_plan', { user_id: p.id, plan, interval }, e.target, 'Saving…');
-    if (out) done(out.unchanged ? 'They are already on that plan.' : out.complimentary ? 'Plan given free of charge.' : 'Plan switched in Stripe.');
-  };
+    if (out) done(out.unchanged ? 'They are already on that plan.' : out.complimentary ? 'Membership given free of charge.' : 'Plan switched in Stripe.');
+  });
   back.querySelector('#mendnow')?.addEventListener('click', async (e) => {
     if (!confirm(therapist ? 'End this membership now? The listing comes down right away.' : 'End this membership now? The Stripe charges stop right away. They keep their free account and everything on Theraglee.')) return;
     if (await adminCall('end', { user_id: p.id, when: 'now' }, e.target, 'Ending…')) done('Membership ended.');
@@ -468,16 +491,21 @@ function addMember(){
     <div class="field"><label for="an">Full name <span class="faint">(optional)</span></label><input id="an"></div>
     <div class="field"><label for="at">Account type</label>
       <select id="at"><option value="member">Member</option><option value="therapist">Therapist</option></select></div>
-    <div class="field"><label for="ap">Membership</label><select id="ap"></select>
-      <p class="faint" style="margin:6px 0 0;font-size:.86rem">A plan picked here is complimentary: no card
-        and no charge until you end it. To have them pay, leave it off and they choose a plan themselves.</p></div>
+    <div class="field" id="apf"><label for="ap">Membership</label><select id="ap"></select>
+      <p class="faint" style="margin:6px 0 0;font-size:.86rem">A membership picked here is complimentary: no card
+        and no charge until you end it. To have them pay, leave it off and they start it themselves.</p></div>
+    <p class="faint" id="apfree" style="margin:-6px 0 14px;font-size:.86rem">A member account is free and includes
+      everything on Theraglee. There is nothing to pick.</p>
     <div class="row" style="justify-content:flex-end">
       <button class="btn ghost" id="acancel">Cancel</button>
       <button class="btn" id="asend">Send invitation</button></div>`);
   const plans = () => {
-    back.querySelector('#ap').innerHTML = back.querySelector('#at').value === 'therapist'
+    const therapist = back.querySelector('#at').value === 'therapist';
+    back.querySelector('#ap').innerHTML = therapist
       ? '<option value="none">None yet — they start it themselves</option><option value="therapist">Therapist membership, free</option>'
-      : '<option value="free">Free</option><option value="basic">Basic, free of charge</option><option value="premium">Premium, free of charge</option>';
+      : '<option value="free">Free membership</option>';
+    back.querySelector('#apf').style.display = therapist ? '' : 'none';
+    back.querySelector('#apfree').style.display = therapist ? 'none' : '';
   };
   plans();
   back.querySelector('#at').onchange = plans;
@@ -531,8 +559,9 @@ async function codes(){
             <option value="repeating">A number of months</option><option value="forever">Every payment, for good</option></select>
           <input id="cm" type="number" min="1" max="36" placeholder="months" style="max-width:110px;display:none"></div></div>
       <div class="kvrow"><label for="ca" style="margin:0">Who can use it</label>
-        <select id="ca"><option value="all">Members and therapists</option><option value="member">Members only</option>
-          <option value="therapist">Therapists only</option></select></div>
+        <select id="ca"><option value="therapist">Therapists</option></select>
+        <p class="faint" style="margin:6px 0 0;font-size:.86rem">Member accounts are free, so only the
+          therapist membership can carry a discount.</p></div>
       <div class="kvrow"><label for="cx" style="margin:0">Most uses <span class="faint">(blank = no limit)</span></label>
         <input id="cx" type="number" min="1" step="1"></div>
       <div class="kvrow"><label for="ce" style="margin:0">Last day to use it <span class="faint">(optional)</span></label>
@@ -810,18 +839,19 @@ async function billing(){
     <h2>Stripe price IDs</h2>
     <p class="muted">Create each product in Stripe, then paste its <strong>price ID</strong>
       (starts with <code>price_</code>) here.</p>
+    ${row('price_therapist_monthly','Therapist — monthly','price_…')}
+    ${row('price_therapist_yearly','Therapist — yearly','price_…')}
+
+    <h3 style="margin-top:22px">Old member plans</h3>
+    <p class="muted" style="max-width:64ch">Member accounts have been free since December 19, 2026,
+      so nothing sells these. Keep the IDs: they let the site recognize a member's old
+      subscription in Stripe until it is ended.</p>
     ${row('price_basic_monthly','Basic — monthly','price_…')}
     ${row('price_basic_yearly','Basic — yearly','price_…')}
     ${row('price_premium_monthly','Premium — monthly','price_…')}
     ${row('price_premium_yearly','Premium — yearly','price_…')}
-    ${row('price_therapist_monthly','Therapist — monthly','price_…')}
-    ${row('price_therapist_yearly','Therapist — yearly','price_…')}
 
     <h2 style="margin-top:34px">Prices shown on the site</h2>
-    ${row('display_basic_monthly','Basic — monthly','9')}
-    ${row('display_basic_yearly','Basic — yearly','90')}
-    ${row('display_premium_monthly','Premium — monthly','19')}
-    ${row('display_premium_yearly','Premium — yearly','190')}
     ${row('display_therapist_monthly','Therapist — monthly','29')}
     ${row('display_therapist_yearly','Therapist — yearly','290')}
 
