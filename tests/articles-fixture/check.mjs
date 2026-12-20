@@ -74,6 +74,14 @@ const KEYS = ['slug', 'title', 'tags', 'min_level', 'published_at', 'excerpt', '
 const PHOTO_KEYS = ['file', 'alt', 'credit', 'source', 'license'];
 const PHOTO_LICENSES = new Set(['cc0', 'pdm']);
 const sources = new Set();
+// The house photos in data/fallback-photos.json are the one exception to "a
+// photo is never used twice". An article falls back to one only when a search
+// finds nothing free and unused, which keeps a day's articles publishable when
+// Openverse is unreachable or its allowance is spent. Every other photo must
+// still be unique.
+const FALLBACK_SOURCES = new Set(
+  JSON.parse(readFileSync(new URL('../../data/fallback-photos.json', import.meta.url), 'utf8'))
+    .map(p => p.source));
 for (const a of ARTICLES) {
   const legacy = LEGACY.has(a.slug);
   const got = Object.keys(a);
@@ -101,7 +109,9 @@ for (const a of ARTICLES) {
     if (!/^Photo (by .+ )?via (StockSnap|rawpixel|Flickr), (CC0|Public domain)$/.test(ph.credit || '')) err(a, `photo.credit is not in the house form: "${ph.credit}"`);
     if (!/^https:\/\//.test(ph.source || '')) err(a, 'photo.source must be the https page the photo came from');
     if (!PHOTO_LICENSES.has(ph.license)) err(a, `photo.license must be cc0 or pdm, got "${ph.license}"`);
-    if (sources.has(ph.source)) err(a, `photo ${ph.source} is already used by another article`); sources.add(ph.source);
+    if (sources.has(ph.source) && !FALLBACK_SOURCES.has(ph.source))
+      err(a, `photo ${ph.source} is already used by another article`);
+    sources.add(ph.source);
     for (const re of UK) { const m = String(ph.alt).match(re); if (m) err(a, `US spelling in photo.alt: "${m[0]}"`); }
   }
 

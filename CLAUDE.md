@@ -200,6 +200,16 @@ carries a free public domain photo (`photo` in the JSON, a 1200x630 JPEG under
 `site/assets/articles/`), found with `python3 tools/article_photos.py`, CC0 or
 Public Domain Mark only, never used twice, and credited under the picture.
 
+The one exception is the house photos in `data/fallback-photos.json`, which may
+appear on more than one article. A day's articles are never held back for want
+of a picture: when a search finds nothing free and unused, or Openverse is
+unreachable or its allowance is spent, run
+`python3 tools/article_photos.py --fallback <slug>` and publish. Prefer a fresh
+photo every time and treat a house photo as the fallback it is, but publishing
+five articles with a repeated picture beats publishing none.
+`node tests/articles-fixture/check.mjs` allows a repeat only for those sources
+and still refuses every other duplicate.
+
 ## Mandalas grow by two a day, and a shipped figure never changes
 
 A mandala is drawn in the browser from its `seed` and, for a shaped one, the
