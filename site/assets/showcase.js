@@ -11,10 +11,10 @@
    The script reads which way the track runs from its CSS, so one strip can be a
    column on a wide screen and a row on a phone.
    ========================================================================== */
-import { DOORS, tierName } from './app.js';
+import { DOORS, LOCK_LABEL } from './app.js';
 
 /* [name, description, where it opens, tier needed, public]. Tier 0 is open to
-   everyone, 1 needs a free account, 2 is Basic and 3 is Premium (see TIERS in
+   everyone, 1 to 3 need a free account, which has everything (see TIERS in
    app.js). The label on the card says what the feature needs. A fifth entry of
    true marks a page anyone can read (an explainer rather than the feature
    itself): the card links straight to it whoever is looking, instead of sending
@@ -96,8 +96,9 @@ const RESUME_MS  = 9000;   // how long after the visitor last touched it before 
 
 /** The label on a card: who can open the feature. Every card carries one, whoever
     is looking, so the explore section's "the label on each tile tells you which"
-    holds for a Premium member as much as for a visitor. */
-const tierLabel = (need) => need === 0 ? 'Open to everyone' : tierName(need);
+    holds for a member as much as for a visitor. Everything a member can open is
+    free with an account, so there are two labels. */
+const tierLabel = (need) => need === 0 ? 'Open to everyone' : LOCK_LABEL;
 
 /** Where a card sends someone (see the note at the top). A public page opens
     for everyone whatever the feature needs. */
@@ -150,7 +151,7 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
         const star = feature === FEATURES[0];
         return `<a class="showcase-card${star ? ' star' : ''}${locked ? ' locked' : ''}"
             href="${hrefFor(href, need, a, pub)}"
-            aria-label="${name}, ${need === 0 ? 'open to everyone' : `${tierName(need)} membership`}">
+            aria-label="${name}, ${need === 0 ? 'open to everyone' : 'free with an account'}">
           ${star ? '<span class="showcase-flag"><span class="dot"></span> Featured</span>' : ''}
           <strong class="showcase-name">${name}</strong>
           <span class="showcase-blurb">${blurb}</span>

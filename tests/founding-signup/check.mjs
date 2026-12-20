@@ -284,12 +284,17 @@ await test("the regular therapist checkout is the subscription it always was", a
   assert.match(options.idempotencyKey, /^checkout-11111111/);
 });
 
-await test("a member's checkout is untouched too", async () => {
-  await checkout(MEMBER, { plan: "premium", interval: "yearly" });
-  const { params } = world.sessions[0];
-  assert.equal(params.mode, "subscription");
-  assert.deepEqual(params.line_items, [{ price: "price_p_year", quantity: 1 }]);
-  assert.equal(params.success_url, "https://theraglee.com/account.html?checkout=success&session_id={CHECKOUT_SESSION_ID}");
+await test("a member is turned away: member accounts are free and the member plans are not sold", async () => {
+  for (const plan of ["premium", "basic"]) {
+    const r = await checkout(MEMBER, { plan, interval: "yearly" });
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error, "members_free");
+    assert.match(r.body.message, /free/);
+  }
+  // Not to the administrator either, who may otherwise test checkouts.
+  const r = await checkout(ADMIN, { plan: "premium", interval: "monthly" });
+  assert.equal(r.body.error, "members_free");
+  assert.equal(world.sessions.length, 0);
 });
 
 await test("the founding checkout still closes with the offer, fills up, and is not sold twice", async () => {

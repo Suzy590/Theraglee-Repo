@@ -30,6 +30,20 @@ Two deliberate exceptions, both stored values rather than words on a page:
   as an alias of `.badge.gray`, so markup published before the switch still
   renders. Write `.gray` in new markup.
 
+## Member accounts are free, and everything is included
+
+Since December 19, 2026 there are no Basic or Premium plans: a registered
+member account (`signup.html`, no card) opens every member feature, and nothing
+on the member side goes through Stripe. `level_for()` gives every non-therapist
+account level 3 (`supabase/migrations/20261219180000_members_free.sql`);
+`stripe-checkout` refuses the member plans (`forSale()` in
+`supabase/functions/_shared/billing.ts`). Never add a price, a paid tier or a
+checkout to a member page, and never make member content depend on
+`profiles.tier`. Content rows keep `min_level`, which only says whether a piece
+needs an account. Therapist membership is unchanged: separate account, one
+flat price, billed through Stripe from the practice dashboard. `docs/site.md`
+("Membership") is the guide.
+
 ## Every member page uses the Today look
 
 The dashboard's Today tab sets the style: a soft green `.zone` panel with a
@@ -217,7 +231,7 @@ check in the migration; `node tests/mood-patterns/check.mjs` guards this.
 
 ## Mental Health Goals is general wellness, and its keys are a data contract
 
-The Premium Mental Health Goals tab on the dashboard (`dashboard.html#goals`,
+The Mental Health Goals tab on the dashboard (`dashboard.html#goals`,
 drawn by `site/assets/goals-ui.js`; `site/goals.html` forwards there) is three
 levels: a goal in the member's words, the
 milestone they are working on, and today's stepping stones, with the trail map

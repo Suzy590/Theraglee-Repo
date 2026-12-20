@@ -3,7 +3,7 @@
    Shared by explore.html and the Explore Library tab on the member dashboard,
    so both show the same thing and are maintained in one place.
    ========================================================================== */
-import { sb, esc, tierName, unlockHref, searchStem } from './app.js';
+import { sb, esc, LOCK_LABEL, unlockHref, searchStem } from './app.js';
 import { library, isFavorite, isLater, favButton, statusBadge,
          bindLibrary, progressOf } from './library.js';
 import { TOOLS, TOPICS } from './discover-tools.js';
@@ -47,12 +47,12 @@ const SHELL = `
       <button class="chip on" data-c="">All topics</button>
       ${TOPICS.map(t => `<button class="chip" data-c="${esc(t)}">${esc(t)}</button>`).join('')}
     </div>
-    <!-- Tier chips: one at a time, and clicking the lit one again shows every tier. -->
+    <!-- Access chips: one at a time, and clicking the lit one again shows everything.
+         Every member has everything, so the only line is whether a piece needs an account. -->
     <div class="chips sep" data-tiers>
       <button class="chip" data-l="unlocked">Available to me</button>
-      <button class="chip" data-l="free">Free</button>
-      <button class="chip" data-l="basic">Basic</button>
-      <button class="chip" data-l="premium">Premium</button>
+      <button class="chip" data-l="open">No account needed</button>
+      <button class="chip" data-l="member">Free account</button>
     </div>
     <!-- Member-only views; hidden for signed-out visitors. -->
     <div class="chips sep hide" data-views>
@@ -88,7 +88,7 @@ export async function mountLibrary(root, a, { type = '', view = '' } = {}) {
   }));
 
   // The 150 trivia quizzes ship with the site too (assets/trivia-sets.js). They are
-  // Basic, so they carry min_level 2 and lock like any catalog row.
+  // a member account, so they carry min_level 2 and lock like any catalog row.
   const triviaRows = TRIVIA.map(t => ({
     kind: 'trivia', id: t.id, slug: t.slug, title: t.title, description: t.description,
     category: t.topic, tags: t.tags, min_level: 2,
@@ -100,13 +100,12 @@ export async function mountLibrary(root, a, { type = '', view = '' } = {}) {
   if (error) console.error(error);
   const all = [...discoverRows, ...(rows || []), ...triviaRows];
 
-  // Which tier chip is lit: '' (all), free, basic, premium, or unlocked (what this
-  // member can open). Free covers visitor and Free rows, since both cost nothing.
+  // Which access chip is lit: '' (all), open (no account needed), member (needs
+  // a free account), or unlocked (what this viewer can open).
   const TIER_MATCH = {
     '':       () => true,
-    free:     r => r.min_level <= 1,
-    basic:    r => r.min_level === 2,
-    premium:  r => r.min_level >= 3,
+    open:     r => r.min_level <= 0,
+    member:   r => r.min_level >= 1,
     unlocked: r => r.min_level <= a.level,
   };
   let term = '', tier = '', topic = '';
@@ -141,7 +140,7 @@ export async function mountLibrary(root, a, { type = '', view = '' } = {}) {
             ${locked ? '' : favButton(r.kind, r.id, isFavorite(lib, r.kind, r.id), { size:20, label:false })}
             <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
               <h3>${esc(r.title)}</h3>
-              ${locked ? `<span class="badge lock">${tierName(r.min_level)}</span>` : ''}
+              ${locked ? `<span class="badge lock">${LOCK_LABEL}</span>` : ''}
             </div>
             ${r.description ? `<p class="meta" style="color:var(--muted)">${esc(String(r.description).slice(0,120))}${String(r.description).length>120?'…':''}</p>` : ''}
             <span class="meta">${LABEL[r.kind]}${r.category && r.category!==LABEL[r.kind] ? ' · '+esc(r.category) : ''}${r.minutes ? ` · ${r.minutes} min` : ''}</span>

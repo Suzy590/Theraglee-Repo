@@ -2,7 +2,7 @@
 // the one that sends the weekly round.
 //
 // House rule, and the reason this lives in one file: every email features one
-// free tool and ends with exactly one soft nudge toward a paid membership.
+// free tool and ends with exactly one soft nudge toward the free member account.
 // Never a second pitch anywhere in the message.
 import { admin } from "./supabase.ts";
 
@@ -26,9 +26,9 @@ async function upgradeLine(): Promise<{ html: string; text: string }> {
   const total = (quizzes ?? 0) + (worksheets ?? 0);
   const many = total > 50 ? `${Math.floor(total / 10) * 10}+ scored quizzes and interactive worksheets` : "the full tool library";
   return {
-    html: `<p style="margin:0;color:#5A6760;font-size:14px;line-height:1.55">Basic members get ${esc(many)}, ` +
-      `saved and tracked. <a href="${SITE}/pricing.html" style="color:#187C1A">See what's included</a>.</p>`,
-    text: `Basic members get ${many}, saved and tracked. See what's included: ${SITE}/pricing.html\n`,
+    html: `<p style="margin:0;color:#5A6760;font-size:14px;line-height:1.55">Members get ${esc(many)}, ` +
+      `saved and tracked, free with an account. <a href="${SITE}/pricing.html" style="color:#187C1A">See what's included</a>.</p>`,
+    text: `Members get ${many}, saved and tracked, free with an account. See what's included: ${SITE}/pricing.html\n`,
   };
 }
 

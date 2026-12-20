@@ -508,6 +508,12 @@ table.data td{padding:12px;border-bottom:1px solid var(--hair);vertical-align:to
 .tier li.lead::before{display:none}
 .tier .tier-current{cursor:default;opacity:.7}
 .tiers-note{text-align:center;color:var(--muted);font-size:.92rem;margin:22px auto 0;max-width:60ch}
+/* One membership card (member accounts are free and carry everything): centered,
+   wider than a column of three, with the list in two columns where there is room. */
+.tiers.one{grid-template-columns:minmax(0,760px);justify-content:center}
+.tiers.one .tier ul{columns:2;column-gap:28px}
+.tiers.one .tier li{break-inside:avoid}
+@media (max-width:640px){.tiers.one .tier ul{columns:1}}
 
 /* Theraglee Match Mode's explanation (MATCH_BLURB in match.js), on the
    dashboard and the account page: a circled "i" with "How Theraglee Match

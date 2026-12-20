@@ -3,7 +3,7 @@
    right here, so nobody has to remember to open the Goals tab to be asked.
 
    It reads the same rows the Goals tab reads (assets/goals-ui.js) and writes a
-   quest_steps row the same way, so the two always agree. Premium only, like
+   quest_steps row the same way, so the two always agree. for members, like
    the trail itself; for everyone else the zone stays hidden.
 
    mountTodayStep(host, ctx) draws into host (the zone's inner div) and shows or
@@ -48,7 +48,7 @@ export async function mountTodayStep(host, { sb, uid, level, esc, toast }) {
     zone.hidden = false;
     const t = today();
 
-    // A Premium member with no goal yet: one line, and the way in.
+    // A member with no goal yet: one line, and the way in.
     if (!d.quest || !d.milestones?.length) {
       host.innerHTML = `<div class="card trail-today">
         <p style="margin:0">No goal on your trail yet. Pick one, and your stepping stones for the day will wait for you here every morning.</p>

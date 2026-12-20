@@ -1,7 +1,7 @@
 # Playlists
 
 The **Playlists** tab on the member dashboard (`dashboard.html#playlists`) is
-a Premium feature. A member picks a mood, then a genre, and gets forty songs
+free with every member account. A member picks a mood, then a genre, and gets forty songs
 curated for that pair, played right on the page in Spotify's embedded player
 (a free Spotify account plays previews; a paid one plays it all), with an
 **Open in Spotify** button to save it. Nothing about the member's listening
@@ -18,7 +18,7 @@ it on Spotify and Apple Music, and a **Copy the list** button.
 | The tab itself | `site/assets/playlists-ui.js`, mounted from `site/dashboard.html` |
 | Making the Spotify playlists | `node tools/spotify_playlists.mjs` |
 | Data check | `node tests/playlists-fixture/check.mjs` |
-| Gate | Premium (level 3), through `lockNotice` in `site/assets/app.js` |
+| Gate | A member account (every member is level 3), through `lockNotice` in `site/assets/app.js` |
 
 ## Making the playlists on Spotify
 

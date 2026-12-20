@@ -293,7 +293,7 @@
             </div>
             <!-- Today's stepping stones (assets/today-step.js): the prompt for the
                  Mental Health Goals trail, with pebbles that count right here.
-                 Premium only; the module hides the zone for everyone else. -->
+                 for a member with a goal; the module hides the zone for everyone else. -->
             <section class="zone" id="trail-zone" aria-labelledby="trail-zone-title" hidden>
               <div class="zone-head">
                 <span class="kicker">Mental Health Goals</span>
@@ -364,7 +364,7 @@
           </div>
           <div class="showcase-slot"></div>
         </div>
-        <!-- Mental Health Goals: the Premium goal, milestones and stepping stones with
+        <!-- Mental Health Goals: the goal, milestones and stepping stones with
              the trail map (assets/goals-ui.js), moved here from goals.html, which forwards.
              The wellness note stays above it on every screen. This tab has no
              .showcase-slot, so the feature showcase stays out of it; showTab()
@@ -411,8 +411,6 @@
               </div>
               <div id="explore-host"></div>
             </section>
-            <!-- The three membership tiers, for a member who is not yet Premium. -->
-            <section class="zone" id="upsell" hidden></section>
           </div>
           <div class="showcase-slot"></div>
         </div>
@@ -460,7 +458,7 @@
 </main>
 
 <script type="module">
-import { chrome, sb, access, requireAuth, esc, tierName, toast, fmtDate,
+import { chrome, sb, access, requireAuth, esc, MEMBERSHIP_NAME, LOCK_LABEL, toast, fmtDate,
          contentCounts, counted, lockNotice, modal, busy, logActivity } from './assets/app.js';
 import { library, isFavorite, favButton, statusBadge, bindLibrary } from './assets/library.js';
 import { TOOLS } from './assets/discover-tools.js';
@@ -474,7 +472,6 @@ import { mountGoals } from './assets/goals-ui.js';
 import { mountTodayStep } from './assets/today-step.js';
 import { mountPlaylists } from './assets/playlists-ui.js';
 import { mapView as mountNearby } from './assets/nearby-ui.js';
-import { loadPrices, tierCards, PLANS_INTRO, PLANS_NOTE } from './assets/plans.js';
 document.getElementById('mm-desc').innerHTML = MATCH_BLURB;
 await chrome({ active:'dashboard.html' });
 const a = await requireAuth();
@@ -488,7 +485,7 @@ document.getElementById('datestr').textContent =
   new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
 const first = (p.full_name || '').split(' ')[0];
 document.getElementById('greet').textContent = first ? `Hello, ${first}` : 'Your dashboard';
-document.getElementById('tierbadge').textContent = tierName(a.level) + ' membership';
+document.getElementById('tierbadge').textContent = MEMBERSHIP_NAME;
 
 /* ---- tabs ----
    The dashboard opens on Today. The other tabs are reached by their buttons or
@@ -544,15 +541,16 @@ function showTab(next) {
     mounted.journal = true;
     mountJournal(document.getElementById('journal-host'), a, new URLSearchParams(location.search).get('prompt'));
   }
-  // Mental Health Goals are Premium: the goal, its milestones and today's
-  // stepping stones, with the trail map (assets/goals-ui.js).
+  // Mental Health Goals: the goal, its milestones and today's stepping
+  // stones, with the trail map (assets/goals-ui.js). Every member has it; the
+  // lock only meets an account below level 3 (a therapist's).
   if (tab === 'goals' && !mounted.goals) {
     mounted.goals = true;
     const host = document.getElementById('goals-host');
     if (a.level < 3) lockNotice(host, 3, 'Mental Health Goals');
     else mountGoals(host, { sb, uid: a.profile.id, esc, toast, busy, modal, fmtDate, guide: document.getElementById('goals-guide-body') });
   }
-  // Playlists are Premium: a mood, then a genre, then forty songs.
+  // Playlists: a mood, then a genre, then forty songs.
   if (tab === 'playlists' && !mounted.playlists) {
     mounted.playlists = true;
     const host = document.getElementById('playlists-host');
@@ -872,9 +870,10 @@ const fun = [
   ['Mental health trivia', 'trivia.html', 2, true, 'Quick quizzes on how minds work', 'trivia'],
   ['Mandalas', 'mandalas.html', 3, false, 'Print one for your pencils, or color it on the screen', 'mandala'],
 ];
-/* A tile flagged `ownGate` opens its page even when locked, because that page makes its
-   own upgrade ask. Every other locked tile goes straight to the plans. The picture
-   on top and the tint are named by the art key; the note sits under the title. */
+/* Every member has all three (level 3), so a tile is only locked for an account below
+   that, a therapist's. A tile flagged `ownGate` opens its page even then, because that
+   page explains itself; the other goes to the membership page. The picture on top and
+   the tint are named by the art key; the note sits under the title. */
 const funTiles = (list) => list.map(([label, href, need, ownGate, note, art]) => {
   const locked = a.level < need;
   return `<a class="tile fun-tile ${locked?'locked':''}" data-art="${art}" href="${locked && !ownGate ? 'pricing.html' : href}">
@@ -882,23 +881,11 @@ const funTiles = (list) => list.map(([label, href, need, ownGate, note, art]) =>
     <span class="fun-body">
       <h3 style="font-size:1.02rem">${esc(label)}</h3>
       <span class="meta">${esc(note)}</span>
-      ${locked ? `<span class="badge lock">${tierName(need)}</span>` : `<span class="fun-go">Open <span aria-hidden="true">&rarr;</span></span>`}
+      ${locked ? `<span class="badge lock">${LOCK_LABEL}</span>` : `<span class="fun-go">Open <span aria-hidden="true">&rarr;</span></span>`}
     </span></a>`;
 }).join('');
 document.getElementById('fun-quick').innerHTML = funTiles(fun);
 
-/* ---- upsell: the same three tiers as the landing page (assets/plans.js) ---- */
-if (a.level < 3) {
-  const upsell = document.getElementById('upsell');
-  upsell.hidden = false;
-  upsell.innerHTML = `
-    <div class="zone-head">
-      <h2>${esc(PLANS_INTRO.title)}</h2>
-      <p class="muted">${esc(PLANS_INTRO.lede)}</p>
-    </div>
-    ${tierCards({ prices: await loadPrices(sb), level: a.level })}
-    <p class="tiers-note">${esc(PLANS_NOTE)}</p>`;
-}
 }
 </script>
 </body>

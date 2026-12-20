@@ -52,7 +52,7 @@
 </div></main>
 
 <script type="module">
-import { chrome, sb, esc, qs, tierName, toast, busy, fmtDate, modal, unlockHref } from './assets/app.js';
+import { chrome, sb, esc, qs, LOCK_LABEL, MEMBERSHIP_NAME, toast, busy, fmtDate, modal, unlockHref } from './assets/app.js';
 const a = await chrome({ active:'challenges.html' });
 const root = document.getElementById('root');
 
@@ -98,8 +98,8 @@ async function viewIndex(){
   root.innerHTML = `
     <h1>Challenges</h1>
     <p class="muted" style="max-width:60ch">Pick a theme, choose how many days you want it to run, and
-      check off one small to-do each day. Every registered member can run any theme for a week;
-      Basic and Premium choose any length up to a full year.</p>
+      check off one small to-do each day. Every member chooses any length, from a week to a full
+      year, with a free account.</p>
 
     ${mine.length ? `<section class="zone" id="mine-zone" style="margin-top:30px">
       <div class="zone-head"><h2>Your current challenges</h2>
@@ -218,14 +218,14 @@ async function viewTemplate(slug){
     <div class="card" style="margin-top:22px">
       <h3 style="margin:0">How many days?</h3>
       <p class="muted" style="margin:6px 0 0">Pick a length, or type your own between ${CUSTOM.min} and ${CUSTOM.max} days.${canLong ? '' :
-        ' Free members run any theme for 7 days; Basic and Premium choose any length up to a year.'}</p>
+        ' Any length up to a year comes with a free member account.'}</p>
       <div class="lengths" id="lengths">${LENGTHS.map(n =>
-        `<button class="chip ${n===chosen?'on':''}" data-n="${n}">${n} days${!canLong && n > FREE_CAP ? ' <span class="badge lock">Basic</span>' : ''}</button>`
+        `<button class="chip ${n===chosen?'on':''}" data-n="${n}">${n} days${!canLong && n > FREE_CAP ? ` <span class="badge lock">${LOCK_LABEL}</span>` : ''}</button>`
       ).join('')}</div>
       <div class="customrow">
         <label for="custom-n" class="muted">Custom:</label>
         <input id="custom-n" type="number" min="${CUSTOM.min}" max="${CUSTOM.max}" placeholder="${CUSTOM.min}–${CUSTOM.max}">
-        <span class="faint">days${!canLong ? ' (Basic and Premium)' : ''}</span></div>
+        <span class="faint">days${!canLong ? ' (with a free account)' : ''}</span></div>
       <div class="row" style="margin-top:18px;align-items:center;gap:14px">
         <button class="btn" id="start">Start a 7-day challenge</button>
         <span class="faint" id="ends"></span></div>
@@ -247,17 +247,20 @@ async function viewTemplate(slug){
     ends.textContent = `Starts today and ends ${fmtDate(addDays(parseDay(localISO()), chosen - 1))}.`;
     root.querySelectorAll('#lengths .chip[data-n]').forEach(c => c.classList.toggle('on', Number(c.dataset.n) === chosen));
   }
-  // A Free member who picks more than a week is shown what Basic adds, and the
-  // choice snaps back to 7 days. The database refuses the longer run anyway.
+  // Every member (level 3) picks any length. Only an account below level 2, a
+  // therapist's on the member pages, meets this; a visitor is asked to sign in
+  // before anything starts. The database refuses the longer run anyway.
   function upgradePrompt(n){
     const back = modal(`
-      <span class="badge lock">Basic membership</span>
-      <h2 style="margin-top:14px">Longer challenges come with Basic</h2>
-      <p class="muted">On the Free membership a challenge runs for 7 days. Basic and Premium members choose any length
-        up to a full year, so a ${n}-day run of this theme is one upgrade away. It is quick to set up and just as easy to cancel.</p>
+      <span class="badge lock">${MEMBERSHIP_NAME}</span>
+      <h2 style="margin-top:14px">Longer challenges come with a member account</h2>
+      <p class="muted">A member account is free and runs any theme for any length up to a full year, a ${n}-day
+        run of this one included. ${a.authenticated
+          ? 'You are signed in with a therapist account, which is separate from a member account.'
+          : 'Registering takes about twenty seconds and never asks for a card.'}</p>
       <div class="row" style="margin-top:18px;justify-content:flex-end">
         <button class="btn ghost" id="stay">Stay with 7 days</button>
-        <a class="btn" href="pricing.html">See membership options</a></div>`);
+        <a class="btn" href="${unlockHref(2, a.authenticated)}">${a.authenticated ? 'About membership' : 'Create a free account'}</a></div>`);
     back.querySelector('#stay').onclick = () => back.remove();
   }
   function choose(n, fromCustom = false){

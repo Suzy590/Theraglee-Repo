@@ -46,6 +46,19 @@ export const PLANS: Record<PlanKey, {
 export const isPlanKey = (k: unknown): k is PlanKey =>
   typeof k === "string" && Object.prototype.hasOwnProperty.call(PLANS, k);
 
+/**
+ * Member accounts are free and carry everything (since 2026-12-19; see
+ * supabase/migrations/20261219180000_members_free.sql), so the member plans
+ * are no longer sold: only the therapist membership goes through Checkout.
+ * `basic` and `premium` stay in PLANS so the webhook can still read the
+ * subscriptions members bought before that day until each one is canceled.
+ */
+export const forSale = (plan: PlanKey): boolean => PLANS[plan].audience === "therapist";
+
+/** What a member who still reaches the checkout is told. */
+export const MEMBERS_FREE_MESSAGE =
+  "Member accounts are free and already include everything on Theraglee. There is nothing to buy.";
+
 export const isInterval = (k: unknown): k is Interval =>
   k === "monthly" || k === "yearly" || k === "founding";
 

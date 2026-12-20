@@ -143,19 +143,20 @@ const memberView = () => `
 const upgradeView = () => `
   ${ART}
   <div class="center">
-    <span class="badge lock">Basic membership</span>
-    <h1 style="margin:14px 0 10px">Pip comes with Basic</h1>
+    <span class="badge lock">Free membership</span>
+    <h1 style="margin:14px 0 10px">Pip comes with a free account</h1>
     <p class="muted pet-lede">A small companion for the corner of your screen, for the days when a
-      little company helps. Pip is included with <strong>Basic</strong> and with
-      <strong>Premium</strong>, for Mac and for Windows.</p>
+      little company helps. Pip is included with every free member account, for Mac and for Windows.</p>
   </div>
   <div class="card pad-lg center" style="margin-top:26px">
-    <h2 style="margin:0 0 10px">Upgrade to bring Pip home</h2>
-    <p class="muted pet-lede">Upgrade any time, and cancel just as easily. You get Pip along with
-      the ${counted(c.quiz,'quizzes')}, ${counted(c.worksheet,'worksheets')} and year-long challenges in Basic.</p>
+    <h2 style="margin:0 0 10px">${a.authenticated ? 'Pip is part of the member account' : 'Join to bring Pip home'}</h2>
+    <p class="muted pet-lede">${a.authenticated
+      ? 'You are signed in with a therapist account. A member account is free and separate from your practice membership.'
+      : 'Registering is free and never asks for a card.'} You get Pip along with
+      the ${counted(c.quiz,'quizzes')}, ${counted(c.worksheet,'worksheets')} and year-long challenges.</p>
     <div class="row" style="justify-content:center;margin-top:16px">
-      <a class="btn lg" href="pricing.html">See membership options</a>
-      <a class="btn ghost" href="dashboard.html">Back to your dashboard</a>
+      <a class="btn lg" href="${a.authenticated ? 'pricing.html' : 'signup.html'}">${a.authenticated ? 'About membership' : 'Create a free account'}</a>
+      <a class="btn ghost" href="${a.authenticated ? 'dashboard.html' : 'explore.html'}">${a.authenticated ? 'Back to your dashboard' : 'Back to the library'}</a>
     </div>
   </div>
   ${ABOUT}`;
