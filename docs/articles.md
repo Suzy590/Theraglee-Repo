@@ -190,6 +190,32 @@ one does, so hammering a throttled service digs the hole deeper: a few tries
 per search phrase, and stop the run when the service says the wait is longer
 than a few minutes.
 
+### The house photos, for when a search comes up empty
+
+```bash
+python3 tools/article_photos.py --fallback <slug>            # give it a house photo
+python3 tools/article_photos.py --fallback <slug> --replace  # swap one it already has
+```
+
+`data/fallback-photos.json` holds a handful of calm, subject-neutral
+photographs, each already checked by eye, with their masters under
+`site/assets/articles/fallback/`. They are the only photographs allowed on more
+than one article. `--fallback` copies the one used least so far to the
+article's own file and writes its credit, so the picture still carries proper
+attribution.
+
+Use them when a search finds nothing free and unused, when Openverse is
+unreachable, or when its allowance is spent. Between 2026-12-15 and 2026-12-19
+the daily run published nothing at all on five days running because no photo
+could be found, which is a far worse outcome for the site than a repeated
+picture. Search first, always, and reach for a house photo rather than let a
+day go unpublished.
+
+Broad search words work and narrow ones do not. "winter woods", "stone wall"
+and "storm clouds" return usable photographs; "lamp lit window evening" and
+"coats on a rack" reliably return nothing. Describe a kind of place or texture,
+not a scene.
+
 ## Writing an article
 
 The check enforces the shape; this is the intent behind it.

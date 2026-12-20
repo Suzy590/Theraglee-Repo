@@ -36,6 +36,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -74,6 +75,37 @@ def load() -> list[dict]:
 
 def save(rows: list[dict]) -> None:
     DATA.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+FALLBACKS = ROOT / "data" / "fallback-photos.json"
+
+
+def assign_fallback(row: dict, alt: str | None = None) -> dict:
+    """
+    Give an article one of the house photos, and say which.
+
+    A search cannot always find a photograph that is free, suitable and not
+    already used, and Openverse's allowance runs out. Rather than let a day go
+    unpublished, the article takes a house photo from data/fallback-photos.json.
+    These are the only photographs allowed to appear on more than one article,
+    and the article check enforces that. Pick the one used least so far, so they
+    spread out rather than one appearing everywhere.
+    """
+    house = json.loads(FALLBACKS.read_text(encoding="utf-8"))
+    counts = {h["source"]: 0 for h in house}
+    for other in load():
+        src = (other.get("photo") or {}).get("source")
+        if src in counts and other["slug"] != row["slug"]:
+            counts[src] += 1
+    choice = min(house, key=lambda h: (counts[h["source"]], h["name"]))
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "site" / choice["image"], OUT_DIR / f"{row['slug']}.jpg")
+    row["photo"] = {"file": f"assets/articles/{row['slug']}.jpg",
+                    "alt": alt or choice["alt"],
+                    "credit": choice["credit"],
+                    "source": choice["source"],
+                    "license": choice["license"]}
+    return row["photo"]
 
 
 def _token() -> str | None:
@@ -231,6 +263,8 @@ def main(argv: list[str]) -> int:
     p.add_argument("--list", action="store_true", help="show the candidates for the words, save nothing")
     p.add_argument("--pick", type=int, help="take the Nth candidate (1-based)")
     p.add_argument("--replace", action="store_true", help="give an article that has a photo a new one")
+    p.add_argument("--fallback", action="store_true",
+                   help="use a house photo from data/fallback-photos.json instead of searching")
     p.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "theraglee-article-photos")
     p.add_argument("--sources", default=SOURCES,
                    help=f"which of {SOURCES} to search; StockSnap and rawpixel are curated, Flickr is not")
@@ -242,6 +276,20 @@ def main(argv: list[str]) -> int:
     if a.missing:
         missing = [r["slug"] for r in rows if not r.get("photo")]
         print("\n".join(missing) if missing else "every article has a photo")
+        return 0
+
+    if a.fallback:
+        if not a.slug:
+            p.error("--fallback needs the slug")
+        row = by_slug.get(a.slug)
+        if row is None:
+            print(f"not in articles.json: {a.slug}")
+            return 1
+        if row.get("photo") and not a.replace:
+            print(f"{a.slug}: already has a photo; pass --replace to swap it")
+            return 1
+        print(f"{a.slug}: {assign_fallback(row, a.alt)['credit']}")
+        save(rows)
         return 0
 
     if a.list:
