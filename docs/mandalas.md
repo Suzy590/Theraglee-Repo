@@ -1,6 +1,6 @@
 # Mandalas — two new shaped ones every day
 
-The mandalas page (`site/mandalas.html`, Premium) has round mandalas and
+The mandalas page (`site/mandalas.html`, free with a member account) has round mandalas and
 **shaped** ones: an animal, a plant or a symbol, with the mandala's rings of
 petals, dots and scallops clipped inside the outline and plain colorable parts
 (eyes, legs, a stem) around it. **Two new shaped mandalas are added every day,

@@ -95,9 +95,10 @@ def rays(cls: str = "rays") -> str:
 
 def level_badge(min_level) -> str:
     # Names must match TIERS in site/assets/app.js, which is what a member
-    # actually reads on the site. Levels above 3 clamp to Premium, as
-    # tierName() does there.
-    label = {0: "Visitor", 1: "Free", 2: "Basic", 3: "Premium"}.get(
+    # actually reads on the site: member accounts are free and carry
+    # everything, so every level above 0 is "Member". Levels above 3 clamp,
+    # as tierName() does there.
+    label = {0: "Visitor", 1: "Member", 2: "Member", 3: "Member"}.get(
         min(3, min_level) if isinstance(min_level, int) else min_level)
     return f'<span class="badge gray">{e(label)}</span>' if label else ""
 

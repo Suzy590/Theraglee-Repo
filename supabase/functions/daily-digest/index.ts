@@ -1,7 +1,7 @@
 // Sends the morning email: an article the member has not seen lately, plus
 // the same personalized daily picks the dashboard shows (affirmation, quote,
 // tip, fun fact, journal prompt) — whichever the member chose on their account.
-// A Premium member with a goal on their trail also gets today's stepping
+// A member with a goal on their trail also gets today's stepping
 // stone prompt: the goal, the milestone they are working on, and the way in.
 //
 // verify_jwt is false because pg_cron calls this over HTTP and cannot mint a
@@ -49,7 +49,7 @@ type Pick = { id: string; body: string; author: string | null } | null;
 type Article = {
   id: string; slug: string; title: string; excerpt: string | null; tags: string[] | null;
 } | null;
-// The Mental Health Goals trail (Premium): the goal in the member's words and
+// The Mental Health Goals trail: the goal in the member's words and
 // the milestone they are working on, so the email can ask for today's step.
 type Trail = { goal: string; milestone: string } | null;
 

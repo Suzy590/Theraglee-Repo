@@ -13,6 +13,7 @@ import {
   foundingCheckoutNote, foundingPromisedStart, foundingSubscriptionDescription, foundingTrialAction,
   foundingTrialEnd, isFoundingSetup, MATCH_MEANS, subscriptionExists,
   isFoundingPrice, leavesFreePeriod,
+  forSale, MEMBERS_FREE_MESSAGE,
   isStaleSubscription, isValidSessionFee, planForPrice, platformFee, priceKeyFor,
   safeReturnOrigin, subscriptionPatch,
   isPauseAction, listingPausePlan,
@@ -20,6 +21,15 @@ import {
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("ok -", name); };
+
+test("only the therapist membership is for sale: member accounts are free", () => {
+  assert.equal(forSale("therapist"), true);
+  assert.equal(forSale("basic"), false);
+  assert.equal(forSale("premium"), false);
+  // The plans stay known, so the webhook can still read a membership bought before.
+  assert.equal(planForPrice({ price_premium_monthly: "price_p" }, "price_p"), "premium");
+  assert.match(MEMBERS_FREE_MESSAGE, /free/);
+});
 
 test("isActive mirrors sub_active()", () => {
   assert.equal(isActive("active"), true);

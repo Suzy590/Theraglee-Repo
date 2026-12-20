@@ -38,13 +38,23 @@ export async function selectAll(build, page = 1000) {
 }
 
 /* ---------------------------------------------------------------- tiers */
+// Access levels. Member accounts are free and carry everything (since
+// December 19, 2026): the database gives every member level 3, a visitor 0
+// and a therapist account 1 (the practice side has its own membership; see
+// docs/site.md). Content rows keep their min_level, which now only says
+// whether a piece needs an account at all. There is nothing to buy on the
+// member side, so a lock badge means "sign up", never "pay".
 export const TIERS = [
-  { level: 0, key: 'visitor', name: 'Visitor',  blurb: 'Browsing without an account' },
-  { level: 1, key: 'free',    name: 'Free',     blurb: 'Registered, free forever' },
-  { level: 2, key: 'basic',   name: 'Basic',    blurb: 'Quizzes, worksheets, longer challenges' },
-  { level: 3, key: 'premium', name: 'Premium',  blurb: 'Everything, plus tracking and tools' },
+  { level: 0, key: 'visitor', name: 'Visitor', blurb: 'Browsing without an account' },
+  { level: 1, key: 'member',  name: 'Member',  blurb: 'Free with an account' },
+  { level: 2, key: 'member',  name: 'Member',  blurb: 'Free with an account' },
+  { level: 3, key: 'member',  name: 'Member',  blurb: 'Free with an account' },
 ];
 export const tierName = (l) => (TIERS[Math.max(0, Math.min(3, l ?? 0))] || TIERS[0]).name;
+/** What a member account is called where a page names the membership itself. */
+export const MEMBERSHIP_NAME = 'Free membership';
+/** The pill on anything that needs an account: every member has it, for free. */
+export const LOCK_LABEL = 'Free account';
 
 /* ------------------------------------------------------- two front doors */
 // Members and therapists are separate memberships with separate sign-in and
@@ -192,9 +202,12 @@ export async function requireAuth({ audience = 'member' } = {}) {
   return a;
 }
 
-/** Where a locked item should send someone: Free tier needs an account, not money. */
+/** Where a locked item should send someone. Everything a member can open is
+ *  free with an account, so a visitor goes to sign up. The only signed-in
+ *  account that still meets a lock is a therapist's (level 1), which is sent
+ *  to the membership page, where the two kinds of account are explained. */
 export function unlockHref(needed, authenticated) {
-  return (needed <= 1 && !authenticated) ? DOORS.member.signup : 'pricing.html';
+  return authenticated ? 'pricing.html' : DOORS.member.signup;
 }
 
 /** The line at the top of a page the dashboard's Fun tab opens (Pip, trivia,
@@ -210,19 +223,21 @@ export function funCrumb(a, more = []) {
   return `<p class="faint no-print" style="margin:0 0 14px">&larr; ${links.join(' · ')}</p>`;
 }
 
-/** Renders an inline upgrade prompt into `host` when the tier is too low. */
+/** Renders an inline "needs an account" notice into `host` when the viewer
+ *  cannot open something. A visitor is asked to register (free, no card); a
+ *  therapist account, the only signed-in account that meets a lock, is told
+ *  that member tools belong to a member account. */
 export async function lockNotice(host, needed, what = 'This') {
   const a = await access();
-  const free = needed <= 1 && !a.authenticated;
   host.innerHTML = `
     <div class="card pad-lg center">
-      <span class="badge lock">${esc(tierName(needed))} membership</span>
-      <h2 style="margin-top:14px">${esc(what)} is part of ${esc(tierName(needed))}</h2>
-      <p class="muted">${free
-        ? 'Registering is free and never asks for a card.'
-        : 'Upgrade any time, and cancel just as easily.'}</p>
-      <a class="btn lg" href="${unlockHref(needed, a.authenticated)}">${free
-        ? 'Create a free account' : 'See membership options'}</a>
+      <span class="badge lock">${esc(MEMBERSHIP_NAME)}</span>
+      <h2 style="margin-top:14px">${esc(what)} comes with a free member account</h2>
+      <p class="muted">${a.authenticated
+        ? 'You are signed in with a therapist account. Member tools open with a member account, which is free and separate from your practice membership.'
+        : 'Registering is free and never asks for a card. Every member has everything on Theraglee.'}</p>
+      <a class="btn lg" href="${unlockHref(needed, a.authenticated)}">${a.authenticated
+        ? 'About membership' : 'Create a free account'}</a>
     </div>`;
 }
 
@@ -261,23 +276,21 @@ async function goStripe(name, body, btn, label, fallback) {
   return out;
 }
 
+/** Therapist: start the practice membership (the only membership sold; member
+ *  accounts are free). Someone not signed in is sent to the practice sign-in,
+ *  and comes back to the dashboard's Membership tab afterwards. A therapist
+ *  who already subscribes is sent to the billing portal to switch plan, so
+ *  nobody ends up paying for two memberships at once. */
 export async function startCheckout(plan, interval, btn) {
   const a = await access();
-  // A visitor who is not signed in is sent to create a free account first
-  // (the page offers sign-in for members who already have one). The plan and
-  // billing period ride along, so the pricing page opens checkout for them
-  // the moment they are back, rather than leaving the purchase half done.
   if (!a.authenticated) {
-    const back = `pricing.html?plan=${plan}&interval=${interval}`;
-    location.href = `${DOORS.member.signup}?next=${encodeURIComponent(back)}&plan=${plan}&interval=${interval}`;
+    location.href = `${DOORS.therapist.signin}?next=${encodeURIComponent('therapist-dashboard.html#membership')}`;
     return;
   }
-  // A member who already subscribes is sent to the billing portal to switch
-  // plan, so nobody ends up paying for two memberships at once.
   await goStripe('stripe-checkout', { plan, interval }, btn, 'Opening checkout…', 'Could not start checkout.');
 }
 
-/** "Have a discount code?" for someone who already pays through Stripe.
+/** "Have a discount code?" for a therapist who already pays through Stripe.
  *  New subscribers enter codes on the Stripe Checkout page instead. Put the
  *  markup on the page, then call wireDiscountCode() once it is in the DOM. */
 export const discountCodeBox = () => `
@@ -555,7 +568,7 @@ function footer() {
         <a href="therapists.html">Find a therapist or psychiatrist</a>
         <a href="match-mode.html">Theraglee Match Mode</a></div>
       <div><h4>Membership</h4>
-        <a href="pricing.html">Membership plans</a><a href="${DOORS.member.signup}">Join free</a>
+        <a href="pricing.html">Free membership</a><a href="${DOORS.member.signup}">Join free</a>
         <a href="${DOORS.member.signin}">Member sign in</a>
         <a href="account.html">Your account</a></div>
       <div><h4>Therapists &amp; psychiatrists</h4>
@@ -591,7 +604,7 @@ export function catalogTile(row, level, hrefFor, authenticated = level > 0) {
   return `<a class="tile ${locked ? 'locked' : ''}" href="${href}">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(row.title)}</h3>
-      ${locked ? `<span class="badge lock">${esc(tierName(row.min_level))}</span>` : ''}
+      ${locked ? `<span class="badge lock">${LOCK_LABEL}</span>` : ''}
     </div>
     ${row.description ? `<p class="meta" style="color:var(--muted)">${esc(String(row.description).slice(0, 130))}</p>` : ''}
     ${row.category ? `<span class="meta">${esc(row.category)}</span>` : ''}

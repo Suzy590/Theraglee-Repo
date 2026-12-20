@@ -23,7 +23,7 @@ every page says so.
 |---|---|---|
 | Browsing and searching the themes | `content_catalog` (kind `challenge`), `site/challenges.html`; the search box matches title, description, theme and tags in the browser | open to visitors; the view is readable signed out |
 | Reading a theme's to-dos and starting it | `challenge_templates` + `challenge_days` | `min_level = 1`: every registered member, every theme |
-| How long it runs | `user_challenges.total_days` | Free members run any theme for 7 days; Basic and Premium choose any length up to 365. A Free member who picks a longer length is shown what Basic adds and snapped back to 7, and `guard_challenge_length()` on `user_challenges` refuses a longer run from a Free member whatever the page sends. |
+| How long it runs | `user_challenges.total_days` | Every member chooses any length up to 365 (every member account is level 3). `guard_challenge_length()` on `user_challenges` still refuses a run longer than 7 days from an account below level 2 (a therapist account on the member pages), and the page shows that account a "needs a member account" note and snaps back to 7. |
 | Ticking a day | `user_challenge_progress` (one row per run, per day, with `completed_on`) | RLS `own rows` |
 | Which to-do a day shows | the page: day *d* shows to-do *d* | a 90-day run sees the first 90 of the 365 |
 | Runs from before themes | `user_challenges` with no `template_id` and their own `custom_days` | still open and tickable; "design your own" is no longer offered |

@@ -1,8 +1,8 @@
 # Pip 🐾 — the downloadable desktop pet
 
 A small companion that lives at the bottom of your screen, wanders about, dozes
-off, and watches your cursor while you work. Pip is what Basic and Premium
-members download from [/pet](https://theraglee.com/pet).
+off, and watches your cursor while you work. Pip is what members download
+from [/pet](https://theraglee.com/pet); every member account is free and has it.
 
 There are two builds of the same pet, and they behave identically:
 

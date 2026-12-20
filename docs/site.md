@@ -38,11 +38,11 @@ the other.
 | Forgot password | the link in the reset email opens `reset-password.html`, which sets the new password and opens the member dashboard; see [`auth-emails.md`](auth-emails.md) | the same page, which opens the practice dashboard |
 | Home after signing in | `dashboard.html` | `therapist-dashboard.html` |
 | Account page | `account.html` (tier, profile, privacy, inbox, history) | `account.html` shows a short therapist version (membership, sign-in and data) |
-| Plans | `pricing.html` (Free, Basic, Premium) | `for-therapists.html#membership` (one flat price); billing starts from the practice dashboard |
+| Plans | `pricing.html` (one free membership, everything included; nothing is sold) | `for-therapists.html#membership` (one flat price); billing starts from the practice dashboard |
 | Header links | Dashboard (signed in only), For Therapists; visitors also get Sign in and Join free | Dashboard, Stats, Messages, Library, My profile, Directory |
 
 The member dashboard opens on a **Today** tab (the daily affirmation beside
-the greeting, the quote, tip and fun fact, then for Premium members
+the greeting, the quote, tip and fun fact, then for members with a goal
 today's stepping stones from their Mental Health Goals trail
 (`assets/today-step.js`, see `docs/quest-map.md`), the mood check-in, and under it
 the member's progress: the week's counts, challenges in progress, favorites,
@@ -56,17 +56,16 @@ above the date. Its other tabs are **Journal** (the day's prompt, the entry
 form and earlier entries with search, each one editable in place; `journal.html` forwards there), **Mood** (the
 one-tap mood check-in, a 1 to 10 rating of what may be shaping it, the weather,
 and after seven days the patterns; see [`mood.md`](mood.md)), **Playlists**
-(Premium: pick a mood, then a genre, and get forty songs curated for the pair,
+(pick a mood, then a genre, and get forty songs curated for the pair,
 each linking to a search on Apple Music and Spotify; the lists are
 `site/assets/playlists.js`, the tab is `site/assets/playlists-ui.js`, and
-[`playlists.md`](playlists.md) is the guide), **Mental Health Goals** (Premium:
+[`playlists.md`](playlists.md) is the guide), **Mental Health Goals** (
 one goal in the member's words, its milestones and today's stepping stones
 with the trail map, drawn from `site/assets/goals-ui.js`; `goals.html`
 forwards here; see [`quest-map.md`](quest-map.md)), **Explore
 Library** (the whole library with search and filters, the 360 free discovery
 tools among it with their topic chips, the same browser as `explore.html`,
-drawn from `site/assets/explore-ui.js`, with the three membership tiers under
-it for a member who is not yet Premium; there is no separate Discover or Tools
+drawn from `site/assets/explore-ui.js`; there is no separate Discover or Tools
 tab), **Fun** (the
 desktop pet, mental health trivia and mandalas), **Messages**
 (every conversation with a therapist: replies from therapists the member wrote
@@ -88,8 +87,8 @@ The morning email is switched on and off on the account page
 (`account.html#profile`). The header no longer links to Today, the
 library, Discover, Challenges, Journal, Articles or the therapist directory: the
 dashboard, the landing page's feature showcase and the pages themselves do.
-The plans page, `pricing.html`, is reached from the lock badges, the upgrade
-prompts and the footer. `explore.html` still
+The membership page, `pricing.html`, is reached from the "needs an account"
+notices and the footer. `explore.html` still
 answers every existing link into it (`explore.html?type=quiz` and so on).
 
 The four sign-in and sign-up pages share one script, `site/assets/auth.js`,
@@ -115,17 +114,38 @@ everywhere a therapist would go; the one database change this needed is
 `member_discovery` (the Home tab's member requests), and `stripe-checkout` lets an admin
 test a therapist checkout the way it already lets them test with payments off.
 
-## Membership tiers
+## Membership: free for members, everything included
 
-Access is decided by the database, not the browser, so it can't be bypassed
-by editing the page. Every piece of content carries a `min_level`:
+**Since December 19, 2026 every member account is free and has everything.**
+There are no Basic or Premium plans to buy, nothing on the member side goes
+through Stripe, and a member never sees a price. Registration is still
+required: the member door is `signup.html`, no card.
 
-| Level | Tier | Who |
+Access is still decided by the database, not the browser, so it can't be
+bypassed by editing the page. `level_for()` (and `user_level()`, which RLS
+policies read) gives:
+
+| Level | Who | What it opens |
 |---|---|---|
-| 0 | Visitor | No account. Browses therapists, quotes, tips, fun facts, affirmations, reads every article, and uses all 360 free discovery tools. |
-| 1 | Free | Registered, no card. Adds the progress dashboard with favorites and saved-for-later (articles included), personalized daily content, the journal and its prompts, checklists with progress, themed challenges a week at a time, articles by email every morning, and Theraglee Match Mode, the switch that lets therapists reach out. |
-| 2 | Basic | Paid. Adds 312 quizzes, 186 worksheets, challenges up to 365 days, 150 mental health trivia quizzes, and Pip, the downloadable desktop pet. |
-| 3 | Premium | Paid. Adds goals and the quest map (docs/quest-map.md), mandalas to print or color online, playlists, resource map, personalized therapist recommendations. |
+| 0 | Visitor, no account | Browses therapists, quotes, tips, fun facts, affirmations, reads every article, and uses all 360 free discovery tools. |
+| 3 | Any member or administrator | Everything: the progress dashboard, personalized daily content, the journal, checklists, challenges of any length, 312 quizzes, 186 worksheets, 150 trivia quizzes, Pip the desktop pet, goals and the trail map (docs/quest-map.md), mandalas, playlists, the resource map, and Theraglee Match Mode. |
+| 1 | A therapist account | The practice side (its own paid membership). A therapist who opens a member page meets the "needs a member account" notice, as before. |
+
+Content rows keep their `min_level` (0 open to anyone, 1 to 3 needs an
+account); it now only says whether a piece needs an account at all, and it
+drives the explore page's **No account needed** / **Free account** filter.
+Nothing in the browser reads `profiles.tier` any more. The migration is
+`supabase/migrations/20261219180000_members_free.sql`; the `stripe-checkout`
+Edge Function refuses the member plans (`forSale()` in
+`supabase/functions/_shared/billing.ts`). `TIERS`, `tierName()`,
+`MEMBERSHIP_NAME` and `LOCK_LABEL` in `site/assets/app.js` and the one card
+in `site/assets/plans.js` are where the words live.
+
+Members who bought Basic or Premium before that date keep the subscription
+until it is canceled (the webhook still reads it); their account page says
+that everything is now included and offers **Manage billing** to cancel.
+Cancel those subscriptions in the Stripe Dashboard too, so nobody keeps paying
+for what is free.
 
 A member can edit only their own profile details from the browser — name, zip,
 topics, the morning-email settings, onboarding, and the therapist reach-out
@@ -483,10 +503,10 @@ Two deliberate exceptions, both stored values rather than words on a page:
   `.badge.gray`, so markup published before the switch still renders. New
   markup uses `.gray`.
 
-## What the Free membership includes, and where each piece lives
+## What the free membership promised first, and where each piece lives
 
-The pricing card promises seven things to a registered member. None of them is
-gated by tier, so Basic and Premium have them too:
+The membership card used to promise these seven things to a registered member
+before everything else was folded in. They are the pieces at `min_level = 1`:
 
 | Promise | Where it lives | How access is decided |
 |---|---|---|
@@ -546,7 +566,7 @@ clinicians, not the member features, so the pitch takes the full width.
 
 Each card is the feature's name in large bold type over a one-line
 description, with a pill at the foot naming who can open it: **Open to
-everyone**, **Free**, **Basic** or **Premium**. The pill is on every card
+everyone** or **Free account**. The pill is on every card
 whoever is looking (the explore section's copy promises "the label on each
 tile tells you which"); it is gray when the viewer can open the feature and
 amber (`.badge.lock`) when it is above their tier. Each card is a link:
@@ -554,7 +574,8 @@ amber (`.badge.lock`) when it is above their tier. Each card is a link:
 | Viewer | Feature they can open | Feature above their tier |
 |---|---|---|
 | Visitor | Straight to the feature | `signup.html?next=…`, so they land on the feature once the account exists |
-| Signed-in member | Straight to the feature | `pricing.html` |
+| Signed-in member | Straight to the feature (every member can open every feature) | — |
+| Therapist account | Straight to the feature | `pricing.html`, which explains the two kinds of account |
 
 The strip scrolls (swipe, trackpad, the arrow buttons, or the arrow
 keys once it has focus) and moves on to the next card by itself every few
@@ -734,7 +755,7 @@ The daily items are **placeholders written for launch**, because the
 and "Daily Mental Health Fun Facts" folders were empty. Replace them with your
 own writing when you have it.
 
-## Interactive worksheets (Basic)
+## Interactive worksheets (free with an account)
 
 `site/worksheet.html` renders each worksheet from the `worksheets` table: a
 title, a short description, an intro paragraph, and a list of fields grouped
@@ -764,7 +785,7 @@ Tags are a fixed vocabulary, listed in the check, so the library's filters stay
 tidy. Worksheets on grief, loss, trauma and panic end their intro with the
 988 line, and the check refuses one that does not.
 
-## Self-assessment quizzes (Basic)
+## Self-assessment quizzes (free with an account)
 
 `site/quiz.html` renders each quiz from the `quizzes` table and its questions
 from `quiz_questions`; `submit_quiz` scores the answers server-side, picks the
@@ -802,9 +823,9 @@ Tags are a fixed vocabulary, listed in the check, so the library's filters stay
 tidy. The sixty-two imported quizzes keep their original free-form tags and
 looser shape; the check lists them as legacy.
 
-## Mental health trivia (Basic)
+## Mental health trivia (free with an account)
 
-`site/trivia.html` is where Basic members play **150 mental health trivia
+`site/trivia.html` is where members play **150 mental health trivia
 quizzes** — ten multiple-choice questions each, 1,500 questions in all, across
 fifteen topics (anxiety and worry; mood and depression; stress and burnout;
 sleep and rest; mindfulness and meditation; the brain and emotions;
@@ -835,10 +856,11 @@ Like the discovery tools, the quizzes live in the site rather than the database
 | `site/assets/trivia.js` | The pure parts: shuffling, scoring, the score bands. No imports, so it can be tested without Supabase. |
 | `site/trivia.html` | The index (search, topic, difficulty and played/perfect filters, best scores) and the play page (`?slug=`). |
 | `supabase/migrations/20260908120000_trivia_scores.sql` | The `trivia_scores` table and `record_trivia_score()`, so best scores follow a member across devices. |
-| `supabase/migrations/20260909020000_trivia_basic.sql` | Moves trivia from Premium to Basic: the write policies on `trivia_scores` drop from level 3 to level 2. |
+| `supabase/migrations/20260909020000_trivia_basic.sql` | Moved trivia from level 3 to level 2 (the write policies on `trivia_scores`); every member is level 3 now. |
 
-How access is decided: the page checks `my_access()` and shows an upgrade ask
-below Basic, and `explore.html` lists every quiz at `min_level = 2` so it
+How access is decided: the page checks `my_access()` and shows a "needs a
+member account" notice below level 2 (a visitor or a therapist account), and
+`explore.html` lists every quiz at `min_level = 2` so it
 locks like any catalog row. Because `site/` is public, the question file itself
 is readable by anyone who fetches it, as with Pip's downloads — the gate is on
 the experience and the score-keeping, not on the text of the questions. The
@@ -859,7 +881,7 @@ check. Never change an id once it has shipped.
 
 ## Mandalas: print or color online
 
-`site/mandalas.html` is the Premium coloring page. The gallery shows the 282
+`site/mandalas.html` is the coloring page (free with a member account). The gallery shows the 282
 mandalas from the `mandalas` table (12 from launch, 188 added in
 `20260909000000_more_mandalas.sql`, and 42 shaped ones added in
 `20260924180000_shaped_mandalas.sql`, 12 more animals in
@@ -919,10 +941,10 @@ can be tapped and a coloring can reach Completed.
 
 ## The desktop pet
 
-`site/pet.html` is where Basic and Premium members download **Pip**, a small
-desktop companion. Free members and signed-out visitors get an upgrade ask on
-the same page instead; the dashboard tile that leads there is flagged `ownGate`
-so it opens the page rather than jumping straight to the plans.
+`site/pet.html` is where members download **Pip**, a small desktop
+companion. Signed-out visitors (and therapist accounts) get a "comes with a
+free account" notice on the same page instead; the dashboard tile that leads
+there is flagged `ownGate` so it opens the page rather than the membership page.
 
 The apps themselves are built from source in [`pet/`](../pet/README.md) — Swift
 for the Mac, C# for Windows — and the two downloads are checked into

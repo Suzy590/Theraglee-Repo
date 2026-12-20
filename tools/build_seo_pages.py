@@ -718,9 +718,9 @@ def quizzes_page(quizzes: list[dict], site: str) -> str:
          "a": "Most have four or five questions and take two to five minutes. Your answers save "
               "to your own dashboard, so you can stop and pick a quiz up later."},
         {"q": "Do I need to pay?",
-         "a": "The quizzes are part of the Basic membership. Reading is free: every article on "
-              "Theraglee is free to read, and a free account, no card needed, lets you save "
-              "articles and track what you have read."},
+         "a": "No. The quizzes are free with a Theraglee member account, which asks for no card "
+              "and includes everything on the site. Every article is free to read without an "
+              "account at all."},
         {"q": "Who can see my answers?",
          "a": "Only you. Quiz answers live in your private dashboard. Therapists never see them, "
               "even if you switch on Theraglee Match Mode."},
@@ -750,7 +750,7 @@ def quizzes_page(quizzes: list[dict], site: str) -> str:
         '      </section>',
         '      <section class="seo-block seo-catalog">',
         '        <h2>All quizzes by topic</h2>',
-        '        <p>Quizzes are part of the Basic membership. Opening one from here takes you to the quiz itself, where you can sign in or see membership options.</p>',
+        '        <p>Quizzes are free with a Theraglee member account. Opening one from here takes you to the quiz itself, where you can sign in or create a free account.</p>',
         listing,
         '      </section>',
         faq_html,
@@ -777,8 +777,9 @@ def worksheets_page(worksheets: list[dict], site: str) -> str:
               "or treat anything, and a worksheet is a place to think on paper, not a clinical "
               "tool. A therapist can help you decide what to do with what you notice."},
         {"q": "Do I need to pay?",
-         "a": "Worksheets are part of the Basic membership. Every article on Theraglee is free to "
-              "read, and a free account, no card needed, lets you save articles for later."},
+         "a": "No. Worksheets are free with a Theraglee member account, which asks for no card "
+              "and includes everything on the site. Every article is free to read without an "
+              "account at all."},
         {"q": "Does anyone else see what I write?",
          "a": "No. Your answers save to your own private dashboard. Therapists never see them, "
               "even if you switch on Theraglee Match Mode."},
@@ -819,7 +820,7 @@ def worksheets_page(worksheets: list[dict], site: str) -> str:
         '      </section>',
         '      <section class="seo-block seo-catalog">',
         '        <h2>All worksheets by topic</h2>',
-        '        <p>Worksheets are part of the Basic membership. Opening one from here takes you to the worksheet itself, where you can sign in or see membership options.</p>',
+        '        <p>Worksheets are free with a Theraglee member account. Opening one from here takes you to the worksheet itself, where you can sign in or create a free account.</p>',
         listing,
         '      </section>',
         faq_html,
@@ -1606,8 +1607,9 @@ def llms_txt(site: str, *, articles: list[dict], by_tag: dict[str, list[dict]],
         "",
         "Facts worth getting right: every article is free to read with no account; the "
         f"{len(tools)} self-discovery tools are free with no account; a free member account "
-        "(no card) adds the journal, checklists, challenges and Match Mode; quizzes and "
-        "worksheets are part of the paid Basic membership; therapists pay one flat listing "
+        "(no card) adds everything else, the journal, checklists, challenges, quizzes, "
+        "worksheets, mandalas, playlists, goals and Match Mode included, and there are no "
+        "paid member plans; therapists pay one flat listing "
         "rate with no per-session fees; member information is never sold, used for "
         "advertising, or used to train AI.",
         "",
@@ -1616,7 +1618,7 @@ def llms_txt(site: str, *, articles: list[dict], by_tag: dict[str, list[dict]],
         f"- [Find a therapist]({site}/therapists.html): license-verified directory, free to browse",
         f"- [Theraglee Match Mode]({site}/match-mode.html): how the right therapist finds you",
         f"- [For therapists]({site}/for-therapists.html): one flat rate, no per-session fees",
-        f"- [Membership plans]({site}/pricing.html): Free, Basic and Premium",
+        f"- [Free membership]({site}/pricing.html): one free member account with everything included",
         f"- [Privacy promise]({site}/privacy-promise.html): never sold, never advertised, never trained on",
         f"- [How to find a therapist]({site}/articles/how-to-find-a-therapist): a plain guide",
         "",
@@ -1635,8 +1637,8 @@ def llms_txt(site: str, *, articles: list[dict], by_tag: dict[str, list[dict]],
     for p in pages:
         lines.append(f"- [{p['h1']}]({site}/{p['path']}): {p['description']}")
     lines += [f"- [Journal prompts]({site}/tools/journal-prompts): the prompts members get one a day",
-              f"- [Quizzes]({site}/tools/quizzes): {len(quizzes)} short check-ins by topic (Basic membership)",
-              f"- [Worksheets]({site}/tools/worksheets): {len(worksheets)} fillable worksheets by topic (Basic membership)",
+              f"- [Quizzes]({site}/tools/quizzes): {len(quizzes)} short check-ins by topic (free account)",
+              f"- [Worksheets]({site}/tools/worksheets): {len(worksheets)} fillable worksheets by topic (free account)",
               "",
               f"## Challenges ({len(challenges)} themes, free account)",
               f"- [Every theme]({site}/challenges/themes): one small to-do a day, 7 to 365 days"]

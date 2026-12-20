@@ -5,7 +5,10 @@
 //
 // What this does beyond a plain Checkout call:
 //   - refuses to start a checkout while payments are switched off (admins can
-//     still test), and refuses the wrong plan for the account type;
+//     still test), refuses the wrong plan for the account type, and refuses
+//     the member plans outright: member accounts are free and carry
+//     everything (billing.ts, forSale), so only the therapist membership is
+//     ever sold here;
 //   - reuses the member's Stripe customer, created with an idempotency key;
 //   - sends someone who already has a live subscription to the billing portal
 //     to change plan, instead of selling them a second subscription;
@@ -21,8 +24,8 @@ import { CORS, json, readBody } from "../_shared/http.ts";
 import { admin, allowedOrigins, callerFrom, loadConfig } from "../_shared/supabase.ts";
 import { stripeClient } from "../_shared/stripe.ts";
 import {
-  foundingCheckoutNote, foundingOffer, hasLiveStripeSub, isInterval, isPlanKey, minuteBucket, PLANS, priceKeyFor,
-  safeReturnOrigin,
+  forSale, foundingCheckoutNote, foundingOffer, hasLiveStripeSub, isInterval, isPlanKey, MEMBERS_FREE_MESSAGE,
+  minuteBucket, PLANS, priceKeyFor, safeReturnOrigin,
 } from "../_shared/billing.ts";
 import type { Stripe } from "../_shared/stripe.ts";
 
@@ -64,6 +67,9 @@ Deno.serve(async (req) => {
     const plan = body.plan ?? "basic";
     const interval = isInterval(body.interval) ? body.interval : "monthly";
     if (!isPlanKey(plan)) return json({ error: "bad_plan", message: `Unknown plan "${plan}".` }, 400);
+    // Member accounts are free and include everything, so the member plans
+    // are not for sale to anyone, the administrator included.
+    if (!forSale(plan)) return json({ error: "members_free", message: MEMBERS_FREE_MESSAGE }, 400);
     const planCfg = PLANS[plan];
 
     const cfg = await loadConfig();

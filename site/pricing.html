@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Membership plans — Theraglee</title>
-<meta name="description" content="Free, Basic and Premium memberships for Theraglee members. Therapist and psychiatrist membership is separate.">
+<title>Free membership — Theraglee</title>
+<meta name="description" content="A Theraglee member account is free, no card needed, and includes everything. Therapist and psychiatrist membership is separate.">
 <link rel="canonical" href="https://theraglee.com/pricing.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Membership plans — Theraglee">
-<meta property="og:description" content="Free, Basic and Premium memberships for Theraglee members. Therapist and psychiatrist membership is separate.">
+<meta property="og:title" content="Free membership — Theraglee">
+<meta property="og:description" content="A Theraglee member account is free, no card needed, and includes everything. Therapist and psychiatrist membership is separate.">
 <meta property="og:url" content="https://theraglee.com/pricing.html">
 <meta property="og:site_name" content="Theraglee">
 <meta property="og:image" content="https://theraglee.com/assets/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Membership plans — Theraglee">
-<meta name="twitter:description" content="Free, Basic and Premium memberships for Theraglee members. Therapist and psychiatrist membership is separate.">
+<meta name="twitter:title" content="Free membership — Theraglee">
+<meta name="twitter:description" content="A Theraglee member account is free, no card needed, and includes everything. Therapist and psychiatrist membership is separate.">
 <meta name="twitter:image" content="https://theraglee.com/assets/social-card.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="assets/favicon.png" sizes="48x48">
@@ -25,26 +25,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="assets/styles.css">
 <style>
-  .plans{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:stretch}
-  .plan{background:var(--paper);border:1px solid var(--hair);border-radius:var(--r-lg);padding:26px;
-    display:flex;flex-direction:column;box-shadow:var(--shadow-1);position:relative}
-  .plan.featured{border-color:var(--lime-2);box-shadow:var(--shadow-2)}
-  .plan .flag{position:absolute;top:-11px;left:26px;background:var(--lime);color:var(--ink);
-    font-size:.72rem;font-weight:600;padding:3px 12px;border-radius:var(--r-pill)}
-  .price{font-size:2.5rem;font-weight:300;letter-spacing:-.03em;line-height:1;margin:12px 0 2px}
-  .price small{font-size:.95rem;color:var(--faint);font-weight:400;letter-spacing:0}
-  .plan ul{list-style:none;padding:0;margin:20px 0;flex:1}
-  .plan li{padding:7px 0 7px 26px;position:relative;font-size:.93rem;color:var(--ink-2)}
-  .plan li::before{content:"";position:absolute;left:2px;top:14px;width:13px;height:7px;
-    border-left:2px solid var(--lime-2);border-bottom:2px solid var(--lime-2);transform:rotate(-45deg)}
-  .plan li.lead{padding-left:0;font-weight:500;color:var(--ink)}
-  .plan li.lead::before{display:none}
-  .plan li.no{color:var(--faint)}
-  .plan li.no::before{border-color:var(--hair)}
-  .toggle{display:inline-flex;background:var(--sand);border-radius:var(--r-pill);padding:4px;gap:4px}
-  .toggle button{border:0;background:transparent;font:inherit;font-size:.9rem;padding:7px 18px;
-    border-radius:var(--r-pill);cursor:pointer;color:var(--muted)}
-  .toggle button.on{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-1);font-weight:500}
   table.compare td,table.compare th{text-align:center}
   table.compare td:first-child,table.compare th:first-child{text-align:left;min-width:230px}
   .yes{color:var(--green);font-weight:600}
@@ -54,35 +34,32 @@
 <body>
 <main>
 <section class="section">
-  <div class="wrap center" style="max-width:60ch;margin-bottom:36px">
+  <div class="wrap center" style="max-width:62ch;margin-bottom:36px">
     <div id="who-alert"></div>
-    <h1>Start free. Upgrade when you're ready for more.</h1>
-    <p class="muted">Every account starts free — no card needed. Paid memberships unlock library
-      access and deeper tools, whenever you want them.</p>
-    <div class="toggle" id="cycle" role="group" aria-label="Billing period">
-      <button class="on" data-i="monthly">Monthly</button>
-      <button data-i="yearly">Yearly <span class="faint">· save ~17%</span></button>
+    <div class="row" style="justify-content:center;margin-bottom:16px">
+      <span class="badge live"><span class="dot"></span> For non-therapist members</span>
     </div>
+    <h1>Free for members. All of it.</h1>
+    <p class="muted">A member account is free, asks for no card, and opens everything on Theraglee:
+      the journal, every quiz and worksheet, challenges of any length, mandalas, playlists, goals,
+      the resource map and Theraglee Match Mode. There are no paid tiers and nothing to cancel.</p>
   </div>
 
   <div class="wrap">
-    <p class="notice" id="code-reminder" style="max-width:64ch;margin:0 auto 26px;text-align:center">
-      <strong>Have a discount code?</strong> Enter it on the checkout page <em>before</em> you pay:
-      tap <strong>Add promotion code</strong> just under the price. A code added after you pay only
-      covers your future bills, not the one already charged.</p>
-    <div class="plans" id="plans"></div>
-    <p class="tiers-note">Cancel anytime from your dashboard in two clicks. Your journal entries and
-      tracking history stay yours, free or paid.</p>
-    <p class="faint center" style="margin-top:10px" id="billing-note"></p>
+    <div id="plans"></div>
+    <p class="tiers-note" id="plans-note"></p>
   </div>
 </section>
 
 <section class="section tight" style="background:var(--paper);border-block:1px solid var(--hair)">
   <div class="wrap">
-    <h2 class="center">Feature by feature</h2>
+    <h2 class="center">What needs an account, and what doesn't</h2>
+    <p class="muted center" style="max-width:62ch;margin:10px auto 0">Articles, the self-discovery tools and
+      the therapist directory are open to anyone. Everything that saves or tracks something for you
+      needs a free account, so it stays private to you.</p>
     <div class="scroll-x" style="margin-top:26px">
       <table class="data compare">
-        <thead><tr><th>Feature</th><th>Registered Free</th><th>Basic</th><th>Premium</th></tr></thead>
+        <thead><tr><th>Feature</th><th>No account</th><th>Free member account</th></tr></thead>
         <tbody id="compare"></tbody>
       </table>
     </div>
@@ -99,7 +76,7 @@
           <p class="muted" style="margin:0;max-width:64ch">Therapist and psychiatrist membership is a separate account
             with its own sign-in page and one flat price. It covers a verified listing, a protected
             phone number, referral stats, <strong>Theraglee Match Mode</strong> requests and the
-            clinician library. None of it is part of the member plans above.</p>
+            clinician library. None of it is part of the free member account above.</p>
         </div>
         <div class="row">
           <a class="btn" href="for-therapists.html#membership">See the membership</a>
@@ -115,10 +92,19 @@
     <h2>Questions</h2>
     <div class="stack">
       <div class="card"><h3>Do I need a card to register?</h3>
-        <p class="muted" style="margin:0">No. Registered Free is $0 forever, no card required.</p></div>
-      <div class="card"><h3>Can I cancel?</h3>
-        <p class="muted" style="margin:0">Any time, from your dashboard in two clicks. You keep access
-          until the end of the period you already paid for.</p></div>
+        <p class="muted" style="margin:0">No. A member account is $0 forever, no card required, and
+          nothing on the member side is ever charged for.</p></div>
+      <div class="card"><h3>Is anything held back for a paid plan?</h3>
+        <p class="muted" style="margin:0">No. Every member has everything: quizzes, worksheets, trivia,
+          the desktop pet, mandalas, playlists, goals, the resource map and challenges up to a full
+          year. The only paid membership on Theraglee is the one for licensed therapists and
+          psychiatrists, which is a separate account.</p></div>
+      <div class="card"><h3>I bought a Basic or Premium membership before. What happens now?</h3>
+        <p class="muted" style="margin:0">Everything those plans unlocked is now included in every member
+          account, so you lose nothing by canceling. Your paid membership keeps billing until you cancel it,
+          which you can do any time from the Membership tab of your <a href="account.html">account page</a>
+          under <em>Manage billing</em>. You keep access to the end of the period you already paid for, and
+          to everything after that too, for free.</p></div>
       <div class="card"><h3>Is any of this therapy?</h3>
         <p class="muted" style="margin:0">No. Theraglee is educational and supportive only, and
           nothing here diagnoses or treats a condition. The directory is there when you want
@@ -143,109 +129,40 @@
           one tap hides your profile again whenever you like, and you can block any therapist or
           psychiatrist with one tap.</p></div>
       <div class="card"><h3>What happens to my journal and quiz history?</h3>
-        <p class="muted" style="margin:0">It stays yours and private to your account. Downgrading
-          never deletes it — it just locks the tools that created it until you upgrade again.</p></div>
+        <p class="muted" style="margin:0">It stays yours and private to your account for as long as
+          you keep the account. Deleting the account removes it, for good.</p></div>
     </div>
   </div>
 </section>
 </main>
 
 <script type="module">
-import { chrome, sb, startCheckout, esc, qs, toast } from './assets/app.js';
-import { PLANS as TIERS } from './assets/plans.js';
+import { chrome, esc } from './assets/app.js';
+import { PLANS, PLANS_NOTE, tierCards } from './assets/plans.js';
 const a = await chrome({ active:'pricing.html' });
 
-const { data: cfgRows } = await sb.from('app_config').select('key,value');
-const cfg = Object.fromEntries((cfgRows||[]).map(r=>[r.key,r.value]));
-const live = cfg.stripe_enabled === 'true';
-const money = k => cfg['display_'+k] || '—';
+// The card and its feature list come from assets/plans.js, the same copy the
+// landing page, dashboard and account page show.
+document.getElementById('plans').innerHTML = tierCards({ level: a.level });
+document.getElementById('plans-note').textContent = PLANS_NOTE;
 
-let cycle = 'monthly';
+// Open to anyone: the first feature on the card and the two others that
+// need no account; everything else is free with an account.
+const OPEN = /no account needed|library of mental health articles|self-discovery tools/i;
+document.getElementById('compare').innerHTML = PLANS[0].feats.map((label) => {
+  const open = OPEN.test(label);
+  return `<tr><td>${esc(label).replace('Theraglee Match Mode','<strong>Theraglee Match Mode</strong>')}</td>
+    <td class="${open?'yes':'no'}">${open?'✓':'—'}</td><td class="yes">✓</td></tr>`;
+}).join('');
 
-// Tier names and feature lists come from assets/plans.js, the same copy the
-// landing page, dashboard and account page show. Prices come from app_config.
-const tier = (key) => TIERS.find((t) => t.key === key);
-// price and sub are functions so they follow the monthly/yearly toggle.
-const paid = (key) => ({
-  price: () => '$' + money(key + '_' + cycle),
-  sub: () => 'per ' + (cycle === 'monthly' ? 'month' : 'year'),
-});
-const PLANS = [
-  { ...tier('free'), price: () => '$0', sub: () => 'forever, no card required',
-    cta: { label: tier('free').cta.label, href: tier('free').cta.href } },
-  { ...tier('basic'),   ...paid('basic'),   cta: { plan: 'basic' } },
-  { ...tier('premium'), ...paid('premium'), cta: { plan: 'premium' } },
-];
-
-// Every feature with the lowest tier that includes it, for the table below.
-const COMPARE = TIERS.flatMap((t) =>
-  t.feats.filter((f) => !/^Everything in /.test(f)).map((f) => [f, t.level]));
-
-function render(){
-  document.getElementById('plans').innerHTML = PLANS.map(p=>{
-    const mine = a.level === p.level;
-    const cta = p.cta.plan
-      ? (mine ? `<a class="btn ghost block" href="account.html">Your current plan</a>`
-              : `<button class="btn block ${p.featured?'':'ghost'}" data-plan="${p.cta.plan}">
-                   ${a.level > p.level ? 'Switch plan' : 'Go ' + p.name}</button>`)
-      : (mine ? `<a class="btn ghost block" href="account.html">Your current plan</a>`
-              : a.level > p.level ? `<span class="btn ghost block" style="cursor:default;opacity:.7">Included in your plan</span>`
-              : `<a class="btn ghost block" href="${p.cta.href}">${esc(p.cta.label)}</a>`);
-    return `<div class="plan ${p.featured?'featured':''}">
-      ${p.featured?'<span class="flag">Most popular</span>':''}
-      <h3>${esc(p.name)}</h3>
-      <div class="price">${p.price()}</div>
-      <small class="faint">${p.sub()}</small>
-      <ul>${p.feats.map((f)=>`<li class="${/^Everything in /.test(f)?'lead':''}">${esc(f)}</li>`).join('')}</ul>
-      ${cta}</div>`;
-  }).join('');
-
-  document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{
-    // Admins can test a checkout before payments are switched on; the server
-    // applies the same exception, and everyone else is still turned away.
-    if(!live && a.profile?.role !== 'admin'){
-      toast('Payments are not switched on yet — see the admin screen.','err'); return;
-    }
-    startCheckout(b.dataset.plan, cycle, b);
-  }));
-
-  document.getElementById('billing-note').textContent = live
-    ? 'Secure payments by Stripe. Cancel any time from your account.'
-    : 'Payments are not switched on yet. Free and Registered Free memberships work now.';
-}
-
-document.querySelectorAll('#cycle button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#cycle button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); cycle = b.dataset.i; render();
-}));
-
-document.getElementById('compare').innerHTML = COMPARE.map(([label,min])=>
-  `<tr><td>${esc(label).replace('Theraglee Match Mode','<strong>Theraglee Match Mode</strong>')}</td>${[1,2,3].map(l=>
-    `<td class="${l>=min?'yes':'no'}">${l>=min?'✓':'—'}</td>`).join('')}</tr>`).join('');
-
-render();
 if (a.profile?.role === 'therapist') {
   document.getElementById('who-alert').innerHTML = `<div class="notice warn" style="margin-bottom:22px;text-align:left">
-    <strong>You are signed in with a therapist account.</strong> These plans are for members.
+    <strong>You are signed in with a therapist account.</strong> The free membership is for members.
     Your own membership is managed on your <a href="therapist-dashboard.html#membership">practice dashboard</a>.</div>`;
 }
-if (qs('checkout')==='cancelled') toast('Checkout canceled — nothing was charged.');
-
-// Someone who clicked a plan while signed out comes back here with ?plan=
-// (and ?interval=) once their account exists, and goes straight on to
-// checkout. The address is cleaned first so Back from Stripe does not reopen it.
-{
-  const want = qs('plan'), iv = qs('interval');
-  if (['basic','premium'].includes(want) && a.authenticated && a.profile?.role !== 'therapist') {
-    history.replaceState(null, '', 'pricing.html');
-    if (['monthly','yearly'].includes(iv) && iv !== cycle) {
-      cycle = iv;
-      document.querySelectorAll('#cycle button').forEach(x=>x.classList.toggle('on', x.dataset.i===iv));
-      render();
-    }
-    document.querySelector(`[data-plan="${want}"]`)?.click();
-  }
-}
+// Older links arrive here with ?plan=basic or ?plan=premium, or back from a
+// checkout. There is nothing to buy any more, so the address is just cleaned.
+if (location.search) history.replaceState(null, '', 'pricing.html');
 </script>
 </body>
 </html>

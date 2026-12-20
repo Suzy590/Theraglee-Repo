@@ -244,9 +244,9 @@ the policy text and the privacy promise page need to say so too.
   enough to earn a search result; the topic pages carry them well for now. The
   handful with real search demand (feelings wheel, breathing) get hand-written
   pages instead.
-- **Pages for each quiz and worksheet.** They are part of the paid Basic
-  membership, so a visitor from a search would hit a paywall. If a few quizzes
-  are ever made free, give those pages.
+- **Pages for each quiz and worksheet.** They need a (free) member account,
+  so a visitor from a search would hit a sign-up wall rather than the quiz.
+  If a few quizzes are ever opened to visitors, give those pages.
 - **Author pages and credentials.** Google weighs who wrote health content.
   The honest version needs real names and real credentials from the owner; a
   made-up "reviewed by" would do more harm than good. When there is a clinical

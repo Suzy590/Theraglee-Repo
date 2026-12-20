@@ -10,7 +10,7 @@ anyone until the last step.
 
 | Stripe product | What it does here | Where |
 |---|---|---|
-| **Billing + Payments** | The Basic, Premium and Therapist memberships. Stripe's hosted Checkout page takes the card, Stripe bills it every month or year, and the member manages or cancels from Stripe's hosted billing portal. Deleting the account ends the membership too. | `stripe-checkout`, `stripe-portal`, `stripe-webhook`, `delete-account` |
+| **Billing + Payments** | The Therapist membership. Stripe's hosted Checkout page takes the card, Stripe bills it every month or year, and the therapist manages or cancels from Stripe's hosted billing portal. Deleting the account ends the membership too. **Member accounts are free since December 19, 2026**: the Basic and Premium plans are no longer sold (`stripe-checkout` refuses them, see `forSale()` in `_shared/billing.ts`), and nothing on the member side touches Stripe. The webhook still reads the member subscriptions bought before that date until each is canceled. | `stripe-checkout`, `stripe-portal`, `stripe-webhook`, `delete-account` |
 | **Tax** | Works out and collects US sales tax on memberships, state by state, once you tell Stripe where you are registered. | `stripe-checkout` (`stripe_tax_enabled` switch) |
 | **Radar** | Stripe's fraud screening on every card. Runs on its own; rules live in the Dashboard. Early warnings and disputes are written to `billing_alerts`. | `stripe-webhook` |
 | **Connect** | A client pays a verified therapist for a session from the therapist's profile. Theraglee keeps a percentage and Stripe pays the rest into the therapist's own bank account. | `stripe-connect`, `stripe-session-checkout`, `stripe-webhook` |
@@ -77,8 +77,11 @@ founding sign-up in `stripe-checkout` and `stripe-webhook`.
 
 ## How a membership flows
 
-1. A signed-in member clicks a plan on `pricing.html`. The browser calls
-   `stripe-checkout` with the plan and interval.
+This is the therapist membership; member accounts are free and never reach
+Checkout (`pricing.html` sells nothing).
+
+1. A signed-in therapist clicks a plan on the practice dashboard's Membership
+   tab. The browser calls `stripe-checkout` with the plan and interval.
 2. The function checks the account type matches the plan, finds (or creates)
    the member's Stripe customer, and creates a Checkout Session. If the member
    already has a live subscription it opens the billing portal's "change plan"

@@ -1,6 +1,6 @@
 # Mental Health Goals: the goal, the milestones, the stepping stones
 
-**Mental Health Goals** is a Premium (level 3) tab on the member dashboard's
+**Mental Health Goals** is a level 3 tab (every member account is level 3) on the member dashboard's
 menu bar (`dashboard.html#goals`); `site/goals.html` forwards there. It is built
 from three levels, top to bottom, and one picture beside them:
 
