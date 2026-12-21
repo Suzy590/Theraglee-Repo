@@ -1,7 +1,9 @@
 # "I'm full": pausing new clients
 
-A therapist whose caseload is full flips **I'm full** on the Membership tab of
-the practice dashboard (`fullSwitch()` in `site/therapist-dashboard.html`).
+A therapist whose caseload is full flips **I'm full** at the top of the Home
+tab of the practice dashboard, beside the members it pauses (`fullSwitch()` in
+`site/therapist-dashboard.html`; it sat on the Membership tab until
+2026-12-20).
 The `listing-pause` Edge Function is the only thing that writes
 `therapist_profiles.paused_at` (the `therapist_guard` trigger freezes the
 column for the browser); `listingPausePlan` in
