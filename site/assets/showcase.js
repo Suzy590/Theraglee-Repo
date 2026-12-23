@@ -11,17 +11,18 @@
    The script reads which way the track runs from its CSS, so one strip can be a
    column on a wide screen and a row on a phone.
    ========================================================================== */
-import { DOORS, LOCK_LABEL } from './app.js';
+import { DOORS } from './app.js';
 
 /* [name, description, where it opens, tier needed, public]. Tier 0 is open to
    everyone, 1 to 3 need a free account, which has everything (see TIERS in
-   app.js). The label on the card says what the feature needs. A fifth entry of
+   app.js). The cards carry no label: every feature is free with an account,
+   so there is nothing to tell a member apart. A fifth entry of
    true marks a page anyone can read (an explainer rather than the feature
    itself): the card links straight to it whoever is looking, instead of sending
    a visitor to sign-up first.
    The first entry is Theraglee Match Mode, drawn bigger and in brand green. The
-   switch itself is part of the free membership (tier 1), so the card says Free;
-   the card opens match-mode.html, the public explainer, for everyone. It
+   switch itself is part of the free membership (tier 1); the card opens
+   match-mode.html, the public explainer, for everyone. It
    opens the strip and comes round again after every four other features
    (see cardOrder), so it is never far away however far someone scrolls. */
 export const FEATURES = [
@@ -68,7 +69,7 @@ export const FEATURES = [
    'Pick a theme, choose 7 days to a year, and check off one small to-do a day.',
    'challenges.html', 1],
   ['Articles',
-   'New mental health reads added every day, open to everyone.',
+   'New mental health reads added every day.',
    'articles.html', 0],
   ['Mandalas',
    'Print one for your pencils, or color it right on the screen.',
@@ -93,12 +94,6 @@ export const FEATURES = [
 const BETWEEN = 4;         // other features between one Match Mode card and the next
 const ADVANCE_MS = 3000;   // how long each card is shown before the strip moves on
 const RESUME_MS  = 9000;   // how long after the visitor last touched it before it moves again
-
-/** The label on a card: who can open the feature. Every card carries one, whoever
-    is looking, so the explore section's "the label on each tile tells you which"
-    holds for a member as much as for a visitor. Everything a member can open is
-    free with an account, so there are two labels. */
-const tierLabel = (need) => need === 0 ? 'Open to everyone' : LOCK_LABEL;
 
 /** Where a card sends someone (see the note at the top). A public page opens
     for everyone whatever the feature needs. */
@@ -151,11 +146,10 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
         const star = feature === FEATURES[0];
         return `<a class="showcase-card${star ? ' star' : ''}${locked ? ' locked' : ''}"
             href="${hrefFor(href, need, a, pub)}"
-            aria-label="${name}, ${need === 0 ? 'open to everyone' : 'free with an account'}">
+            aria-label="${name}">
           ${star ? '<span class="showcase-flag"><span class="dot"></span> Featured</span>' : ''}
           <strong class="showcase-name">${name}</strong>
           <span class="showcase-blurb">${blurb}</span>
-          <span class="badge ${locked ? 'lock' : 'gray'}">${tierLabel(need)}</span>
         </a>`;
       }).join('')}
     </div>
