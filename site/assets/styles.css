@@ -121,7 +121,6 @@ em.script{font-family:var(--serif);font-style:italic;font-weight:400;color:var(-
 .showcase-card:focus-visible{outline:2px solid var(--lime-2);outline-offset:2px}
 .showcase-name{display:block;font-size:1.22rem;font-weight:600;line-height:1.15;letter-spacing:-.02em}
 .showcase-blurb{display:block;font-size:.86rem;font-weight:400;line-height:1.4;color:var(--muted)}
-.showcase-card .badge{align-self:flex-start;margin-top:auto;font-size:.68rem;padding:2px 9px}
 .showcase-card.locked{background:linear-gradient(180deg,var(--paper),var(--sand))}
 /* Theraglee Match Mode: the showiest card, in the deep green of its band on the landing page. */
 .showcase-card.star{flex-basis:340px;position:relative;overflow:hidden;border-color:var(--green-deep);
