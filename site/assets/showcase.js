@@ -1,7 +1,8 @@
 /* ==========================================================================
    Theraglee — the feature showcase.
    A run of cards, one per feature, that the visitor can scroll or swipe and
-   that advances by itself when left alone. Every card is a link. A feature
+   that advances by itself when left alone. The run has no end: cards that
+   have gone past come round again. Every card is a link. A feature
    the viewer cannot open yet sends a visitor to sign-up (and on to the feature
    afterwards), and a signed-in member whose tier is too low to the plans.
    chrome() in app.js stands it beside the page on every page except the
@@ -159,50 +160,59 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
   else target.insertAdjacentElement('afterend', sec);
 
   const track = sec.querySelector('.showcase-track');
-  const cards = [...track.querySelectorAll('.showcase-card')];
+  // Read fresh each time: forward() and back() reorder the cards.
+  const cards = () => [...track.children];
 
   // Which way the cards run: down the page (the column beside the content) or
   // across it (the strip). The stylesheet decides, and may change its mind
   // when the window is resized, so this is read fresh for every move.
   const down = () => getComputedStyle(track).flexDirection === 'column';
   // Where a card starts, measured from the start of the strip.
-  const startOf = (c) => down() ? c.offsetTop - cards[0].offsetTop : c.offsetLeft - cards[0].offsetLeft;
+  const startOf = (c) => down() ? c.offsetTop - track.firstElementChild.offsetTop
+                                : c.offsetLeft - track.firstElementChild.offsetLeft;
   // How far the strip has scrolled.
   const scrolled = () => down() ? track.scrollTop : track.scrollLeft;
   // The card nearest the start of the strip, which is the one "on show".
   const current = () => {
     const x = scrolled();
-    let best = 0, gap = Infinity;
-    cards.forEach((c, i) => { const d = Math.abs(startOf(c) - x); if (d < gap) { gap = d; best = i; } });
+    let best = null, gap = Infinity;
+    cards().forEach((c) => { const d = Math.abs(startOf(c) - x); if (d < gap) { gap = d; best = c; } });
     return best;
   };
-  // The strip cannot scroll past its last screenful, so the last few cards
-  // never reach the start. Once it is there, the next step is back to the beginning.
-  const atEnd = () => down()
-    ? track.scrollTop + track.clientHeight >= track.scrollHeight - 2
-    : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const goTo = (i) => {
-    const n = (i + cards.length) % cards.length;
-    const to = startOf(cards[n]);
-    track.scrollTo({ ...(down() ? { top: to } : { left: to }), behavior: reduceMotion ? 'auto' : 'smooth' });
+  const scrollTo = (to, behavior) =>
+    track.scrollTo({ ...(down() ? { top: to } : { left: to }), behavior });
+  const glide = (to) => scrollTo(to, reduceMotion ? 'auto' : 'smooth');
+
+  /* ---- a strip without an end ----
+     The run of cards is a ring. Before each step forward, every card that has
+     already gone past the start of the strip is moved to the end of the run,
+     where it comes round again; before a step back from the first card, the
+     last card is moved to the front. The cards that move are off screen, and
+     the scroll position is corrected by the same distance before the browser
+     paints, so nothing on screen shifts: the strip simply keeps going the way
+     it was headed instead of spinning back to the beginning. */
+  const rotate = (cur, move) => {
+    const was = startOf(cur), at = scrolled();
+    move();
+    scrollTo(at + startOf(cur) - was, 'instant');
   };
-  // One step is the next card that starts further along the strip. In a
-  // single row or column that is simply the next card; where the stylesheet
-  // lays the strip out in two rows (the landing page), the two cards of a
-  // column share a start, so a step skips to the next column.
-  const x0 = () => startOf(cards[current()]);
   const forward = () => {
-    if (atEnd()) return goTo(0);
-    const i = cards.findIndex(c => startOf(c) > x0());
-    goTo(i < 0 ? 0 : i);
+    const cur = current();
+    const x = startOf(cur);
+    const gone = cards().filter(c => startOf(c) < x);
+    if (gone.length) rotate(cur, () => track.append(...gone));
+    const next = cards().find(c => startOf(c) > startOf(cur));
+    if (next) glide(startOf(next));
   };
   const back = () => {
-    const x = x0();
-    let i = -1;
-    cards.forEach((c, k) => { if (startOf(c) < x) i = k; });
-    goTo(i < 0 ? cards.length - 1 : i);
+    const cur = current();
+    const x = startOf(cur);
+    let prev = null;
+    cards().forEach((c) => { if (startOf(c) < x) prev = c; });
+    if (!prev) { prev = cards().at(-1); rotate(cur, () => track.prepend(prev)); }
+    glide(startOf(prev));
   };
 
   /* ---- moving by itself ----

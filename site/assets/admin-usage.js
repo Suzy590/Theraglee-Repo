@@ -31,7 +31,7 @@ export const FEATURES = [
   ['nearby',      'Local resource map',         'places searched',              'tab opens',                   ['Mental Health Local Resource Map']],
   ['today',       'Today tab (daily content)',  'tab opens',                    'daily emails sent',           ['Daily Quote', 'Daily Mental Health Tip', 'Daily Mental Health Did You Know', 'Daily Affirmation']],
   ['favorites',   'Favorites and save for later', 'items marked',               null,                          []],
-  ['therapists',  'Therapist directory',        'profile views',                'messages sent to therapists', ['Find a Therapist']],
+  ['therapists',  'Therapist directory',        'profile views',                'messages sent to therapists', ['Find a Therapist or Psychiatrist']],
   ['match',       'Theraglee Match Mode',       'messages exchanged',           'members have it on now',      ['Theraglee Match Mode']],
   ['calls',       'Tracking numbers',           'calls answered',               null,                          []],
   ['toolmail',    'Sunday tool email',          'sign-ups',                     'emails sent',                 []],
