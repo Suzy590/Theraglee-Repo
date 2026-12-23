@@ -620,7 +620,7 @@ async function home(){
   const shown = insOnly ? rows.filter(m => takesInsurance(T.insurances, m.insurance)) : rows;
 
   render(`
-    <h2>Members who have toggled <span style="color:var(--green)">ON</span> <strong>Theraglee Match Mode</strong></h2>
+    <h2>Your <strong>Theraglee Match Mode</strong> matches will appear here</h2>
     ${foundingNote}
     ${isPaused() ? '' : !liveListing ? `<div class="notice warn" style="margin-top:16px">Your listing has
       to be live before you can reach out.</div>` : ''}
