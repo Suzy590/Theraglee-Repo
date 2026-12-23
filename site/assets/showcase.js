@@ -1,7 +1,7 @@
 /* ==========================================================================
    Theraglee — the feature showcase.
    A run of cards, one per feature, that the visitor can scroll or swipe and
-   that advances by itself when left alone. The run has no end: cards that
+   that glides along slowly by itself when left alone. The run has no end: cards that
    have gone past come round again. Every card is a link. A feature
    the viewer cannot open yet sends a visitor to sign-up (and on to the feature
    afterwards), and a signed-in member whose tier is too low to the plans.
@@ -93,7 +93,7 @@ export const FEATURES = [
 ];
 
 const BETWEEN = 4;         // other features between one Match Mode card and the next
-const ADVANCE_MS = 3000;   // how long each card is shown before the strip moves on
+const SPEED      = 28;     // how fast the strip glides by itself, in pixels a second
 const RESUME_MS  = 9000;   // how long after the visitor last touched it before it moves again
 
 /** Where a card sends someone (see the note at the top). A public page opens
@@ -196,7 +196,9 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
   const rotate = (cur, move) => {
     const was = startOf(cur), at = scrolled();
     move();
-    scrollTo(at + startOf(cur) - was, 'instant');
+    const delta = startOf(cur) - was;
+    scrollTo(at + delta, 'instant');
+    return delta;
   };
   const forward = () => {
     const cur = current();
@@ -216,27 +218,54 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
   };
 
   /* ---- moving by itself ----
-     Advances one card at a time while the strip is on screen, the tab is
-     visible and the visitor is not using it. Anything they do (hover, touch,
-     wheel or trackpad, keyboard, focus) pauses it, and it resumes once they
-     have been still for a while. The visitor's own scrolling is caught by those
-     input events rather than by scroll events, which the strip's own moves and
-     the browser's snap adjustments fire too. People who ask their device for
-     less motion get a strip that stays put until they move it. */
-  let timer = null, held = false, resume = null, seen = true;
-  const stop  = () => { clearTimeout(timer); timer = null; };
+     Glides along at a walking pace (SPEED) while the strip is on screen, the
+     tab is visible and the visitor is not using it: a few pixels every frame,
+     never a hop. A card that has gone wholly past the start is carried round
+     to the end of the run as it goes, so the glide never reaches an end.
+     Anything the visitor does (hover, touch, wheel or trackpad, keyboard,
+     focus) pauses it, and it resumes once they have been still for a while.
+     The visitor's own scrolling is caught by those input events rather than
+     by scroll events, which the strip's own moves fire too. The stylesheet's
+     snap points are switched off while the strip glides (they would pull it
+     back onto a card every frame) and come back the moment the visitor starts
+     to scroll it themselves, so a swipe still settles on a card. People who
+     ask their device for less motion get a strip that stays put until they
+     move it. */
+  const size = (c) => down() ? c.offsetHeight : c.offsetWidth;
+  const room = () => down() ? track.scrollHeight - track.clientHeight : track.scrollWidth - track.clientWidth;
+  let frame = null, last = 0, pos = 0, held = false, resume = null, seen = true;
+  const stop = () => { cancelAnimationFrame(frame); frame = null; last = 0; };
+  const tick = (now) => {
+    frame = requestAnimationFrame(tick);
+    if (!last) { last = now; return; }
+    const dt = Math.min(now - last, 100);   // a long pause (a background tab) is not a leap
+    last = now;
+    if (room() <= 0) return;                // everything fits: nothing to glide
+    pos += SPEED * dt / 1000;
+    const cur = cards().find(c => startOf(c) + size(c) > pos);
+    const gone = cards().filter(c => c !== cur && startOf(c) < startOf(cur));
+    if (cur && gone.length) pos += rotate(cur, () => track.append(...gone));
+    pos = Math.min(pos, room());
+    scrollTo(pos, 'instant');
+  };
   const start = () => {
-    if (reduceMotion || timer || held || !seen || document.hidden) return;
-    timer = setTimeout(() => { timer = null; forward(); start(); }, ADVANCE_MS);
+    if (reduceMotion || frame || held || !seen || document.hidden) return;
+    track.style.scrollSnapType = 'none';
+    pos = scrolled();
+    frame = requestAnimationFrame(tick);
   };
   const pause = () => {
     stop(); held = true;
     clearTimeout(resume);
     resume = setTimeout(() => { held = false; start(); }, RESUME_MS);
   };
+  // The visitor is about to scroll the strip by hand: let it snap again.
+  const snapBack = (e) => { if (track.contains(e.target)) track.style.scrollSnapType = ''; };
 
   ['pointerdown', 'wheel', 'touchstart', 'keydown', 'focusin'].forEach(ev =>
     sec.addEventListener(ev, pause, { passive: true }));
+  ['pointerdown', 'wheel', 'touchstart'].forEach(ev =>
+    sec.addEventListener(ev, snapBack, { passive: true }));
   sec.addEventListener('mouseenter', () => { stop(); held = true; clearTimeout(resume); });
   sec.addEventListener('mouseleave', () => { held = false; start(); });
 

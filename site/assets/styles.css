@@ -98,7 +98,7 @@ em.script{font-family:var(--serif);font-style:italic;font-weight:400;color:var(-
 /* ---------- feature showcase (assets/showcase.js) ----------
    The run of feature cards. On the landing page it is a strip that scrolls
    sideways; on every other page it is a column beside the content (.aside,
-   below). Snap points, moves by itself when left alone, and the scrollbar stays
+   below). Snap points, glides along by itself when left alone, and the scrollbar stays
    hidden so it reads as a carousel rather than a scrolling box. */
 .showcase{padding:14px 0 18px;background:var(--paper);border-bottom:1px solid var(--hair)}
 .showcase-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
