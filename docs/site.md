@@ -576,12 +576,14 @@ link:
 | Therapist account | Straight to the feature | `pricing.html`, which explains the two kinds of account |
 
 The strip scrolls (swipe, trackpad, the arrow buttons, or the arrow
-keys once it has focus) and moves on to the next card by itself every few
-seconds when nobody is using it. The run has no end: before each step, the
-cards that have already gone past are moved to the back of the run (off
-screen, with the scroll position corrected by the same distance), so the strip
-keeps going the way it was headed and the cards come round again instead of it
-spinning back to the first. Hovering, touching, scrolling, or tabbing into
+keys once it has focus) and glides along slowly and steadily by itself when
+nobody is using it, a few pixels a frame rather than a hop from card to card
+(`SPEED` in `showcase.js`, in pixels a second). The run has no end: a card
+that has gone wholly past is moved to the back of the run (off screen, with
+the scroll position corrected by the same distance), so the strip keeps going
+the way it was headed and the cards come round again instead of it spinning
+back to the first. The arrows and arrow keys still move it one card at a
+time, and they go round the same ring. Hovering, touching, scrolling, or tabbing into
 it pauses that, and it resumes after a few seconds of quiet. It also stays put
 while the tab is hidden, while it is scrolled off screen, and for anyone whose
 device asks for reduced motion.
