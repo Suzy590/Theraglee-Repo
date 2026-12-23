@@ -565,11 +565,9 @@ and `for-therapists/compare`) have none: they pitch the practice membership to
 clinicians, not the member features, so the pitch takes the full width.
 
 Each card is the feature's name in large bold type over a one-line
-description, with a pill at the foot naming who can open it: **Open to
-everyone** or **Free account**. The pill is on every card
-whoever is looking (the explore section's copy promises "the label on each
-tile tells you which"); it is gray when the viewer can open the feature and
-amber (`.badge.lock`) when it is above their tier. Each card is a link:
+description. It carries no label saying who can open it: every feature is
+free with a member account, so there is nothing to tell apart. Each card is a
+link:
 
 | Viewer | Feature they can open | Feature above their tier |
 |---|---|---|
@@ -579,8 +577,11 @@ amber (`.badge.lock`) when it is above their tier. Each card is a link:
 
 The strip scrolls (swipe, trackpad, the arrow buttons, or the arrow
 keys once it has focus) and moves on to the next card by itself every few
-seconds when nobody is using it, and starts over from the first card once it
-reaches the end. Hovering, touching, scrolling, or tabbing into
+seconds when nobody is using it. The run has no end: before each step, the
+cards that have already gone past are moved to the back of the run (off
+screen, with the scroll position corrected by the same distance), so the strip
+keeps going the way it was headed and the cards come round again instead of it
+spinning back to the first. Hovering, touching, scrolling, or tabbing into
 it pauses that, and it resumes after a few seconds of quiet. It also stays put
 while the tab is hidden, while it is scrolled off screen, and for anyone whose
 device asks for reduced motion.
