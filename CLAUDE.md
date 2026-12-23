@@ -153,7 +153,7 @@ the guide.
 
 ## "I'm full" pauses Match Mode, not the listing or the bill
 
-A therapist flips **I'm full** at the top of the practice dashboard's Home tab.
+A therapist flips **I'm full** in the top-right corner of the practice dashboard.
 Only the `listing-pause` Edge Function writes `therapist_profiles.paused_at`
 (the guard trigger freezes it for the browser). While it is set, Theraglee
 Match Mode shows them nobody new (`member_discovery`, the outreach policy,

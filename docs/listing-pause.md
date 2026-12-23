@@ -1,9 +1,12 @@
 # "I'm full": pausing new clients
 
-A therapist whose caseload is full flips **I'm full** at the top of the Home
-tab of the practice dashboard, beside the members it pauses (`fullSwitch()` in
-`site/therapist-dashboard.html`; it sat on the Membership tab until
-2026-12-20).
+A therapist whose caseload is full flips **I'm full** in the top-right corner
+of the practice dashboard, on every tab (`fullSwitch()` in
+`site/therapist-dashboard.html`; it sat on the Membership tab until 2026-12-20
+and at the top of the Home tab until 2026-12-23). Under the switch, a circled
+"i" with "Caseload full? Flip this on." opens the explanation on hover or
+click, the way "How Theraglee Match Mode works" does on the member dashboard;
+while the switch is on it reads "Full since <date>." instead.
 The `listing-pause` Edge Function is the only thing that writes
 `therapist_profiles.paused_at` (the `therapist_guard` trigger freezes the
 column for the browser); `listingPausePlan` in
@@ -36,8 +39,7 @@ column for the browser); `listingPausePlan` in
   untouched. The function never calls Stripe.
 
 Flipping the switch off clears `paused_at`; the pill comes off and Match Mode
-resumes the same moment. The status badge on the dashboard reads
-"Live · not accepting new clients" while it is on.
+resumes the same moment.
 
 ## History
 
