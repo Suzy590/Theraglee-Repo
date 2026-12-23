@@ -172,12 +172,14 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
                                 : c.offsetLeft - track.firstElementChild.offsetLeft;
   // How far the strip has scrolled.
   const scrolled = () => down() ? track.scrollTop : track.scrollLeft;
-  // The card nearest the start of the strip, which is the one "on show".
-  const current = () => {
-    const x = scrolled();
-    let best = null, gap = Infinity;
-    cards().forEach((c) => { const d = Math.abs(startOf(c) - x); if (d < gap) { gap = d; best = c; } });
-    return best;
+  // The card under the start of the strip: the last one that begins at or
+  // before the given point. Only the cards before it have wholly gone past,
+  // the gap after them included, so moving those to the end never asks the
+  // strip for a position before its own start.
+  const under = (x) => {
+    let found = cards()[0];
+    cards().forEach((c) => { if (startOf(c) <= x) found = c; });
+    return found;
   };
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -201,18 +203,16 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
     return delta;
   };
   const forward = () => {
-    const cur = current();
-    const x = startOf(cur);
-    const gone = cards().filter(c => startOf(c) < x);
+    const cur = under(scrolled());
+    const gone = cards().filter(c => startOf(c) < startOf(cur));
     if (gone.length) rotate(cur, () => track.append(...gone));
     const next = cards().find(c => startOf(c) > startOf(cur));
     if (next) glide(startOf(next));
   };
   const back = () => {
-    const cur = current();
-    const x = startOf(cur);
+    const cur = under(scrolled());
     let prev = null;
-    cards().forEach((c) => { if (startOf(c) < x) prev = c; });
+    cards().forEach((c) => { if (startOf(c) < startOf(cur)) prev = c; });
     if (!prev) { prev = cards().at(-1); rotate(cur, () => track.prepend(prev)); }
     glide(startOf(prev));
   };
@@ -220,8 +220,9 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
   /* ---- moving by itself ----
      Glides along at a walking pace (SPEED) while the strip is on screen, the
      tab is visible and the visitor is not using it: a few pixels every frame,
-     never a hop. A card that has gone wholly past the start is carried round
-     to the end of the run as it goes, so the glide never reaches an end.
+     never a hop. A card that has gone wholly past the start (the gap after
+     it too) is carried round to the end of the run as it goes, so the glide
+     never reaches an end.
      Anything the visitor does (hover, touch, wheel or trackpad, keyboard,
      focus) pauses it, and it resumes once they have been still for a while.
      The visitor's own scrolling is caught by those input events rather than
@@ -231,7 +232,6 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
      to scroll it themselves, so a swipe still settles on a card. People who
      ask their device for less motion get a strip that stays put until they
      move it. */
-  const size = (c) => down() ? c.offsetHeight : c.offsetWidth;
   const room = () => down() ? track.scrollHeight - track.clientHeight : track.scrollWidth - track.clientWidth;
   let frame = null, last = 0, pos = 0, held = false, resume = null, seen = true;
   const stop = () => { cancelAnimationFrame(frame); frame = null; last = 0; };
@@ -242,9 +242,9 @@ export function mountShowcase(a, target, { replace = false, inside = false, embe
     last = now;
     if (room() <= 0) return;                // everything fits: nothing to glide
     pos += SPEED * dt / 1000;
-    const cur = cards().find(c => startOf(c) + size(c) > pos);
-    const gone = cards().filter(c => c !== cur && startOf(c) < startOf(cur));
-    if (cur && gone.length) pos += rotate(cur, () => track.append(...gone));
+    const cur = under(pos);
+    const gone = cards().filter(c => startOf(c) < startOf(cur));
+    if (gone.length) pos += rotate(cur, () => track.append(...gone));
     pos = Math.min(pos, room());
     scrollTo(pos, 'instant');
   };
