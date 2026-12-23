@@ -217,10 +217,7 @@
     <div class="dash-top">
       <div class="dash-left">
         <div class="dash-hello">
-          <div style="display:flex;align-items:center;gap:.6em;flex-wrap:wrap">
-            <p class="faint" id="datestr" style="margin:0"></p>
-            <span class="badge" id="tierbadge"></span>
-          </div>
+          <p class="faint" id="datestr" style="margin:0"></p>
           <h1 style="margin:.1em 0 0" id="greet">Your dashboard</h1>
           <!-- The Theraglee Match Mode switch, under the greeting: ON or OFF beside it,
                then a row underneath with "What therapists see" (the line therapists
@@ -458,7 +455,7 @@
 </main>
 
 <script type="module">
-import { chrome, sb, access, requireAuth, esc, MEMBERSHIP_NAME, LOCK_LABEL, toast, fmtDate,
+import { chrome, sb, access, requireAuth, esc, LOCK_LABEL, toast, fmtDate,
          contentCounts, counted, lockNotice, modal, busy, logActivity } from './assets/app.js';
 import { library, isFavorite, favButton, statusBadge, bindLibrary } from './assets/library.js';
 import { TOOLS } from './assets/discover-tools.js';
@@ -485,7 +482,6 @@ document.getElementById('datestr').textContent =
   new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
 const first = (p.full_name || '').split(' ')[0];
 document.getElementById('greet').textContent = first ? `Hello, ${first}` : 'Your dashboard';
-document.getElementById('tierbadge').textContent = MEMBERSHIP_NAME;
 
 /* ---- tabs ----
    The dashboard opens on Today. The other tabs are reached by their buttons or
