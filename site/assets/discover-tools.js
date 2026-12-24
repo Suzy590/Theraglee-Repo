@@ -6,7 +6,7 @@
    and the copy is written to keep it that way:
 
      - no tool names a condition or tells someone they "have" something
-     - results are framed as "what you noticed", never as a score that means
+     - results are framed as "what you noticed," never as a score that means
        something clinical
      - every closing note points to a licensed professional for anything that
        worries the person
@@ -123,7 +123,7 @@ export const TOOLS = [
   topic: 'Anxiety', kind: 'breathe', minutes: 3, tags: ['breathing', 'calm', 'anxiety'],
   cycles: 6,
   phases: [{ label: 'Breathe in', secs: 4, dir: 'in' }, { label: 'Hold', secs: 4, dir: 'hold' }, { label: 'Breathe out', secs: 4, dir: 'out' }, { label: 'Hold', secs: 4, dir: 'hold' }],
-  ask: 'On a scale of "no change" to "noticeably calmer", where did six rounds leave you? That is useful data about what works for your body.',
+  ask: 'On a scale of "no change" to "noticeably calmer," where did six rounds leave you? That is useful data about what works for your body.',
 },
 {
   slug: 'steadying-kit', id: 'c7e00f08-9c11-516a-b8d7-c45b67501568', title: 'Build your steadying kit',
@@ -243,7 +243,7 @@ export const TOOLS = [
     { front: '"Do not go."', back: ['Go for fifteen minutes, with an exit plan you probably will not use.', 'A door you know you can walk through is easier to sit near.'] },
     { front: '"Run through it again."', back: ['Rehearse once. Then put it down.', 'The first run-through is preparation. The fifth is nerves wearing a costume.'] },
     { front: '"Stay busy so you do not have to feel it."', back: ['Sit still for three minutes and let it be there.', 'Anxiety that is never allowed to arrive never gets to leave either.'] },
-    { front: '"Find out exactly what that sensation means."', back: ['Name it plainly: "tight chest", "fast heart". Then let it be a sensation.', 'A sensation with a story attached is heavier than the same sensation on its own.'] },
+    { front: '"Find out exactly what that sensation means."', back: ['Name it plainly: "tight chest," "fast heart." Then let it be a sensation.', 'A sensation with a story attached is heavier than the same sensation on its own.'] },
   ],
   resultNote: 'These are experiments, not rules. Try one in a low-stakes moment first. What you learn from a small experiment is more convincing than anything a card can tell you.',
   ask: 'Which of anxiety\'s demands do you obey most automatically, and what is the smallest version of not obeying it?',
@@ -517,7 +517,7 @@ export const TOOLS = [
   topic: 'Worry', kind: 'guide', minutes: 6, tags: ['worry', 'exercise', 'postponing'],
   steps: [
     { title: 'Write it in one line', text: 'Take the worry that is with you right now and write it as a single sentence. Not the whole story: one line, the way you would put it on a sticky note.', input: 'The worry, in one line…' },
-    { title: 'Give it an appointment', text: 'Decide when you will come back to this. A time later today, or tomorrow morning, or "when I have the information I need". Write it down. The appointment is what makes shelving different from ignoring.', input: 'I will come back to this at…' },
+    { title: 'Give it an appointment', text: 'Decide when you will come back to this. A time later today, or tomorrow morning, or "when I have the information I need." Write it down. The appointment is what makes shelving different from ignoring.', input: 'I will come back to this at…' },
     { title: 'Put it on the shelf', text: 'Picture the line you wrote going onto a shelf, in a box with the time on it. It is not gone. It is stored. Take three slow breaths and let your shoulders drop.', secs: 30 },
     { title: 'Give your attention somewhere else', text: 'For three minutes, put your attention on what is in front of you: the room, a task, the next small thing you were going to do. When the worry comes back, and it will, say "shelved" and return to what you were doing. Count how many times it comes back if that helps.', secs: 180 },
     { title: 'Check the shelf', text: 'The worry is still on the shelf, with its appointment. Notice whether it is the same size as when you put it there. Notice whether the three minutes were possible at all. Both are useful to know.', input: 'How many times did it come back, and how big is it now?' },
@@ -660,7 +660,7 @@ export const TOOLS = [
   steps: [
     { title: 'Settle', text: 'Sit or lie somewhere you will not be interrupted. Let your eyes close or rest on one spot. Take three slower breaths than usual.', secs: 30 },
     { title: 'Watch the doorway', text: 'Imagine your attention is watching a doorway. Thoughts will walk through it. Your only job is to notice each one arrive. You do not have to greet it or follow it out of the room.', secs: 60 },
-    { title: 'Label, then let it pass', text: 'As each thought arrives, give it a one-word label: "planning", "remembering", "worrying", "judging", "picture", "sound". Then let it walk on. If you follow one out of the room, that is normal; just come back to the doorway.', secs: 120 },
+    { title: 'Label, then let it pass', text: 'As each thought arrives, give it a one-word label: "planning," "remembering," "worrying," "judging," "picture," "sound." Then let it walk on. If you follow one out of the room, that is normal; just come back to the doorway.', secs: 120 },
     { title: 'Notice the pace', text: 'Before you open your eyes, notice: did thoughts arrive faster or slower by the end than at the start? Either answer is fine and both are information.', input: 'Which labels came up most?' },
   ],
   resultNote: 'A busy mind is not a broken one. Noting does not empty it; it changes your seat from inside the stream to the bank beside it. The labels you used most tell you what kind of thinking your mind reaches for when it is idle.',
@@ -1208,7 +1208,7 @@ export const TOOLS = [
   custom: true, customPlaceholder: 'Add something your low day has said…',
   reflect: {
     fact: 'Facts are small and fixable, even on a bad day: eat something, reply to one message, step outside for two minutes. They are also usually less damning than they felt.',
-    mood: 'These use the words "always", "nobody", "everything", "nothing". Low mood is fluent and speaks in absolutes. You do not have to argue with them; just notice the accent.',
+    mood: 'These use the words "always," "nobody," "everything," "nothing." Low mood is fluent and speaks in absolutes. You do not have to argue with them; just notice the accent.',
     unsure: 'Ask someone you trust to sort these with you. Mood-talk is much easier to spot from the outside.',
   },
   resultTitle: 'Facts and mood-talk',
@@ -2054,7 +2054,7 @@ export const TOOLS = [
     { title: 'Step away', text: 'Put the phone down or look away from the screen. Breathe out slowly a few times. Notice where the charge sits in your body: jaw, chest, hands. You are not deciding anything yet.', secs: 45 },
     { title: 'Read it as them', text: 'Read your draft as if you were the person receiving it, at the end of their day, with no tone of voice to help them. Which line would they read twice? Which line will they still remember next month?', secs: 60 },
     { title: 'Decide what you want', text: 'Ask yourself: what do I want to be different after they read this? To be understood, to get an apology, to fix a plan, to win? Write it in one line. Most heated messages are written to win and sent hoping to be understood.', input: 'What I actually want from sending this…' },
-    { title: 'Write the second version', text: 'Keep the true thing. Cut the sarcasm, the "always", and anything written for the audience in a group chat. If it is a big thing, write the line that asks to talk instead. Then decide: send, save for the morning, or delete.', input: 'The version I would be glad I sent…' },
+    { title: 'Write the second version', text: 'Keep the true thing. Cut the sarcasm, the "always," and anything written for the audience in a group chat. If it is a big thing, write the line that asks to talk instead. Then decide: send, save for the morning, or delete.', input: 'The version I would be glad I sent…' },
   ],
   resultTitle: 'Two versions, one choice',
   resultNote: 'Text has no tone of voice, no face, and no take-backs. The first draft did its job the moment you wrote it. Whatever you decide to do with the second, you chose it rather than fired it.',
@@ -2240,7 +2240,7 @@ export const TOOLS = [
 },
 {
   slug: 'when-they-push-back', id: 'c653baf7-a95e-5ba8-b909-8e1e0fa42475', title: 'When they push back',
-  description: 'Turn over the lines people use when you hold a boundary, from guilt trips to "just this once", and see what is happening underneath and what you could say without folding.',
+  description: 'Turn over the lines people use when you hold a boundary, from guilt trips to "just this once," and see what is happening underneath and what you could say without folding.',
   topic: 'Boundaries', kind: 'flip', minutes: 5, tags: ['boundaries', 'pushback', 'holding the line'],
   frontLabel: 'What they say', backLabel: 'What is happening, and what I can say',
   cards: [
@@ -2330,7 +2330,7 @@ export const TOOLS = [
   ],
   resultTitle: 'Where your yeses come from',
   resultNote: 'A yes you wanted to give is not a boundary problem. A yes given to avoid something is a no wearing a coat. Look at the second-biggest bar; that is usually the one with room to change.',
-  ask: 'If you moved ten points from your biggest avoidance bar to "I wanted to", what would have to be said no to?',
+  ask: 'If you moved ten points from your biggest avoidance bar to "I wanted to," what would have to be said no to?',
 },
 {
   slug: 'when-your-time-stops-being-yours', id: '79df272b-cd61-5411-b92f-3747a4b55f2c', title: 'When your time stops being yours',
@@ -2361,7 +2361,7 @@ export const TOOLS = [
     { title: 'Bring back a recent ask', text: 'Think of something someone asked of you in the last week or two, ideally one you said yes to quickly. Picture where you were, who asked, and how they asked.', secs: 30 },
     { title: 'Notice the first second', text: 'Replay the moment just after the ask. Before any words, what happened in your body? A lift, a drop, a tightening, nothing? That first second is your honest answer, and it arrives before the polite one.', secs: 45 },
     { title: 'Three slow breaths', text: 'Breathe out longer than you breathe in, three times. This is the pause you are practicing: long enough to hear yourself, short enough to still count as a conversation.', secs: 30 },
-    { title: 'The question nobody else will ask', text: 'Ask yourself: if no one would be upset either way, what would I say? Write the honest answer, even if it is "no", "not this week", or "yes, but smaller".', input: 'If nobody would be upset, I would say…' },
+    { title: 'The question nobody else will ask', text: 'Ask yourself: if no one would be upset either way, what would I say? Write the honest answer, even if it is "no," "not this week," or "yes, but smaller".', input: 'If nobody would be upset, I would say…' },
     { title: 'The buying-time line', text: 'Now write the sentence that buys you this pause in real life: something like "Let me check and get back to you tonight." Say it out loud once so your mouth knows the shape of it.', input: 'The line I will use to buy time…' },
   ],
   resultTitle: 'Your pause',
@@ -2407,7 +2407,7 @@ export const TOOLS = [
 },
 {
   slug: 'how-you-take-a-no', id: 'c586ba60-c1e0-5520-9af5-ca2bfe480b0f', title: 'How you take other people\'s no',
-  description: 'Boundaries run both ways. Rate how often you keep pushing after someone has said no, read into "I\'m busy", or show up when you were not invited. Most people have never looked at this side of it.',
+  description: 'Boundaries run both ways. Rate how often you keep pushing after someone has said no, read into "I\'m busy," or show up when you were not invited. Most people have never looked at this side of it.',
   topic: 'Boundaries', kind: 'reflect', minutes: 5, tags: ['boundaries', 'other people', 'respect'],
   items: [
     'I ask again after someone has said no, in a different way', 'I take "I\'m busy" personally and want to know why',
@@ -2469,8 +2469,8 @@ export const TOOLS = [
   topic: 'Boundaries', kind: 'prompts', minutes: 7, tags: ['boundaries', 'messaging', 'writing'],
   steps: [
     { prompt: 'Who is the message to, and what is the boundary? Write the message the way you would naturally send it, however long.', placeholder: 'Hi, so sorry to do this, I know it\'s short notice but…' },
-    { prompt: 'Copy it here and remove every apology that is not for something you actually did wrong. "Sorry to bother you", "sorry I can\'t", "I feel terrible" all go.' },
-    { prompt: 'Now remove the excuses: any reason they did not ask for and could argue with. "Because I\'m so busy" invites "But you could just…". A reason is fine; a case for the defense is not.' },
+    { prompt: 'Copy it here and remove every apology that is not for something you actually did wrong. "Sorry to bother you," "sorry I can\'t," "I feel terrible" all go.' },
+    { prompt: 'Now remove the excuses: any reason they did not ask for and could argue with. "Because I\'m so busy" invites "But you could just…." A reason is fine; a case for the defense is not.' },
     { prompt: 'Put warmth back in, once. One sentence that says you value them or the thing, without undoing the no.', hint: '"I\'d love to catch up another time" or "Thank you for thinking of me."' },
     { prompt: 'Check it has a clear line and, if needed, a clear alternative. Would a stranger reading it know what you are and are not doing?' },
     { prompt: 'Write the final version. Read it aloud once. Count the words against the first draft.' },
@@ -2565,7 +2565,7 @@ export const TOOLS = [
   description: 'Describe your situation as if it were happening to a friend, then answer them. A quick way to hear how much harsher you are on yourself.',
   topic: 'Self-esteem', kind: 'prompts', minutes: 6, tags: ['self-compassion', 'perspective', 'writing'],
   steps: [
-    { prompt: 'Describe something you are giving yourself a hard time about, but write it as if a close friend is telling you about their situation. Use "she", "he", or "they".' },
+    { prompt: 'Describe something you are giving yourself a hard time about, but write it as if a close friend is telling you about their situation. Use "she," "he," or "they".' },
     { prompt: 'What is the first thing you feel toward this friend, reading it back?' },
     { prompt: 'What would you say to them? Write the actual words.' },
     { prompt: 'What would you not say to them, that you have been saying to yourself?' },
@@ -2682,7 +2682,7 @@ export const TOOLS = [
   slug: 'critic-week-map', id: 'fd936b48-262a-5ca1-b68e-5d4dd15d93e1', title: 'When your inner critic is loudest',
   description: 'Mark the times in your week when the critical voice gets going. Self-criticism keeps a schedule, and the schedule usually points to what feeds it.',
   topic: 'Self-esteem', kind: 'heat', minutes: 3, tags: ['self-esteem', 'inner critic', 'time'],
-  instr: 'Tap a cell once for "the critic is muttering", twice for "the critic is shouting", a third time to clear it. Think about a typical recent week.',
+  instr: 'Tap a cell once for "the critic is muttering," twice for "the critic is shouting," a third time to clear it. Think about a typical recent week.',
   resultTitle: 'The critic\'s timetable',
   resultNote: 'Late-night clusters usually mean the day is being replayed. Morning clusters usually mean the day is being dreaded. Sunday clusters tend to be about the whole of life rather than any one thing. The critic\'s timing is a clue to its subject.',
   ask: 'In your darkest slot, what is the critic usually talking about? Is it the same thing every time?',
@@ -2694,7 +2694,7 @@ export const TOOLS = [
   steps: [
     { title: 'Choose a compliment', text: 'Think of something kind someone said about you, recently or long ago. It does not have to be big. Write the words down as closely as you can remember them.', input: 'What they said, in their words' },
     { title: 'Say it as a fact', text: 'Read it back in the third person, as a plain description: "She is good with people." "He notices things." Say it out loud if you can.', secs: 30 },
-    { title: 'Notice the flinch', text: 'Watch what your mind does. Many people feel an urge to add a "but", explain it away, or hand the credit to someone else. Do not follow the urge. Just notice it, and where it sits in your body.', secs: 45 },
+    { title: 'Notice the flinch', text: 'Watch what your mind does. Many people feel an urge to add a "but," explain it away, or hand the credit to someone else. Do not follow the urge. Just notice it, and where it sits in your body.', secs: 45 },
     { title: 'Let it land', text: 'Breathe slowly and imagine the words settling somewhere in your chest, like a stone dropped into still water. You are not deciding whether it is true. You are practicing letting it in.', secs: 60 },
     { title: 'Say thank you', text: 'Out loud, say "thank you" as if the person were here. Nothing else. No "oh, it was nothing." Notice what it is like to end the sentence there.', input: 'What was it like to stop at "thank you"?' },
   ],
@@ -2765,7 +2765,7 @@ export const TOOLS = [
     'Talking about myself', 'Existing, generally',
   ],
   resultTitle: 'What the sorry is for',
-  resultNote: 'Try swapping "sorry" for "thank you" once this week: "thanks for waiting" instead of "sorry I am late", "thanks for listening" instead of "sorry for going on." Same courtesy, without the confession.',
+  resultNote: 'Try swapping "sorry" for "thank you" once this week: "thanks for waiting" instead of "sorry I am late," "thanks for listening" instead of "sorry for going on." Same courtesy, without the confession.',
   ask: 'Who did you learn to say sorry for these to? Are they still watching?',
 },
 {
@@ -3106,7 +3106,7 @@ export const TOOLS = [
     'Intense but rare. Often these connect to something older than the current situation.',
     'Background noise. Fine to leave.',
     'Frequent, low-level irritation that adds up. These are often about an unspoken expectation that could be spoken.'],
-  ask: 'For one item in "often and intense", what does it feel like it means about you when it happens? Anger usually has a meaning under it.',
+  ask: 'For one item in "often and intense," what does it feel like it means about you when it happens? Anger usually has a meaning under it.',
 },
 {
   slug: 'cool-down-plan', id: 'f5cdd18a-10c0-5835-8ab1-30b03a37c048', title: 'Build your cool-down',
@@ -3184,7 +3184,7 @@ export const TOOLS = [
   reflect: {
     never: 'Anger with no outlet does not disappear; it goes into tone, timing, and the size of your reaction to the next small thing. You do not have to raise all of these. Pick the one that leaks the most.',
     half: 'Hints ask the other person to do the work of hearing you. Half-said resentments often get half-heard, which then feels like being ignored. One of these might be worth saying in full.',
-    said: 'You said it. Whether it changed anything is a separate question, and a fair one. If it did not, the resentment has moved from "unsaid" to "unheard", which asks for something different.',
+    said: 'You said it. Whether it changed anything is a separate question, and a fair one. If it did not, the resentment has moved from "unsaid" to "unheard," which asks for something different.',
   },
   ask: 'For the one that leaks the most, what are you afraid would happen if you said it plainly?',
 },
@@ -3241,7 +3241,7 @@ export const TOOLS = [
     { title: 'Push', text: 'Put both palms flat against a wall, lean in, and push as hard as you can for ten seconds, breathing out through your mouth as you push. Then let go completely.', secs: 30 },
     { title: 'Shake it out', text: 'Shake out your hands, then your arms, then bounce lightly on your feet. It will feel silly. Let it. Anger is energy, and energy wants somewhere to go that is not a person.', secs: 40 },
     { title: 'Unclench on purpose', text: 'Let your jaw hang open a little. Drop your shoulders. Open your hands. Breathe out longer than you breathe in, three times.', secs: 30 },
-    { title: 'One true sentence', text: 'Now, with the heat a little lower, say one sentence out loud that begins "What I actually need is…". Then write it down.', input: 'What I actually need is…' },
+    { title: 'One true sentence', text: 'Now, with the heat a little lower, say one sentence out loud that begins "What I actually need is…." Then write it down.', input: 'What I actually need is…' },
   ],
   resultTitle: 'You let it move',
   resultNote: 'Moving the body does not settle the argument, and it is not meant to. It lowers the temperature enough for the sentence at the end to be one you would stand by. If that sentence surprised you, it is probably the real one.',
@@ -3324,7 +3324,7 @@ export const TOOLS = [
   slug: 'when-your-fuse-is-shortest', id: 'a609018a-93f2-5eec-ab13-3539e0df3262', title: 'When your fuse is shortest',
   description: 'Mark the days and times of the week when you are most likely to snap. Almost everyone has a danger slot, and it is usually about what surrounds it, not who is in it.',
   topic: 'Anger', kind: 'heat', minutes: 3, tags: ['anger', 'patterns', 'time'],
-  instr: 'Tap a cell once for "a bit snappy", twice for "short fuse", a third time to clear it. Think about a typical recent week.',
+  instr: 'Tap a cell once for "a bit snappy," twice for "short fuse," a third time to clear it. Think about a typical recent week.',
   resultTitle: 'Your short-fuse slots',
   resultNote: 'A fuse that is shortest at the same time each day is usually about hunger, tiredness, transitions, or the pile-up before a deadline. Once you know the slot, you can protect it: eat first, arrive later, have the hard conversation somewhere else.',
   ask: 'What happens in the hour before your darkest cell? Who tends to be there, and do they know it is a bad time?',
@@ -3358,7 +3358,7 @@ export const TOOLS = [
     { label: 'Forgetting to do something for them', hint: 'the quiet kind of no' }, { label: 'Deciding I was overreacting' },
   ],
   resultTitle: 'Where it went',
-  resultNote: 'None of these is a character flaw. They are what anger does when it has no exit. Some are harmless; a few cost you or someone else. The point is to notice which of them means "I am angry and have not said so", so you can hear it earlier.',
+  resultNote: 'None of these is a character flaw. They are what anger does when it has no exit. Some are harmless; a few cost you or someone else. The point is to notice which of them means "I am angry and have not said so," so you can hear it earlier.',
   ask: 'Which of the ones you chose would a close friend spot before you would? What would you want them to say when they see it?',
 },
 {
@@ -3555,7 +3555,7 @@ export const TOOLS = [
   slug: 'when-grief-finds-you', id: '752e2a95-0934-5343-b75a-6ba48bc05738', title: 'When grief finds you in the week',
   description: 'Mark the days and times when the loss comes closest. Grief has a timetable: the quiet before sleep, Sunday afternoons, the hour you used to call. Knowing it helps you meet it.',
   topic: 'Grief & change', kind: 'heat', minutes: 3, tags: ['grief', 'patterns', 'time'],
-  instr: 'Tap a cell once for "it comes close", twice for "it comes hard", a third time to clear it. Think about the last couple of weeks.',
+  instr: 'Tap a cell once for "it comes close," twice for "it comes hard," a third time to clear it. Think about the last couple of weeks.',
   resultTitle: 'When it comes closest',
   resultNote: 'The dark cells are usually the hours that used to have them in it, or the hours with nothing else in them. You can meet those slots on purpose: a call, a walk, a photo, a task. Not to avoid the grief, but so you are not alone with it by accident.',
   ask: 'For your darkest cell, what used to fill that hour before the loss? Is there something that could gently fill it now?',
@@ -3587,7 +3587,7 @@ export const TOOLS = [
     'These people share the loss and can hear you. They are rare. Lean here, and ask what they need too; they are grieving alongside you.',
     'They did not lose what you lost, which can be a relief: you get to talk without managing their grief as well. These are often the people who can hear the same story for the tenth time.',
     'Fine to leave them out of it. Not everyone needs to be part of this.',
-    'This is the hardest corner: the people who share the loss but cannot talk about it with you. Often it is because they are protecting themselves, or you. Sometimes a single sentence, "I miss them too", opens it. Sometimes it does not, and that is a second small loss to be gentle with.',
+    'This is the hardest corner: the people who share the loss but cannot talk about it with you. Often it is because they are protecting themselves, or you. Sometimes a single sentence, "I miss them too," opens it. Sometimes it does not, and that is a second small loss to be gentle with.',
   ],
   resultTitle: 'Your grief map',
   ask: 'Is there anyone in the "close but hard" corner you wish were in the "close and easy" one? What would it take?',
@@ -3675,7 +3675,7 @@ export const TOOLS = [
     { prompt: 'What is easier now? Be specific and be honest. Nobody is reading this.' },
     { prompt: 'What do you miss anyway, even alongside the relief?' },
     { prompt: 'What do you feel guilty for feeling? Write it exactly as it sounds in your head.' },
-    { prompt: 'Try writing one sentence that holds both, with "and" in the middle, not "but". "I am relieved it is over and I miss them."', placeholder: 'I am relieved that… and I miss…' },
+    { prompt: 'Try writing one sentence that holds both, with "and" in the middle, not "but." "I am relieved it is over and I miss them."', placeholder: 'I am relieved that… and I miss…' },
   ],
   resultTitle: 'Both, at once',
   resultNote: 'Relief after a hard ending is not a betrayal of what was lost. It is proof that it was hard. Most people carry the relief in secret, which makes it heavier. Saying both in one sentence, out loud to someone safe, is often the moment the guilt starts to loosen.',
@@ -3760,7 +3760,7 @@ export const TOOLS = [
   slug: 'lonely-hours-map', id: 'f173b014-283e-5668-b8d1-488a3574cc5a', title: 'When loneliness lands in your week',
   description: 'Mark the times in a typical week when loneliness is most likely to find you. It is rarely spread evenly; most people have two or three predictable hours.',
   topic: 'Loneliness', kind: 'heat', minutes: 3, tags: ['loneliness', 'time', 'week'],
-  instr: 'Tap once for "a bit lonely", twice for "this is when it really lands", a third tap clears. Think about an ordinary week, not a holiday or a crisis.',
+  instr: 'Tap once for "a bit lonely," twice for "this is when it really lands," a third tap clears. Think about an ordinary week, not a holiday or a crisis.',
   resultTitle: 'Your lonely hours',
   resultNote: 'A loneliness that arrives at four on a Sunday or after nine on weeknights is a loneliness you can plan for. One standing arrangement in your heaviest slot changes a week more than a dozen scattered messages.',
   ask: 'What is usually happening in your heaviest slot, and what used to be there?',
@@ -3853,7 +3853,7 @@ export const TOOLS = [
   ],
   instr: 'Think about last week rather than an ideal week. The points do not have to be exact; the proportions are what matter.',
   resultTitle: 'Where your week went',
-  resultNote: 'Two bars matter most: "alone, and not by choice" and "genuinely with someone". People with a lot in the middle bars can still feel deeply lonely; being near people is not the same as being with them.',
+  resultNote: 'Two bars matter most: "alone, and not by choice" and "genuinely with someone." People with a lot in the middle bars can still feel deeply lonely; being near people is not the same as being with them.',
   ask: 'If you could move ten points from one bar to another, which move would you make?',
 },
 {
@@ -3982,7 +3982,7 @@ export const TOOLS = [
   slug: 'attention-week-map', id: '495dd1b5-c269-5041-b9a1-f0f2f4ecfb58', title: 'When your attention is sharpest',
   description: 'Mark the times in your week when you can actually concentrate. Most people schedule their hardest work at their worst times without knowing it.',
   topic: 'Focus', kind: 'heat', minutes: 3, tags: ['focus', 'attention', 'time'],
-  instr: 'Tap once for "I can focus a bit", twice for "this is my sharpest time", a third tap clears. Think about a typical week.',
+  instr: 'Tap once for "I can focus a bit," twice for "this is my sharpest time," a third tap clears. Think about a typical week.',
   resultTitle: 'Your sharp hours',
   resultNote: 'Now compare with when your hardest thinking is currently scheduled. Even moving one demanding task into a marked slot can change how a week feels.',
   ask: 'What usually occupies your sharpest slot right now? Is it worth that time?',
@@ -4091,7 +4091,7 @@ export const TOOLS = [
   topic: 'Focus', kind: 'breathe', minutes: 2, tags: ['focus', 'breathing', 'switching'],
   cycles: 4,
   phases: [{ label: 'Breathe in', secs: 4, dir: 'in' }, { label: 'Breathe out, longer', secs: 6, dir: 'out' }],
-  instr: 'Before you start: close or minimize the last task. Say, silently, "that is parked". Then follow the circle.',
+  instr: 'Before you start: close or minimize the last task. Say, silently, "that is parked." Then follow the circle.',
   resultNote: 'This is a switching ritual more than a calming one. Used at every change of task it marks a border, and attention respects borders. Two minutes at the start of something is cheaper than twenty minutes of half being there.',
   ask: 'What was still pulling at you from the last task during the breaths? Is it a note you need to write down before you move on?',
 },
@@ -4454,7 +4454,7 @@ export const TOOLS = [
   topic: 'Habits', kind: 'guide', minutes: 6, tags: ['habits', 'restart', 'exercise'],
   steps: [
     { title: 'Name the gap', text: 'Bring to mind a habit you were keeping and have let slip. Say plainly how long it has been. Not "forever"; a number of days or weeks.', input: 'How long it has been…' },
-    { title: 'Notice the story', text: 'There is usually a sentence attached to the gap: "I always do this", "what was the point". Notice it without arguing with it. It is a story about the gap, not a fact about you.', secs: 45 },
+    { title: 'Notice the story', text: 'There is usually a sentence attached to the gap: "I always do this," "what was the point." Notice it without arguing with it. It is a story about the gap, not a fact about you.', secs: 45 },
     { title: 'Shrink it', text: 'Take the habit and cut it in half, then in half again, until it is something you could do in the next two minutes with no preparation. A walk becomes putting on shoes and standing outside. A journal becomes one sentence.', input: 'The two-minute version…' },
     { title: 'Do the two-minute version now', text: 'If it is at all possible, do it now, while the timer runs. If it is not possible right now, decide the exact time today you will do it, and say it out loud.', secs: 120 },
     { title: 'Set the next one', text: 'Decide when the next two-minute version happens. Tomorrow, same time, same place. Nothing bigger than that until it has happened three times.', input: 'When and where…' },
@@ -4689,7 +4689,7 @@ export const TOOLS = [
   ],
   custom: true, customPlaceholder: 'Add a "should" that follows you around…',
   reflect: {
-    mine: 'These are your own standards wearing a "should". Try rewriting each one as "I want to", and notice whether it gets lighter or heavier.',
+    mine: 'These are your own standards wearing a "should." Try rewriting each one as "I want to," and notice whether it gets lighter or heavier.',
     theirs: 'A rule you did not choose costs the same energy as one you did. Whose voice says it? You are allowed to thank the voice and put the rule down.',
     unsure: 'Not knowing whose rule it is usually means it arrived early. Ask where you first heard it, and who was speaking.',
   },
@@ -4793,7 +4793,7 @@ export const TOOLS = [
     { key: 'mattered', label: 'How much of today mattered to me', low: 'hollow', high: 'mattered' },
     { key: 'mine', label: 'How much today felt like me', low: 'someone else\'s', high: 'fully mine' },
   ],
-  resultNote: 'Look for the day that scored highest on "mattered". What was in it? That day is a better guide to what you value than any list you could write.',
+  resultNote: 'Look for the day that scored highest on "mattered." What was in it? That day is a better guide to what you value than any list you could write.',
   ask: 'Did the days that felt most chosen also feel best? If not, what does that tell you about the difference between the two?',
 },
 {
@@ -4897,7 +4897,7 @@ export const TOOLS = [
     'This is where strain tends to build. For each item, ask what one thing would give you even a little more say: order, timing, method, who you ask for help.',
     'Background. Fine to leave.',
     'Easy and yours. Notice these; they are where recovery inside the working day can happen.'],
-  ask: 'For one item in "heavy and no say", is there really no say, or is there say you have not asked for?',
+  ask: 'For one item in "heavy and no say," is there really no say, or is there say you have not asked for?',
 },
 {
   slug: 'end-of-day-shutdown', id: '33cf9051-d09d-5d63-b645-e259d1be2a3f', title: 'Build an end-of-day shutdown',
@@ -4966,7 +4966,7 @@ export const TOOLS = [
     both: 'These are the interesting ones. They work, which is why you keep them, and they cost you, which is why you are tired. Ask what each one is doing for you and whether something gentler could do the same job.',
     costs: 'These are worth being honest about. A habit that only costs you is usually a leftover from a time when it did help.',
   },
-  ask: 'For one habit in "helps and costs", what is the smallest version of it that would keep the help and lose the cost?',
+  ask: 'For one habit in "helps and costs," what is the smallest version of it that would keep the help and lose the cost?',
 },
 {
   slug: 'the-person-who-grades-you', id: '6c65f3d2-85c8-55af-bebe-ad2923260350', title: 'The person who grades you',
@@ -5287,7 +5287,7 @@ export const TOOLS = [
     partly: 'Partly yours means there is a conversation in it. Who else holds the other part, and have you told them what it costs you?',
     not: 'These need a way around, not a way through. Naming them as not yours is itself a kind of settling; it stops you spending calm trying to fix what cannot be fixed from where you stand.',
   },
-  ask: 'For one item in "in my hands", what would you actually have to give up to change it? Is that the real reason it is still there?',
+  ask: 'For one item in "in my hands," what would you actually have to give up to change it? Is that the real reason it is still there?',
 },
 {
   slug: 'how-you-know-you-are-settling', id: '694cb91e-44e5-5eb9-9bea-c441b1e0e4ef', title: 'How you know you are settling',
@@ -5448,7 +5448,7 @@ export const TOOLS = [
   slug: 'when-you-feel-most-settled', id: 'b43f8ecf-0168-5d25-93a1-4832f5e84075', title: 'When you feel most settled',
   description: 'Mark the times in a typical week when you feel most at ease. Most week maps track the trouble; this one maps the calm, so you can see where it already lives and put more next to it.',
   topic: 'Calm & grounding', kind: 'heat', minutes: 3, tags: ['calm', 'patterns', 'time'],
-  instr: 'Tap a cell once for "fairly settled", twice for "properly at ease", a third time to clear it. Think about a typical recent week, not an ideal one.',
+  instr: 'Tap a cell once for "fairly settled," twice for "properly at ease," a third time to clear it. Think about a typical recent week, not an ideal one.',
   resultTitle: 'Where calm already lives',
   resultNote: 'Calm that shows up in the same slot every week has a cause: a person, a place, a walk, an absence of demands. Find the cause, and you have found something you can deliberately put in another slot. Empty stretches are not failures; they are the gaps where one small anchor would make the most difference.',
   ask: 'What is present in your most settled slot that is missing from the rest of the week? Could it travel?',

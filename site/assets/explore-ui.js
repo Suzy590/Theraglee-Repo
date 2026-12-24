@@ -21,7 +21,7 @@ const HREF = {
 };
 const LABEL = { discover:'Discovery tool', quiz:'Quiz', worksheet:'Worksheet', checklist:'Checklist',
                 challenge:'Challenge', article:'Article', mandala:'Mandala', trivia:'Trivia' };
-// "3 items in quizzes", not "quizs".
+// "3 items in quizzes," not "quizs."
 const PLURAL = { discover:'discovery tools', quiz:'quizzes', worksheet:'worksheets', checklist:'checklists',
                  challenge:'challenges', article:'articles', mandala:'mandalas', trivia:'trivia quizzes' };
 
@@ -29,7 +29,7 @@ const SHELL = `
   <div class="card" style="margin:0 0 26px">
     <div class="field" style="margin-bottom:14px">
       <label for="__Q__">Search</label>
-      <input id="__Q__" data-q type="text" placeholder="Try “anxiety”, “gratitude”, “sleep”…">
+      <input id="__Q__" data-q type="text" placeholder="Try “anxiety,” “gratitude,” “sleep”…">
     </div>
     <div class="chips" data-types>
       <button class="chip on" data-t="">Everything</button>

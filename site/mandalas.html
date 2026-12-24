@@ -133,7 +133,7 @@ function applyFills(host, fills) {
 const shareToken = qs('share');
 /* The way back to the Fun tab, above everything the page draws; a single mandala
    adds the way back to the gallery on the same line. A share link, which anyone
-   can open, keeps its own "← All mandalas". */
+   can open, keeps its own "← All mandalas." */
 if (!shareToken) root.insertAdjacentHTML('beforebegin', funCrumb(a, qs('slug') ? [['All mandalas', 'mandalas.html']] : []));
 if (shareToken) {
   await shared(shareToken);                     // a link anyone can open, signed in or not

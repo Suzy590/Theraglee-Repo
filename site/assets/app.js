@@ -43,7 +43,7 @@ export async function selectAll(build, page = 1000) {
 // and a therapist account 1 (the practice side has its own membership; see
 // docs/site.md). Content rows keep their min_level, which now only says
 // whether a piece needs an account at all. There is nothing to buy on the
-// member side, so a lock badge means "sign up", never "pay".
+// member side, so a lock badge means "sign up," never "pay."
 export const TIERS = [
   { level: 0, key: 'visitor', name: 'Visitor', blurb: 'Browsing without an account' },
   { level: 1, key: 'member',  name: 'Member',  blurb: 'Free with an account' },
@@ -84,7 +84,7 @@ export const qs = (k, d = null) => new URLSearchParams(location.search).get(k) ?
 /* --------------------------------------------------------- search stems */
 // Every search on the site matches substrings, so forms of one word that share
 // no common whole miss each other: "dissociation" does not contain
-// "dissociate". Where a subject is written about under several such forms, the
+// "dissociate." Where a subject is written about under several such forms, the
 // forms are listed here with the stem they share, and any of them typed
 // searches for that stem instead, so they all find the same items. Every other
 // word is returned untouched.
@@ -119,7 +119,7 @@ export const counted = (n, plural, fallback = plural) =>
 export const suffixCount = (label, n) => Number.isInteger(n) ? `${label} (${n})` : label;
 // Fill every [data-count="kind"] element in static markup. Its text is the
 // number-free default, which gains the count in front:
-// "Interactive worksheets" -> "16 interactive worksheets".
+// "Interactive worksheets" -> "16 interactive worksheets."
 export async function applyCounts(root = document) {
   const c = await contentCounts();
   for (const el of root.querySelectorAll('[data-count]')) {

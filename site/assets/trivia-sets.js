@@ -7651,7 +7651,7 @@ export const SETS = [
         q: 'Who introduced the famous "five stages" model in 1969?',
         options: ['Sigmund Freud', 'Carl Rogers', 'Elisabeth Kübler-Ross', 'Viktor Frankl'],
         answer: 2,
-        why: 'The Swiss-American psychiatrist Elisabeth Kübler-Ross laid out the stages in her book "On Death and Dying". It became one of the most widely quoted ideas in all of psychology.',
+        why: 'The Swiss-American psychiatrist Elisabeth Kübler-Ross laid out the stages in her book "On Death and Dying." It became one of the most widely quoted ideas in all of psychology.',
       },
       {
         q: 'What was the title of the 1969 book that introduced the five stages?',
@@ -7718,7 +7718,7 @@ export const SETS = [
         q: 'David Kessler, Kübler-Ross\'s co-author, proposed a sixth stage in 2019. What is it?',
         options: ['Forgiveness', 'Finding meaning', 'Gratitude', 'Reconnection'],
         answer: 1,
-        why: 'In "Finding Meaning: The Sixth Stage of Grief", Kessler argued that after acceptance, many people look for meaning in the loss, whether through honoring the person, helping others, or living differently.',
+        why: 'In "Finding Meaning: The Sixth Stage of Grief," Kessler argued that after acceptance, many people look for meaning in the loss, whether through honoring the person, helping others, or living differently.',
       },
       {
         q: 'Why do many grief specialists caution against using the stages as a checklist?',
@@ -7729,7 +7729,7 @@ export const SETS = [
           'The stages were designed for use only by hospital chaplains',
         ],
         answer: 0,
-        why: 'When a friend asks "which stage are you in?", a griever who has never felt angry, or who felt acceptance and denial in the same hour, can feel abnormal. The stages describe common experiences, not required steps.',
+        why: 'When a friend asks "which stage are you in?" a griever who has never felt angry, or who felt acceptance and denial in the same hour, can feel abnormal. The stages describe common experiences, not required steps.',
       },
       {
         q: 'Despite its limits, why has the five-stage model endured?',
@@ -7783,7 +7783,7 @@ export const SETS = [
           'A rapid heartbeat that follows crying',
         ],
         answer: 0,
-        why: 'Psychologist Therese Rando called them "sudden temporary upsurges of grief". A song in a store or a familiar handwriting can set one off, months or years after a loss.',
+        why: 'Psychologist Therese Rando called them "sudden temporary upsurges of grief." A song in a store or a familiar handwriting can set one off, months or years after a loss.',
       },
       {
         q: 'How does grief commonly affect sleep?',
@@ -8234,7 +8234,7 @@ export const SETS = [
           'The diagnosis itself',
         ],
         answer: 1,
-        why: 'Rehabilitation professionals talk about "grieving the former self". Adjusting to a body or brain that works differently involves mourning what was expected, not just managing symptoms.',
+        why: 'Rehabilitation professionals talk about "grieving the former self." Adjusting to a body or brain that works differently involves mourning what was expected, not just managing symptoms.',
       },
       {
         q: 'The term "chronic sorrow," first described in 1962, was originally applied to which group?',
@@ -8308,7 +8308,7 @@ export const SETS = [
     tags: ['culture', 'rituals', 'traditions', 'funerals'],
     questions: [
       {
-        q: 'During Mexico\'s Día de los Muertos, families build "ofrendas". What are they?',
+        q: 'During Mexico\'s Día de los Muertos, families build "ofrendas." What are they?',
         options: [
           'Home altars with photos, food, marigolds, and objects loved by the dead',
           'Processions carried through the town cemetery',
@@ -8608,7 +8608,7 @@ export const SETS = [
           'Closure happens automatically after a year',
         ],
         answer: 1,
-        why: 'Pauline Boss titled a 2021 book "The Myth of Closure". Continuing bonds research shows that healthy grievers keep a relationship with the person who died rather than closing the door.',
+        why: 'Pauline Boss titled a 2021 book "The Myth of Closure." Continuing bonds research shows that healthy grievers keep a relationship with the person who died rather than closing the door.',
       },
       {
         q: 'Myth: "If grief is still strong after a year, something is wrong." What is the fact?',
@@ -11668,7 +11668,7 @@ export const SETS = [
         why: 'Large replication projects in the 2010s found that a surprising share of published results could not be reproduced, prompting reforms.',
       },
       {
-        q: 'One reform adopted after the replication crisis is "preregistration", which means:',
+        q: 'One reform adopted after the replication crisis is "preregistration," which means:',
         options: ['Signing up participants a year in advance', 'Paying participants before the study begins', 'Publicly recording the hypotheses and analysis plan before collecting data', 'Obtaining a license before running any experiment'],
         answer: 2,
         why: 'Committing to a plan in advance makes it much harder to quietly reshape the analysis until something looks significant.',
@@ -11702,7 +11702,7 @@ export const SETS = [
         why: 'Ancient physicians blamed a wandering womb for distress in women, a theory that shaped the term for more than two thousand years.',
       },
       {
-        q: 'The word "bedlam", meaning uproar, comes from:',
+        q: 'The word "bedlam," meaning uproar, comes from:',
         options: ['Bethlem, a London hospital', 'A Latin word for chaos', 'A Norse god of storms', 'A medieval word for a bell tower'],
         answer: 0,
         why: 'Bethlem Royal Hospital, founded in the 1200s, became infamous for its conditions, and its nickname became a byword for confusion.',
@@ -11747,7 +11747,7 @@ export const SETS = [
         q: 'The word "asylum" originally meant:',
         options: ['A place of refuge or safety', 'A prison for people in debt', 'A hospital for infectious disease', 'A school for deaf children'],
         answer: 0,
-        why: 'The word still carries its old meaning in "political asylum", but decades of grim institutions gave the psychiatric sense a darker tone.',
+        why: 'The word still carries its old meaning in "political asylum," but decades of grim institutions gave the psychiatric sense a darker tone.',
       },
       {
         q: 'The word "trauma" comes from a Greek word meaning:',
@@ -11766,7 +11766,7 @@ export const SETS = [
     tags: ['treatment', 'medication', 'cbt', 'crisis lines', 'milestones'],
     questions: [
       {
-        q: '"Moral treatment", the 1800s approach linked to Pinel and the York Retreat, emphasized:',
+        q: '"Moral treatment," the 1800s approach linked to Pinel and the York Retreat, emphasized:',
         options: ['Kindness, routine, and meaningful activity', 'Strict punishment for misbehavior', 'Religious conversion of patients', 'Long periods of isolation'],
         answer: 0,
         why: 'Moral treatment replaced restraints with structured days, work, and respectful conversation, and produced better outcomes than the asylums before it.',

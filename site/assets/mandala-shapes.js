@@ -5,7 +5,7 @@
      layer 'back'    a plain colorable shape behind the pattern (legs, a stem)
      layer 'pattern' the mandala pattern fills it (a shell, a wing, a leaf)
      layer 'front'   a plain colorable shape on top (an eye, a beak)
-   Parts that share a `g` are one group for "Whole ring". `lines` are strokes
+   Parts that share a `g` are one group for "Whole ring." `lines` are strokes
    only (antennae, whiskers) and never take a color. `heart` is where the
    pattern's rings are centered; it must sit inside a pattern part.
 
