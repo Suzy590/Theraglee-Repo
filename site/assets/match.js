@@ -339,7 +339,7 @@ export function matchDetailsModal(p, { editing = false } = {}) {
       if (!v.match_pseudonym || !PSEUDONYM_RE.test(v.match_pseudonym))
         return toast('Please choose a pseudonym of 2 to 30 letters or numbers.', 'err');
       if (!v.match_age_range)  return toast('Please choose your age range. Theraglee is for adults 18 and over.', 'err');
-      if (!v.match_gender)     return toast('Please choose your gender, or "Prefer not to answer".', 'err');
+      if (!v.match_gender)     return toast('Please choose your gender, or "Prefer not to answer.\"', 'err');
       if (!v.match_provider)   return toast('Choose whether you would like to hear from a therapist, a psychiatrist, or either.', 'err');
       if (!v.match_topics.length) return toast('Pick at least one topic so they know how to help.', 'err');
       if (!v.match_session_for) return toast('Let them know whether the sessions are for you, a couple or your family.', 'err');
