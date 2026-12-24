@@ -156,7 +156,7 @@ for (const q of quizzes) {
   if (q.title.length > 60) err(q, `title is ${q.title.length} characters; keep it under 60`);
   if (/[.!]$/.test(q.title)) err(q, 'title should not end with punctuation');
   const d = words(q.description); if (d < 12 || d > 40) err(q, `description is ${d} words; keep it 12 to 40`);
-  if (!/[.?!]$/.test(q.description.trim())) err(q, 'description should end with a period');
+  if (!/[.?!]["”]?$/.test(q.description.trim())) err(q, 'description should end with a period (inside a closing quotation mark is fine)');
   if (q.tags.length > 3) err(q, 'needs 1 to 3 tags');
   for (const tag of q.tags) if (!TAGS.has(tag)) err(q, `unknown tag "${tag}"`);
   if (new Set(q.tags).size !== q.tags.length) err(q, 'repeated tag');
