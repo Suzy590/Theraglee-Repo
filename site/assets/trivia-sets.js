@@ -8075,7 +8075,7 @@ export const SETS = [
         q: 'The term "anticipatory grief" is often traced to which psychiatrist\'s 1944 study of acute grief?',
         options: ['Erich Lindemann', 'Karl Menninger', 'Harry Stack Sullivan', 'Aaron Beck'],
         answer: 0,
-        why: 'Lindemann studied survivors and relatives after the 1942 Cocoanut Grove nightclub fire in Boston. His paper on acute grief also popularized the phrase "grief work".',
+        why: 'Lindemann studied survivors and relatives after the 1942 Cocoanut Grove nightclub fire in Boston. His paper on acute grief also popularized the phrase "grief work.\"',
       },
     ],
   },
@@ -8130,7 +8130,7 @@ export const SETS = [
           'Worden\'s tasks of mourning',
         ],
         answer: 1,
-        why: 'In "Mourning and Melancholia" (1917), Freud described mourning as the labor of withdrawing emotional energy from the lost object. Continuing bonds research found many healthy grievers never fully "let go".',
+        why: 'In "Mourning and Melancholia" (1917), Freud described mourning as the labor of withdrawing emotional energy from the lost object. Continuing bonds research found many healthy grievers never fully "let go.\"',
       },
       {
         q: 'William Worden framed grief as a set of what?',
@@ -8421,7 +8421,7 @@ export const SETS = [
         q: 'What is the name of the diagnosis added to the DSM-5-TR in 2022 for grief that stays intense and impairing long after a death?',
         options: ['Complicated bereavement disorder', 'Prolonged grief disorder', 'Persistent mourning syndrome', 'Chronic grief reaction'],
         answer: 1,
-        why: 'Prolonged grief disorder (PGD) was added to the text revision of the DSM-5 in March 2022, after years of research under earlier names such as "complicated grief".',
+        why: 'Prolonged grief disorder (PGD) was added to the text revision of the DSM-5 in March 2022, after years of research under earlier names such as "complicated grief.\"',
       },
       {
         q: 'What core feature sits at the center of prolonged grief disorder?',
@@ -11729,7 +11729,7 @@ export const SETS = [
         q: 'In ancient Greek, "psyche" meant:',
         options: ['The brain', 'A single thought', 'The soul or breath of life', 'The physical body'],
         answer: 2,
-        why: 'Psychology is literally the study of the psyche, and the word\'s old meaning of soul or spirit lingers in our sense of "the mind".',
+        why: 'Psychology is literally the study of the psyche, and the word\'s old meaning of soul or spirit lingers in our sense of "the mind.\"',
       },
       {
         q: 'The word "melancholy" originally referred to:',

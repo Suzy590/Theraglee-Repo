@@ -96,7 +96,7 @@ for (const r of ROWS) {
 
   const summary = String(r.summary || '').trim();
   if (summary.length < 30 || summary.length > 140) err(r, `summary is ${summary.length} characters; write one sentence of 30 to 140`);
-  if (!/[.?!]$/.test(summary)) err(r, 'summary should end with a period');
+  if (!/[.?!]["”]?$/.test(summary)) err(r, 'summary should end with a period (inside a closing quotation mark is fine)');
   const goal = String(r.goal || '').trim();
   if (goal.length < 20 || goal.length > 140) err(r, `goal is ${goal.length} characters; write one line of 20 to 140`);
   if (!/[.?!]$/.test(goal)) err(r, 'goal should end with a period');
