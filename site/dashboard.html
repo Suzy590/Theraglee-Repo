@@ -78,7 +78,7 @@
   .mm-row.on .mm-switch{background:var(--lime);border-color:var(--lime);
     box-shadow:0 0 0 6px rgba(141,198,29,.18),0 0 32px rgba(141,198,29,.5)}
   .mm-row.on .mm-switch i{transform:translateX(36px)}
-  /* Half the greeting's size, so it spans about the width of "Hello, name". */
+  /* Half the greeting's size, so it spans about the width of "Hello, name." */
   .mm-label{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,2.3vw,1.7rem);color:var(--green);line-height:1.2;
     /* Instrument Serif has no bold of its own, so the browser thickens it. */
     font-weight:700;font-synthesis:weight style}
@@ -86,7 +86,7 @@
   .mm-row.on .mm-state{color:var(--green)}
   /* The consent wording (MATCH_BLURB in assets/match.js) sits under the
      switch, to the right of "What therapists see": "How Theraglee Match Mode
-     works", whose list opens over the panels below rather than pushing them
+     works," whose list opens over the panels below rather than pushing them
      down. The words are recorded in docs/match-mode-consent.md; change both
      together. */
   .mm-desc{margin:0;text-align:left;font-size:.88rem;line-height:1.5}
@@ -96,7 +96,7 @@
     border-radius:var(--r);box-shadow:var(--shadow-2)}
   /* Nothing closes while the pointer crosses the gap between the words and the list. */
   .mm-desc .mm-info ul::before,.mm-see-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
-  /* "What therapists see", under the switch: the exact line therapists read
+  /* "What therapists see," under the switch: the exact line therapists read
      opens over the panels below while the pointer is over it, or once clicked
      (.open). Only there while Match Mode is on. */
   .mm-see{position:relative;font-size:.88rem}
@@ -626,7 +626,7 @@ function setVis(on){
 }
 setVis(Boolean(p.visible_to_therapists));
 
-// Under the switch: "What therapists see", which opens the exact line
+// Under the switch: "What therapists see," which opens the exact line
 // therapists read (and a way to change it) on hover, or on a click that pins
 // it open until the next. Hidden while Match Mode is off.
 const visSee = document.getElementById('mm-see'), visLink = document.getElementById('vis-link');

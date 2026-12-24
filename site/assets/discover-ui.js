@@ -35,7 +35,7 @@ export async function mountDiscover(root, { topic = '', onTopic = null } = {}) {
     <div class="card" style="margin:0 0 26px">
       <div class="field" style="margin-bottom:14px">
         <label for="${id}">What would help you today?</label>
-        <input id="${id}" data-q type="text" placeholder="Try “sleep”, “boundaries”, “anger”…">
+        <input id="${id}" data-q type="text" placeholder="Try “sleep,” “boundaries,” “anger”…">
       </div>
       <div class="chips" data-topics>
         <button class="chip ${topic ? '' : 'on'}" data-t="">All topics</button>

@@ -105,7 +105,7 @@ export async function mountInbox(host, a, { where = 'on your dashboard', heading
   }).sort((x, y) => new Date(y[1].items.at(-1).at) - new Date(x[1].items.at(-1).at));
   const lastName = (replies || []).at(-1)?.member_name || '';
 
-  // A turn in a thread; `them` is "Therapist" or "Psychiatrist", as the listing says.
+  // A turn in a thread; `them` is "Therapist" or "Psychiatrist," as the listing says.
   const turn = (i, them = 'Therapist') => `
     <div style="padding:12px 14px;border-radius:var(--r-sm);background:${i.from==='you'?'var(--soft)':'var(--sand)'}">
       <div class="spread"><span class="faint">${i.from==='you' ? (i.name ? 'You, as ' + esc(i.name) : 'You') : them}${

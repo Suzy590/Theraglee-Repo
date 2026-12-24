@@ -31,7 +31,7 @@ const PROVIDER_LINE = {
   psychiatrist: 'looking for a psychiatrist',
   both: 'looking for a therapist or a psychiatrist',
 };
-/* What a listing's member card says under "Wants". */
+/* What a listing's member card says under "Wants." */
 export const providerWantedLabel = (k) =>
   ({ therapist: 'A therapist', psychiatrist: 'A psychiatrist', both: 'A therapist or a psychiatrist' })[k || 'therapist'] || 'A therapist';
 
@@ -46,7 +46,7 @@ export const GENDERS = [
   ['prefer_not', 'Prefer not to answer'],
 ];
 const GENDER_LINE = { male: 'male', female: 'female', non_binary: 'non-binary', prefer_not: '' };
-/* What a therapist's member card says under "Gender". */
+/* What a therapist's member card says under "Gender." */
 export const genderLabel = (g) =>
   g === 'prefer_not' ? 'Prefers not to answer' : (GENDERS.find(([k]) => k === g)?.[1] || 'Not shared');
 
@@ -78,7 +78,7 @@ export const SESSION_FOR = [
   ['family',     'My family'],
 ];
 const SESSION_FOR_LINE = { individual: 'therapy for myself', couple: 'couples therapy', family: 'family therapy' };
-/* What a therapist's member card says under "For". */
+/* What a therapist's member card says under "For." */
 export const sessionForLabel = (k) =>
   ({ individual: 'An individual', couple: 'A couple', family: 'A family' })[k] || 'Not shared';
 
@@ -98,7 +98,7 @@ export const takesInsurance = (therapistPlans, v) =>
 /* A pseudonym is 2 to 30 letters, digits, spaces and . ' _ - (the database checks the same). */
 export const PSEUDONYM_RE = /^[A-Za-z0-9][A-Za-z0-9 .'_-]{1,29}$/;
 
-/* A suggested pseudonym, like "Quiet Harbor 27". Never anything about the member. */
+/* A suggested pseudonym, like "Quiet Harbor 27." Never anything about the member. */
 const P_WORDS = ['Quiet', 'Gentle', 'Bright', 'Steady', 'Calm', 'Hopeful', 'Kind', 'Brave', 'Clear', 'Warm',
   'Golden', 'Silver', 'Morning', 'Evening', 'Sunny', 'Misty'];
 const P_NOUNS = ['Harbor', 'Meadow', 'River', 'Willow', 'Heron', 'Maple', 'Cedar', 'Sparrow', 'Brook', 'Fern',
@@ -149,10 +149,10 @@ function listWords(words) {
 }
 
 /* The explanation under every Match Mode switch (the dashboard and the
-   account page): a circled "i" with "How Theraglee Match Mode works". The
+   account page): a circled "i" with "How Theraglee Match Mode works." The
    details list opens when the member hovers over it or clicks (or taps) it,
    and a second click closes it. Its first item is the invitation itself,
-   "Let therapists and psychiatrists reach out to you", then what they see and
+   "Let therapists and psychiatrists reach out to you," then what they see and
    the safeguards. Styled by .mm-info in styles.css. docs/match-mode-consent.md
    records these words; change both together. One per page. */
 export const MATCH_BLURB = `
@@ -260,7 +260,7 @@ export function matchDetailsModal(p, { editing = false } = {}) {
             `<option value="${esc(i)}" ${p.match_insurance === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</optgroup>
         </select>
         <div class="help">Therapists and psychiatrists see your plan's name so those who take it
-          can reach out. Not listed? Choose "I'm not sure yet".</div></div>
+          can reach out. Not listed? Choose "I'm not sure yet."</div></div>
 
       <div class="field"><label for="mm-zip">Zip code</label>
         <input id="mm-zip" type="text" inputmode="numeric" maxlength="10" value="${esc(p.zip||'')}" placeholder="5 digits">
@@ -329,7 +329,7 @@ export function matchDetailsModal(p, { editing = false } = {}) {
     paintPick();
     back.querySelectorAll('input, select').forEach(el => { el.addEventListener('input', preview); el.addEventListener('change', preview); });
 
-    // Closing the window by clicking outside it or pressing Escape counts as "not now".
+    // Closing the window by clicking outside it or pressing Escape counts as "not now."
     const watch = new MutationObserver(() => { if (!document.body.contains(back)) { watch.disconnect(); done(null); } });
     watch.observe(document.body, { childList: true });
 

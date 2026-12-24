@@ -25,7 +25,7 @@
      heat      mark when something happens across a week
 
    Nothing here scores, diagnoses, or labels anyone. Every summary is written as
-   "what you noticed", and the closing note points to a licensed professional.
+   "what you noticed," and the closing note points to a licensed professional.
    ============================================================================= */
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
@@ -603,7 +603,7 @@ RENDER.allocate = (el, tool, api) => {
 RENDER.heat = (el, tool, api) => {
   const s = api.state; s.g ||= {};
   const rows = tool.rows || DAYS, cols = tool.cols || ['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'];
-  el.innerHTML = `<p class="faint d-instr">${esc(tool.instr || 'Tap a cell once for "some", twice for "a lot", a third time to clear it. Think about a typical recent week.')}</p>
+  el.innerHTML = `<p class="faint d-instr">${esc(tool.instr || 'Tap a cell once for "some," twice for "a lot," a third time to clear it. Think about a typical recent week.')}</p>
     <div class="scroll-x"><table class="d-heat"><thead><tr><th></th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((r, ri) => `<tr><th>${esc(r)}</th>${cols.map((c, ci) => {
       const v = s.g[`${ri}-${ci}`] || 0;

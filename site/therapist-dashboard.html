@@ -827,7 +827,7 @@ async function library(){
     <div class="card" style="margin:20px 0">
       <div class="field" style="margin-bottom:12px">
         <label for="lq">Search</label>
-        <input id="lq" placeholder="Try “exposure”, “values”, “anger”…">
+        <input id="lq" placeholder="Try “exposure,” “values,” “anger”…">
       </div>
       <div class="chips" id="lib-kinds">${KINDS.map(([k,l])=>
         `<button class="chip ${k===libKind?'on':''}" data-k="${k}">${l}</button>`).join('')}</div>
@@ -1054,7 +1054,7 @@ function profile(){
         <div class="office-grid" id="office-grid"></div>
         <input id="office" type="file" accept="image/jpeg,image/png,image/webp" multiple>
         <div class="help">Up to ${OFFICE_MAX} pictures of your office or waiting room, JPG or PNG.
-          They appear on your public profile under “The office”.</div></div>
+          They appear on your public profile under “The office.”</div></div>
 
       <hr class="hr">
       <h2>License</h2>
@@ -1397,7 +1397,7 @@ async function runVerification(e){
 // (it sat on the Membership tab until 2026-12-20 and at the top of the Home
 // tab until 2026-12-23). On, Theraglee Match Mode is paused (no new members
 // are shown, nobody new can be messaged) and the directory listing says "not
-// accepting new clients". The listing stays up, the membership and its
+// accepting new clients." The listing stays up, the membership and its
 // library carry on, and the bill is unchanged. The listing-pause function is
 // the only thing that changes it. Shown once there is a listing and a
 // membership; a founding therapist still in the free period sees it too,
@@ -1434,7 +1434,7 @@ function fullSwitch(){
              number, and your membership continue as before. Flip the switch off when you have room
              again, and the marker comes off right away.`
           : `Theraglee Match Mode pauses, so no new members are shown to you and you can't message
-             anyone new, and your directory listing shows "not accepting new clients". Nothing else
+             anyone new, and your directory listing shows "not accepting new clients." Nothing else
              changes: your listing stays up, your conversations stay open, your Theraglee number keeps
              forwarding, and your membership and the clinician library continue as before. Flip it
              back off whenever you have room.`}</p>

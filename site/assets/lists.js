@@ -123,14 +123,14 @@ export const PROVIDER_TYPES = [
 export const providerLabel = (k) => PROVIDER_TYPES.find(([key]) => key === k)?.[1] || 'Therapist';
 
 /* The degrees a psychiatrist holds; the one chosen is shown after the name on
-   the listing, like "Maria Delgado, MD". */
+   the listing, like "Maria Delgado, MD." */
 export const PSYCHIATRIST_DEGREES = ['MD', 'DO'];
 
 /* Each state's psychiatrist license. A psychiatrist is licensed to practice
    medicine by the state medical board (MD), and in fourteen states a separate
    osteopathic board licenses DOs; everywhere else one board licenses both. The
    license type saved on a listing is built by psychiatristLicenseType() below,
-   "MD · Physician's and Surgeon's License · California", and the Edge Function
+   "MD · Physician's and Surgeon's License · California," and the Edge Function
    that verifies it (supabase/functions/_shared/license.ts) sends it to the
    state's `medical` board row (20261208180000_psychiatrists.sql). Keep the
    license names as the boards print them.
@@ -195,7 +195,7 @@ export const PSYCHIATRIST_LICENSES = {
 
 /* The license type saved for a psychiatrist: the degree, the state's name for
    the license, and the state, like "MD · Physician's and Surgeon's License ·
-   California". Null for a state not on the list. */
+   California." Null for a state not on the list. */
 export function psychiatristLicenseType(degree, state) {
   const row = PSYCHIATRIST_LICENSES[state];
   const name = STATES.find(([abbr]) => abbr === state)?.[1];
@@ -209,9 +209,9 @@ export const psychiatristBoard = (degree, state) => {
   return row ? (degree === 'DO' && row.doBoard) || row.board : '';
 };
 
-/* True for a license type a psychiatrist saved: "MD · …" or "DO · …", or the
+/* True for a license type a psychiatrist saved: "MD · …" or "DO · …," or the
    two entries the therapist list used to offer, "MD (Psychiatrist)" and
-   "DO (Psychiatrist)". The same test as isMedicalLicense() in
+   "DO (Psychiatrist)." The same test as isMedicalLicense() in
    supabase/functions/_shared/license.ts. */
 export const isPsychiatristLicense = (t) => /^(MD|DO)(\s·\s|\s\(Psychiatrist\))/.test(t || '');
 

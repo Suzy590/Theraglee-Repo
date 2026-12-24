@@ -17,7 +17,7 @@
    ========================================================================== */
 
 /** What the member would like more of in everyday life: the quest's focus.
- *  `phrase` finishes "a quest toward …", `example` is an intention in a
+ *  `phrase` finishes "a quest toward …," `example` is an intention in a
  *  member's own words (the setup's placeholder, matched to the focus so the
  *  words and the actions agree), and `does` says what its actions look like. */
 export const VALUES = [

@@ -1,7 +1,7 @@
 /* Deterministic mandala line-art. Same seed always draws the same figure, so a
    member can print the one they were coloring, or come back to it online.
 
-   Every closed shape is a region: an element with class "rg", a stable index
+   Every closed shape is a region: an element with class "rg," a stable index
    in data-i (the order the shapes are drawn, so a saved coloring maps back to
    the same shapes) and a ring group in data-g (so "color the whole ring" can
    find its siblings). Regions start white, which is what prints. The bands

@@ -111,7 +111,7 @@ async function overpass(lat, lon) {
   throw new Error('overpass');
 }
 
-/* How many tiles show before "Show more". */
+/* How many tiles show before "Show more." */
 const FIRST = 12;
 
 const tile = (p, i) => {
@@ -301,7 +301,7 @@ export function mapView(body, zip = '', { heading = true } = {}) {
       const hit = await geocode(q);
       if (!hit) {
         box.innerHTML = `<div class="notice warn">We couldn't find “${esc(q)}”. Try a five-digit
-          US zip code, or a town and state such as “Portland, OR”.</div>`;
+          US zip code, or a town and state such as “Portland, OR.”</div>`;
         return;
       }
       await draw(hit, hit.label, q);

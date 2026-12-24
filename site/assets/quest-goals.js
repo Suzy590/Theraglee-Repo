@@ -303,7 +303,7 @@ export function suggestSteps({ text = '', theme = null, milestone = null, minute
   return scored.slice(0, limit);
 }
 
-/** The words in a goal we recognized, for "because you mentioned …". */
+/** The words in a goal we recognized, for "because you mentioned …." */
 export function recognizedWords(text) {
   return [...new Set(Object.values(tagsIn(text)).flat())];
 }
