@@ -65,6 +65,36 @@ Pages that only forward to the dashboard or hold a member tool behind a
 `checklist.html`) say `<meta name="robots" content="noindex">`: the crawlable
 page for each is the generated one.
 
+### Therapist profiles
+
+A therapist's or psychiatrist's profile is `therapist.html?slug=<slug>`, drawn
+in the browser from the `therapist_directory` view, and that address is the
+one it is indexed under: every link on the site (the directory, the county
+pages, the inbox, the practice dashboard) already points there. Because the
+slugs live in the database, nothing in `site/` can list them at build time, so
+two things make the profiles findable:
+
+- **The page writes its own canonical.** An inline script at the top of
+  `site/therapist.html` reads the slug from the address bar and adds
+  `<link rel="canonical" href="https://theraglee.com/therapist.html?slug=…">`
+  before anything else loads, so Google no longer sees every profile as a copy
+  of one blank page. Once the listing has loaded, the page fills in the title,
+  the description and the share tags with the person's name, place, how they
+  see clients and their top specialties. With no slug, or a slug no listing
+  answers to, the page says `noindex` instead.
+- **A second sitemap lists the profiles.** The `sitemap-therapists` Edge
+  Function (`supabase/functions/sitemap-therapists/index.ts`, XML built in
+  `_shared/sitemap.ts`) reads `therapist_directory` and answers with one
+  `<url>` per published, verified listing, `lastmod` set to the day it was
+  verified. A rewrite in `site/vercel.json` serves it as
+  `https://theraglee.com/sitemap-therapists.xml`, and `site/robots.txt` names
+  it beside `sitemap.xml`. The function is public and read-only
+  (`verify_jwt = false` in `supabase/config.toml`); deploy it with the Supabase
+  CLI like the others. In Search Console, submit `sitemap-therapists.xml` once
+  as a second sitemap.
+
+`node tests/sitemap-therapists/check.mjs` guards all of this.
+
 ### Articles
 
 Every article gets a page automatically. The daily articles routine runs the
