@@ -65,6 +65,10 @@ test("vercel.json serves /sitemap-therapists.xml from the sitemap-therapists fun
   const site = read("site/assets/app.js").match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
   assert.ok(rw.destination.startsWith(site), "the rewrite points at a different Supabase project than the site uses");
   assert.ok(vercel.redirects.some((r) => r.source === "/therapist" && r.destination === "/therapists.html"));
+  // Supabase relabels a GET answer that is not JSON as text/plain, so Vercel
+  // puts the XML label back on the way through.
+  const hdr = vercel.headers.find((h) => h.source === "/sitemap-therapists.xml");
+  assert.ok(hdr?.headers.some((h) => h.key === "Content-Type" && /^application\/xml/.test(h.value)), "no Content-Type header for the sitemap");
 });
 
 test("the function is public: verify_jwt is off in supabase/config.toml", () => {

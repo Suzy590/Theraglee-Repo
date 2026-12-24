@@ -88,7 +88,9 @@ two things make the profiles findable:
   `<url>` per published, verified listing, `lastmod` set to the day it was
   verified. A rewrite in `site/vercel.json` serves it as
   `https://theraglee.com/sitemap-therapists.xml`, and `site/robots.txt` names
-  it beside `sitemap.xml`. The function is public and read-only
+  it beside `sitemap.xml`; a `headers` rule there labels the answer
+  `application/xml`, because Supabase relabels a function's GET answer as
+  `text/plain`. The function is public and read-only
   (`verify_jwt = false` in `supabase/config.toml`); deploy it with the Supabase
   CLI like the others. In Search Console, submit `sitemap-therapists.xml` once
   as a second sitemap.
