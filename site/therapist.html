@@ -4,6 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Profile — Theraglee</title>
+<meta name="description" content="A licensed therapist or psychiatrist on Theraglee, license verified with the state board: their specialties, fees, insurance, and how to get in touch.">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Theraglee">
+<meta property="og:title" content="Profile — Theraglee">
+<meta property="og:description" content="A licensed therapist or psychiatrist on Theraglee, license verified with the state board: their specialties, fees, insurance, and how to get in touch.">
+<meta property="og:image" content="https://theraglee.com/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // A profile is indexed at therapist.html?slug=<slug>, the address every link
+  // on the site uses, so the canonical is written here, before anything else
+  // loads, from the slug in the address bar. The page with no slug shows no
+  // profile and says noindex. sitemap-therapists.xml lists the same addresses.
+  (function () {
+    var slug = new URLSearchParams(location.search).get('slug');
+    if (slug) {
+      var url = 'https://theraglee.com/therapist.html?slug=' + encodeURIComponent(slug);
+      var canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = url;
+      var og = document.createElement('meta'); og.setAttribute('property', 'og:url'); og.content = url;
+      document.head.append(canon, og);
+    } else {
+      var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
+      document.head.append(robots);
+    }
+  })();
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="assets/favicon.png" sizes="48x48">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -59,12 +84,31 @@ const slug = qs('slug');
 
 const { data: t } = await sb.from('therapist_directory').select('*').eq('slug', slug).maybeSingle();
 
+// The head's description and share tags describe the profile once it has
+// loaded, so a search result or a shared link names the person.
+const setMeta = (sel, value) => { const m = document.head.querySelector(sel); if (m) m.content = value; };
+
 if (!t) {
+  // A slug no listing answers to is nothing to index.
+  const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex';
+  document.head.append(robots);
   root.innerHTML = `<div class="empty">That profile is not available.
     <a href="therapists.html">Back to the directory</a></div>`;
 } else {
   const kind = providerLabel(t.provider_type);   // Therapist or Psychiatrist
   document.title = `${t.first_name} ${t.last_name}, ${kind} — Theraglee`;
+  {
+    const place = (t.locations || []).find(l => l.city) || (t.locations || [])[0];
+    const where = place ? [place.city, place.state].filter(Boolean).join(', ') : '';
+    const how = t.delivery === 'telehealth' ? 'by telehealth' : t.delivery === 'both' ? 'in person and by telehealth' : 'in person';
+    const focus = (t.top_specialties?.length ? t.top_specialties : t.specialties || []).slice(0, 3);
+    const desc = `${t.first_name} ${t.last_name}${t.credentials ? `, ${t.credentials}` : ''}, ${kind.toLowerCase()}`
+      + `${where ? ` in ${where}` : ''}, seeing clients ${how}. License verified with the state board.`
+      + `${focus.length ? ` Specialties: ${focus.join(', ')}.` : ''}`;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:title"]', document.title);
+  }
   // A supabase-js query only runs once something awaits it (or calls .then),
   // so the insert is settled here rather than returned as a bare builder: a
   // bare builder is never sent, and the Referrals tab stays at zero. Nothing

@@ -12,6 +12,12 @@
       ]
     },
     {
+      "source": "/sitemap-therapists.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/downloads/(.*)",
       "headers": [
         { "key": "Content-Type", "value": "application/zip" },
@@ -22,6 +28,7 @@
   ],
   "redirects": [
     { "source": "/therapists", "destination": "/therapists.html" },
+    { "source": "/therapist", "destination": "/therapists.html" },
     { "source": "/pricing", "destination": "/pricing.html" },
     { "source": "/join", "destination": "/signup.html" },
     { "source": "/signup", "destination": "/signup.html" },
@@ -63,6 +70,7 @@
     { "source": "/category/:path*", "destination": "/articles.html" }
   ],
   "rewrites": [
-    { "source": "/articles/:slug", "destination": "/article.html?slug=:slug" }
+    { "source": "/articles/:slug", "destination": "/article.html?slug=:slug" },
+    { "source": "/sitemap-therapists.xml", "destination": "https://oekqzuguruyqkafsqhos.supabase.co/functions/v1/sitemap-therapists" }
   ]
 }

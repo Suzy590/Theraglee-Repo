@@ -93,6 +93,13 @@ node tools/discover_tools_sql.mjs
 
 `docs/weekly-tool-email.md` is the guide.
 
+Therapist profiles are indexed at `therapist.html?slug=<slug>`, the address
+every link uses: the page writes that canonical itself, and the
+`sitemap-therapists` Edge Function serves the list of profiles as
+`/sitemap-therapists.xml` (a rewrite in `site/vercel.json`, named in
+`site/robots.txt`). `node tests/sitemap-therapists/check.mjs` guards it; the
+"Therapist profiles" section of `docs/seo.md` is the guide.
+
 ## The desktop pet download is built on a Mac, by `build.sh`
 
 `site/downloads/Pip-mac.zip` is what members download from `/pet`. It is

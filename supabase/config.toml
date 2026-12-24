@@ -78,6 +78,11 @@ verify_jwt = false
 [functions.listing-pause]
 verify_jwt = false
 
+# The sitemap of therapist profiles, read by search engines through the
+# rewrite of /sitemap-therapists.xml in site/vercel.json. Public and read-only.
+[functions.sitemap-therapists]
+verify_jwt = false
+
 # The emails Supabase Auth sends. The repo's copy of each template lives in
 # supabase/templates/; the live copy is the one in the dashboard
 # (Authentication → Emails → Templates), pasted from here by hand, as
