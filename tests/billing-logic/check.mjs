@@ -159,11 +159,11 @@ test("deadlineEnd is the end of the day, UTC, and rejects junk", () => {
 
 const founding = (over = {}) => ({
   founding_enabled: "true", price_therapist_founding: "price_t_f",
-  display_therapist_founding: "20", founding_spots: "150", founding_deadline: "2026-12-31",
+  display_therapist_founding: "20", founding_spots: "150", founding_deadline: "2027-01-31",
   ...over,
 });
 const before = new Date("2026-09-18T12:00:00Z");
-const after = new Date("2027-01-01T00:00:00Z");
+const after = new Date("2027-02-01T00:00:00Z");
 
 test("the founding offer is open only with the switch on, a price, and time left", () => {
   const open = foundingOffer(founding(), before);
@@ -172,7 +172,7 @@ test("the founding offer is open only with the switch on, a price, and time left
   assert.equal(open.priceId, "price_t_f");
   assert.equal(open.rate, "20");
   assert.equal(open.spots, 150);
-  assert.equal(open.deadline, "2026-12-31");
+  assert.equal(open.deadline, "2027-01-31");
 
   const off = foundingOffer(founding({ founding_enabled: "false" }), before);
   assert.equal(off.open, false);
@@ -188,7 +188,7 @@ test("the founding offer is open only with the switch on, a price, and time left
   assert.equal(expired.open, false);
   assert.equal(expired.closedBecause, "expired");
   // Still open on the last day itself.
-  assert.equal(foundingOffer(founding(), new Date("2026-12-31T23:00:00Z")).open, true);
+  assert.equal(foundingOffer(founding(), new Date("2027-01-31T23:00:00Z")).open, true);
 });
 
 test("a blank deadline never expires and a blank or bad cap means no cap", () => {

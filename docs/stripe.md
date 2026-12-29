@@ -235,8 +235,10 @@ membership is $29/month. A founding therapist pays nothing until the first
 member who matches their practice appears on their dashboard; only then does
 billing begin, at the founding rate, for as long as the membership stays
 continuously active. The rate is for the first 150 therapists whose
-memberships go live, or anyone who joins before December 31, 2026, whichever
-comes first. Founding members also get a Founding Member badge on their
+memberships go live, or anyone who joins before January 31, 2027, whichever
+comes first (the deadline was December 31, 2026 until the owner extended it
+on December 29, 2026; `20261229160000_founding_deadline_2027_01_31.sql`
+moves the stored date). Founding members also get a Founding Member badge on their
 profile and a direct line to the team.
 
 **What a match is.** A match is a regular (non-therapist) member whose
