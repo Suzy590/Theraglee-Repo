@@ -20,7 +20,7 @@ claim below is true of the site today.
 - Cancel before the first match and you are never charged. Cancel any time
   after, from the Membership tab.
 - Founding spots: the first 150 therapists whose memberships go live, or anyone
-  who joins by December 31, 2026, whichever comes first. (Both numbers live on
+  who joins by January 31, 2027, whichever comes first. (Both numbers live on
   the admin screen; check them before filming.)
 - Members come to you: Match Mode puts members who asked to be contacted on
   your dashboard, with a pseudonym, age range, topics and the first three
@@ -46,7 +46,7 @@ never a face.
 | **Then $20/mo, locked in** | Locked in price for founding members. | *The $0 becomes $20 with a small padlock.* |
 | **Cancel anytime** | Right from your dashboard. No questions asked. | *Screen recording: the Membership tab and its Manage membership button.* |
 | **Full? Pause new clients.** | Flip "I'm full." New matches pause and your listing says so. Flip it back when you have room. | *Screen recording: the switch flipping on, then the directory card showing "Full · not accepting new clients".* |
-| **theraglee.com/for-therapists** | Founding spots: the first 150 therapists, or anyone who joins by Dec 31, 2026. Link in bio. | *End card: the address, a QR code to the page, the Theraglee mark.* |
+| **theraglee.com/for-therapists** | Founding spots: the first 150 therapists, or anyone who joins by Jan 31, 2027. Link in bio. | *End card: the address, a QR code to the page, the Theraglee mark.* |
 
 Reading time is what sets the pace. A headline plus one small line is about
 20 words, which takes a viewer 3 to 4 seconds. Hold frame 3 and frame 6 a
@@ -116,7 +116,7 @@ second `t`, which is what makes each frame deterministic.
 > dashboard. Then $20/month, locked in for good. Pseudonymous profiles of
 > people who asked to be contacted land in your inbox. Cancel anytime. Full?
 > Flip "I'm full" and new matches pause while your listing says so. Founding
-> spots are limited (first 150 or by Dec 31, 2026). 🔗 theraglee.com/for-therapists
+> spots are limited (first 150 or by Jan 31, 2027). 🔗 theraglee.com/for-therapists
 
 ## Hashtags
 
